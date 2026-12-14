@@ -1,0 +1,204 @@
+// Battle copies carry damage and spent keywords. Only grow writes through to the permanent unit.
+function duel(p,q,ghost=false){
+ const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
+ let notes=intro,steps=0,depth=0
+ const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
+ const make=src=>({...src,src,counts:{}})
+ const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.map(make))
+ const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
+ const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
+ const live=s=>teams[s].filter(v=>v.h>0)
+ const skill=(s,id)=>withSkill(live(s),id)
+ const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
+ function produce(s,v){
+  if(seats[s].reserve.length>=10)return
+  seats[s].reserve.push(v);hands[s].push(make(v));note(s,'获得'+name(v))
+ }
+ function stitch(s){
+  const b=teams[s]
+  for(let [i,u] of b.entries()){
+   const n=has(u,27)?4:has(u,20)?2:0,parts=b.slice(i,i+n)
+   if(!n||parts.length!==n||parts.some(v=>groups.has(v)))continue
+   parts.forEach((w,j)=>{
+    groups.set(w,parts)
+    if(j){w.undead=w.src.undead=true;w[['wind','cleave','tough'][3-n+j]]=true}
+    if(u.z===2)grow(w,n===4?3:2)
+   })
+   note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
+  }
+ }
+ function thaw(s,u){
+  if(!u.frozen)return
+  u.frozen=false
+  if((has(u,13)&&limit(u,13,1))||skill(s,49).some(v=>v!==u))u.shield=true
+  note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
+ }
+ function enter(s,u,back=false){
+  note(s,name(u)+(back?' 回归':' 登场'))
+  const b=live(s),hand=hands[s]
+  if(u.t===3){
+   for(let v of hand){
+    if(has(v,55))grow(v,v.z)
+    if(has(v,69))grow(v,u.l*v.z)
+   }
+   for(let v of b)if(v!==u){
+    if(has(v,58))grow(u,v.z)
+    if(has(v,62))for(let w of hand)if(w.t===3)grow(w,v.z)
+    if(has(v,68))for(let w of [...b,...hand])if(w.t===3)grow(w,v.z)
+    if(back&&has(v,65))for(let w of b)if(w.t===3)grow(w,2*v.z)
+   }
+  }
+  let reps=1+skill(s,71).reduce((n,v)=>n+(u===v?0:v.z),0)
+  if(has(u,60))grow(u,3*u.z*reps)
+  if(has(u,67))actions.push(()=>{
+   repeat(u.z*reps,()=>attack(s,u,false,'逆流'))
+   if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);note(s,name(u)+' 回手');fill(s)}
+  })
+ }
+ function remove(s,u){
+  const i=teams[s].indexOf(u)
+  if(i>=0){teams[s].splice(i,1);if(i<cursor[s])cursor[s]--}
+  return i
+ }
+ function play(s,u,i=teams[s].length){
+  let h=hands[s],j=h.indexOf(u)
+  if(j<0||teams[s].length>=7)return
+  u.queued=false
+  h.splice(j,1);if(i<cursor[s])cursor[s]++
+  teams[s].splice(i,0,u);enter(s,u,!!u.back);u.back=false
+ }
+ function fill(s){
+  while(queue[s].length&&teams[s].length<7)play(s,queue[s].shift())
+ }
+ const available=s=>hands[s].filter(v=>!v.back&&!v.queued)
+ function swap(s,u,test,best=false,defense=false){
+  const candidates=available(s).filter(test)
+  const v=best?strongest(candidates):pick(candidates)
+  if(!v||!alive(s,u))return u
+  hands[s].splice(hands[s].indexOf(v),1,u)
+  u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
+  if(u.z===2&&defense){v.shield=true;if(has(u,64))v.guard=true}
+  if(best)buff(v,4)
+  note(s,name(u)+' 换下');enter(s,v)
+  return v
+ }
+ function rattle(s,u){
+  if(has(u,66))repeat(2*u.z,()=>produce(s,randomFish(3)))
+  for(let id of [54,61,70])if(has(u,id)){
+   let list=available(s)
+   if(id===54)list=list.filter(v=>v.t===3&&v.l>u.l)
+   let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,id===70?1+2*u.z:u.z)
+   for(let v of chosen){
+    if(teams[s].length<7)play(s,v)
+    else if(id===70){v.queued=true;queue[s].unshift(v)}
+   }
+  }
+  if(has(u,47))repeat(u.z,()=>actions.push(()=>attack(s,pick(live(s)),false,'鹦鹉')))
+ }
+ function die(s,u){
+  const i=remove(s,u),owner=seats[s]
+  for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id))
+  if(undead(u)){deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
+  rattle(s,u)
+  if(u.reborn&&teams[s].length<7){
+   u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
+   teams[s].splice(i,0,u);if(i<cursor[s])cursor[s]++
+   note(s,name(u)+' 复生');enter(s,u)
+  }else if(u.fragile){
+   for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
+   shatter(owner,u.src,live(s),[],grow);note(s,name(u)+' 粉碎，获得残骸')
+  }
+ }
+ function open(s){
+  const b=teams[s]
+  for(let [i,u] of b.slice().entries()){
+   if(has(u,13))u.frozen=true
+   if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z)){v.frozen=true;note(s,'冻结'+name(v))}
+   if(has(u,26))for(let v of [b[i-1],u.z===2&&b[i+1]])if(v&&undead(v))v.reborn=true
+   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
+   if(has(u,52))repeat(u.z,()=>{
+    if(b[i-1])battlecry(seats[s],b[i-1],b,v=>produce(s,v),grow)
+    if(b[i+1])rattle(s,b[i+1])
+   })
+  }
+ }
+ function assist(s,u,v,n){
+  if(!alive(s,v)||v.frozen)return
+  for(let w of skill(s,42))if(limit(w,42,3)){grow(u,2*w.z);grow(v,2*w.z)}
+  repeat(n,()=>attack(s,v,false,'协击'))
+  if(alive(s,v)){v.frozen=true;note(s,name(v)+' 协击后冻结')}
+ }
+ function attack(s,u,natural=true,reason=''){
+  if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
+  if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
+  const a=teams[s],b=teams[1-s],i=a.indexOf(u)
+  if(natural){
+   depth++
+   if(has(u,38))assist(s,u,a[i+1],u.z)
+   if(has(u,45)&&limit(u,45,1))for(let v of [a[i-1],a[i+1]])if(alive(s,u))assist(s,u,v,1)
+   depth--
+  }
+  if(!alive(s,u)||!b.length)return
+  if(has(u,56))u=swap(s,u,v=>v.t===3,u.z===2)
+  if(has(u,63))for(let w of [a[a.indexOf(u)+1],u.z===2&&a[a.indexOf(u)-1]])if(w&&w.t===3)swap(s,w,v=>v.t===3)
+  if(has(u,59)&&limit(u,59,1))repeat(u.z,()=>produce(s,randomFish(2)))
+  if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
+  for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
+  let v=pick(b.filter(x=>x.guard))||pick(b)
+  v=groups.get(v)?.findLast(w=>alive(1-s,w))||v
+  if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||w.t===3),false,true)
+  const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
+  if(u.cleave)for(let w of [b[j-1],b[j+1]])if(w)packets.push([1-s,w,u])
+  const hits=[],hurt=[]
+  if(reason)note(s,reason)
+  for(let [side,x,y] of packets){
+   const line=teams[side],left=line[line.indexOf(x)-1]
+   let dest=x
+   if(left&&left.h>0&&((has(left,36)&&limit(left,36,left.z))||(has(left,46)&&limit(left,46,2*left.z)))){
+    dest=left;note(side,name(left)+' 援护'+name(x))
+   }
+   const before=dest.h,shield=dest.shield
+   let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
+   if(dest.tough)dmg=Math.max(1,dmg-2)
+   if(shield)dest.shield=false
+   else{dest.h-=dmg;hurt.push([dest,y])}
+   let hit=shield?'破盾':'−'+dmg
+   hits.push({name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
+  }
+  for(let [w,y] of hurt){
+   if(has(w,4)){w.frozen=y.frozen=true;note(s,'寒晶冻结双方')}
+   if(has(w,31))grow(w,2*w.z,0)
+   if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
+  }
+  if(has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(record){
+   const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
+   f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
+   Object.assign(f[s][a.indexOf(u)],{role:'strike',hit:hits[0].hit})
+   Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
+  }
+  for(let side of [s,1-s]){
+   for(let w of teams[side].slice())if(w.h<=0)die(side,w)
+   fill(side)
+  }
+  if(record)notes=[]
+ }
+ stitch(0);stitch(1);open(0);open(1);notes=[]
+ let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
+ while(teams.every(b=>b.length)&&steps<240){
+  if(actions.length){actions.shift()();continue}
+  const a=teams[turn],i=cursor[turn]%a.length,u=a[i]
+  cursor[turn]=i+1
+  const twice=u.wind&&!u.frozen
+  attack(turn,u)
+  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
+  turn=1-turn
+ }
+ frames.push(teams)
+ const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
+ let damage=0
+ if(win>=0){damage=Math.min(15,seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
+ else if(round>18){p.h-=5;seats[1].h-=5}
+ return {frames,intro,win,damage,msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
+}

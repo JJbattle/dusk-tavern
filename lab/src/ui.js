@@ -1,0 +1,142 @@
+const app=document.getElementById('app'),info=document.getElementById('info')
+const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#451c39" d="M4 12h24v17H4z"/><path fill="#de7950" d="M4 13h24v13H4z"/><path fill="#5b2939" d="M12 18h8v10h-8zM3 26h26v3H3z"/><path fill="#ffda8c" d="M6 16h4v6H6zm16 0h4v6h-4zM14 2h4v3h4v3h4v3h4v3H2v-3h4V8h4V5h4z"/><path fill="#a4414b" d="M14 5h4v3h4v3h4v3H6v-3h4V8h4z"/><path fill="#fff1b4" d="M15 5h2v2h2v2h-2v2h-2V9h-2V7h2zM17 22h1v1h-1z"/></svg>'
+const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
+function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
+function popup(s,force=false,wide=false){
+ info.className=wide?'wide':''
+ info.innerHTML=(force?'':'<button class="close" aria-label="关闭" onclick="info.close()">×</button>')+s
+ info.oncancel=e=>{if(force)e.preventDefault()}
+ if(!info.open)info.showModal()
+ info.scrollTop=0
+}
+function choose(){
+ busy=false;sel=null
+ app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
+ <div class=lobby><section><div><small class=over>暮星酒馆　/　四族试验场</small><h2>选择你的英雄</h2></div><i></i>
+ <div class=level><small>7 名 AI</small>${['标准','轻松'].map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};choose()">${s}</button>`).join('')}</div></section>
+ <div class=heroes>${heroes.slice(0,9).map((h,i)=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${h}</b><small>${['法术积累','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
+ <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · 71 张</button></small></section></div>`
+}
+function help(){
+ popup(`<h2>酒馆指南</h2>
+ <p>与 7 名 AI 对战，32 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
+ <h3>招募和手牌</h3><p>点商品查看技能，花 3 金币直接上阵或留在手中。点手牌可免费打出。购买与打出分开计数，战吼在打出时触发。点击两只场上随从换位；选中后可出售得 1 金，或花 1 金施法永久 +1/+1（每轮 2 次）。</p>
+ <p>场上最多 7 只。若已有两只同名普通随从，直接上阵第三只即可三连，包括满场时。金色攻血为前两只属性之和，另计第三只相较基础的增减。</p>
+ <p>手牌最多10张。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱被处决或战死会永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
+ <h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先打守卫，伤害同时结算。护盾抵挡一次伤害；亡语在阵亡后发动；复生随后以基础攻击（金色翻倍）和 1 血返回一次。召唤和复生最多补到 7 只。</p>
+ <p>败者扣除胜者酒馆星级与剩余随从星级之和，封顶 15。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
+ <button class=cta onclick="book()">浏览随从图鉴</button>`)
+}
+function entry(u,detail){
+ const d=defs[u.id]
+ return `<div class=preview style="--edge:${accents[u.t]}">${cardArt(u.id)}<div><b>${u.z===2?'金色 · ':''}${d.name}</b>　<small>★${u.l} · ${tribes[u.t]}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${textFor(u)}</p>${detail&&u.z===1?'<small class=gold>金色　'+d.gold+'</small>':''}</div></div>`
+}
+function book(t=0){
+ const labels=tribes
+ popup(`<h2>随从图鉴</h2><section class=tabs>${labels.map((s,j)=>`<button class="${t===j?'chosen':''}" onclick="book(${j})">${s}</button>`).join('')}</section>
+ <p>${paths[t]||'骨仆和小爪兽只在战斗出现；鱼苗和火花可加入手牌并打出。衍生物不会被影猎手复制。'}</p>
+ <div class=book>${defs.filter(d=>d.t===t&&d.id!==50).map(d=>entry(unit(d.id),true)).join('')}</div>`,false,true)
+}
+function inspect(zone,i){
+ const u=m[zone]?.[i];if(!u||busy)return
+ const can=canPlay(m,u),merge=copies(m,u).length===2,shop=zone==='shop'
+ const action=(k,name,no)=>`<button class="${no?'':'cta'}" onclick="info.close();act('${k}',${i})" ${no?'disabled':''}>${name}</button>`
+ let actions=shop?action('buy',merge?'招募并三连':'招募上阵',m.g<3||!can)+action('hold','留在手中',m.g<3||m.reserve.length>=10):action('deploy',merge?'打出并三连':'免费打出',!can)
+ popup(`<h3>${shop?'招募 · 3 金币':'我的手牌'}</h3>${entry(u,true)}<p>${shop&&m.g<3?'金币不足。':!can?'阵容已满，请先出售一只，或留在手中。':merge?'已拥有两只同名普通随从，打出即可三连。':shop?'直接上阵会触发打出效果。留在手中可享受手牌加成。':'打出会触发随从的登场效果。'}</p><section>${actions}</section>`)
+}
+function potOrHand(pot){
+ const list=pot?m.shop:m.reserve
+ popup('<h3>'+(pot?'选一只商店随从入锅':'选择手牌')+'</h3>'+list.map((u,i)=>`<button class=entry onclick="info.close();${pot?"act('cook',"+i+")":"inspect('reserve',"+i+")"}">${entry(u,false)}</button>`).join(''))
+}
+function act(k,i){
+ if(busy||pending.length)return
+ hint=''
+ const u=m.b[sel]
+ if(k==='select'){
+  if(sel==null)sel=i
+  else{[m.b[sel],m.b[i]]=[m.b[i],m.b[sel]];sel=null}
+ }else{
+  if(k==='buy'||k==='hold')buy(m,m.shop[i],k==='hold')
+  if(k==='deploy')deploy(m,i)
+  if(k==='sell'&&u)sell(m,sel)
+  if(k==='up')up(m)
+  if(k==='roll')refresh(m)
+  if(k==='freeze')freeze=!freeze
+  if(k==='cook')cook(m,i)
+  if(k==='spell')cast(m,u)
+  if(k==='rewind')rewind(m)
+  if(k==='stars')stars(m)
+  if(k==='mark')m.mark=i
+  if(k==='change')change(m,sel,i)
+  if(k==='rest'){m.bank=m.g;fight();return}
+  if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
+ }
+ draw()
+ if(pending.length)popup('<h2>出锅 · 选一只加入手牌</h2>'+pending.map((u,j)=>`<button class=entry onclick="discover(${j})">${entry(u,false)}</button>`).join(''),true)
+}
+function discover(j){if(!pending[j])return;give(m,pending[j]);pending=[];info.close();draw()}
+function heroBar(){
+ const p=m,h=p.hero,u=p.b[sel],lock=p.used
+ const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
+ const extra=[
+ '已施法 '+p.uses+' 次',
+ btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
+ btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
+ '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t,'mark',false,i)).join(''),
+ '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
+ '元素 '+p.bought%3+'/3',
+ btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
+ btn('休整 · 存 '+p.g+' 金','rest',!p.g),''
+ ][h]
+ const n=1+(h===0?Math.floor(p.uses/3):0)
+ return `<section class=power>${heroArt(h)}<b>${heroes[h]}</b>${extra}<i></i>${btn('法术 +'+n+'/+'+n+' ◉ 1 ('+(2-p.casts)+')','spell',!u||!p.g||p.casts===2)}</section><small>${powers[h]}</small>`
+}
+function cards(a,shop=false){
+ return a.map((u,i)=>{
+ const d=defs[u.id],c=u.z===2?'#ffcf50':accents[u.t],golden=u.z===2
+ const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&copies(m,u).length===2?'三连':'')
+ return `<button title="${textFor(u)}" class="card ${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}"><b>★${u.l} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.role?'<span class=impact>'+(u.role==='strike'?'攻 ':'守 ')+u.hit+(u.h<=0?' ×':'')+'</span>':''}<strong>${d.name}</strong><small>${tribes[u.t]} · ${d.tag}</small><div class=stats><span>⚔${u.a}</span><span class=hp>♥${u.h}</span></div></button>`
+ }).join('')+(shop?'':'<div class=slot>✧</div>'.repeat(Math.max(0,7-a.length)))
+}
+function draw(){
+ if(m.hero===8&&round<3){
+  app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒并获得两只三星随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
+ const u=m.b[sel]
+ app.innerHTML=`<header>${brand}<i></i><b>第 ${round} 回合</b><i></i>${extras()}</header>
+ <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${difficulty?'轻松':'标准'}</p></aside>
+ <div class=panel>${heroBar()}
+ <section class="line shopline"><b>★ ${m.l} 酒馆</b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
+ <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
+ <section class=line><strong>阵容 ${m.b.length}/7</strong>${m.heat?'<small>酒馆元素 +'+m.heat+'/+'+m.heat+'</small>':''}${m.grave?'<small>亡灵 +'+m.grave+' 攻</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <div class="row board">${cards(m.b)}</div>
+ <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<costs[k]?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':costs[k]+' 金'}</button>`).join(''):'')}${m.cores.length?'晶核 '+m.cores.map(x=>x.a+'/'+x.h).join(' · '):''}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=hand><b>手牌 ${m.reserve.length}/10</b><div>${m.reserve.map((v,i)=>`<button onclick="inspect('reserve',${i})">${cardArt(v.id)}${names[v.id]} <small>${v.a}/${v.h}</small></button>`).join('')||'<small>点商品可选择留在手中</small>'}</div></section>
+ <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　点另一只换位':hint||'点商品看技能，3 金币招募。选中友军可施法。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+}
+function boneText(r){
+ return Object.entries(r).map(([k,v])=>k==='技能'?v.map(i=>names[i]).join('、'):k==='关键词'?v.map(i=>keys[i]).join('、'):k+'+'+v).join(' ')
+}
+let takeOption
+function options(title,items,label,n,done,selected=[]){
+ if(!items.length){popup('<p>暂无有效目标</p>');return}
+ takeOption=i=>{
+  if(i>=0)selected.push(items[i])
+  if(i<0||selected.length===Math.min(n,items.length)){info.close();done(selected)}
+  else options(title,items,label,n,done,selected)
+ }
+ popup('<h3>'+title+' · 已选 '+selected.length+'/'+Math.min(items.length,n)+'</h3>'+items.map((x,i)=>selected.includes(x)?'':'<button class=entry onclick="takeOption('+i+')">'+label(x)+'</button>').join('')+(selected.length?'<button onclick="takeOption(-1)">完成选择</button>':''))
+}
+function boneMenu(i){
+ options('贴附 '+boneText(m.bones[i]),m.b.filter(undead),x=>entry(x,false),1,([x])=>{attach(m,i,x);draw()})
+}
+function ability(id){
+ const u=m.b[sel]
+ options(names[id]+' · 选择友军',targets(m,u,id),x=>entry(x,false),[24,34].includes(id)?u.z:1,list=>{
+  const apply=opts=>{activate(m,u,id,list,opts);sel=null;draw()}
+  if(id===41)options('选择捕猎商品',m.shop,x=>entry(x,false),u.z,apply)
+  else if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
+  else apply([])
+ })
+}

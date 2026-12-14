@@ -1,0 +1,22 @@
+const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
+const paths=['微风养货架，熔炉收回旧随从。三枚晶核自动合成。','亡灵死亡使其余存活亡灵永久 +1/+1。脆弱者最终死亡会永久离场，留下可贴附残骸。','用捕猎养大猎隼。狼右侧先攻后冻结，猎豹解冻，猞猁补盾。']
+accents.push('#4be6d9')
+tribes.push('鱼人')
+paths.push('留高星鱼人给吹哨鱼人，低星给缩头鱼人。战斗中真身上场，战后还原原位置。')
+const keys={shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱'}
+const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
+ let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
+ if([5,21,24,32,33,34,41].includes(id))tag='主动'
+ return {id,l,name,a,h,normal,gold,t:Math.floor(id/18),tag}
+})
+const names=defs.map(d=>d.name)
+function unit(id){
+ const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
+ for(let [k,ids] of Object.entries({shield:[0,4,22],guard:[4,13,64],wind:[0,8,25,53],tough:[51],cleave:[31],fragile:[18,22,25,31]}))if(ids.includes(id))u[k]=true
+ return u
+}
+const has=(u,id)=>u.skills.includes(id)
+const undead=u=>u.t===1||u.undead
+const tierPool=l=>defs.filter(d=>d.l===l&&d.id!==50)
+const poolTo=l=>defs.filter(d=>d.l<=l&&d.id!==50)
+const textFor=u=>u.skills.map(id=>(id===u.id?'':names[id]+' · ')+defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':'')).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]).map(k=>' '+keys[k]).join('')
