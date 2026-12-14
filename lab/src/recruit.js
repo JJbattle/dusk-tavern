@@ -351,10 +351,15 @@ const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===5&&handFull(p))return []
- return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
+ if(id===41){
+  const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
+  return left&&p.shop.length?[left]:[]
+ }
+ return p.b.filter(v=>v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
 }
 function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
+ if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  p.g-=cost(p,id);u.used.push(id)
  if(id===41){

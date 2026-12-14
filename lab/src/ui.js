@@ -184,10 +184,16 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
+ if(id===41){
+  const [left]=targets(m,u,id)
+  if(!left)return popup('<p>酒馆没有可捕猎的随从。</p>')
+  return options('最左侧 · '+names[left.id]+'（第 '+(left.slot+1)+' 格）捕猎',m.shop,x=>entry(x,false),u.z,opts=>{
+   activate(m,u,id,[left],opts);sel=null;draw()
+  })
+ }
  options(names[id]+' · 选择友军',targets(m,u,id),x=>entry(x,false),id===34?u.z:1,list=>{
   const apply=opts=>{activate(m,u,id,list,opts);sel=null;draw()}
-  if(id===41)options('选择捕猎商品',m.shop,x=>entry(x,false),u.z,apply)
-  else if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
+  if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
   else apply([])
  })
 }

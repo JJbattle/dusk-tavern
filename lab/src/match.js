@@ -8,9 +8,7 @@ function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
 function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
-  if(id===41)list=sortBy(list,v=>score(v)+(has(v,48)?100:0))
-  else if(id===24||id===34){}
-  else if(!list[0]?.fragile&&p.b.length<5)continue
+  if(![41,24,34].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  while(p.bones.length){

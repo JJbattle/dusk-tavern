@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797266979547"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797268339118"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -279,7 +279,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [2, "啸月狼", 3, 3, "协击。每次攻击前，让右邻先攻击，随后冻结右邻。", "右邻先攻击两次"],
 [2, "岩甲熊", 2, 6, "实际受伤，永久+1/+1", "+2/+2"],
 [2, "寻食狐", 3, 4, "战吼：其他友方野兽永久+2/+2", "+4/+4"],
-[3, "狩猎首领", 4, 5, "1费使友军攻击酒馆随从并获得其攻血", "攻击两个"],
+[3, "狩猎首领", 4, 5, "触发（1费）：最左侧友方随从捕猎一个指定酒馆随从，永久获得其攻血。", "攻击两个"],
 [3, "群鸣鸟", 4, 4, "每次协同作战时，双方永久+2/+2。", "+4/+4"],
 [3, "裂牙虎", 5, 4, "主动攻击后永久+2/+1", "+4/+2"],
 [3, "唤魂鸮", 3, 6, "战斗开始时，使一个友方亡语随从获得复生", "两个"],
@@ -751,10 +751,15 @@ const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===5&&handFull(p))return []
- return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
+ if(id===41){
+  const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
+  return left&&p.shop.length?[left]:[]
+ }
+ return p.b.filter(v=>v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
 }
 function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
+ if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  p.g-=cost(p,id);u.used.push(id)
  if(id===41){
@@ -1051,9 +1056,7 @@ function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
 function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
-  if(id===41)list=sortBy(list,v=>score(v)+(has(v,48)?100:0))
-  else if(id===24||id===34){}
-  else if(!list[0]?.fragile&&p.b.length<5)continue
+  if(![41,24,34].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  while(p.bones.length){
@@ -1833,10 +1836,16 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
+ if(id===41){
+  const [left]=targets(m,u,id)
+  if(!left)return popup('<p>酒馆没有可捕猎的随从。</p>')
+  return options('最左侧 · '+names[left.id]+'（第 '+(left.slot+1)+' 格）捕猎',m.shop,x=>entry(x,false),u.z,opts=>{
+   activate(m,u,id,[left],opts);sel=null;draw()
+  })
+ }
  options(names[id]+' · 选择友军',targets(m,u,id),x=>entry(x,false),id===34?u.z:1,list=>{
   const apply=opts=>{activate(m,u,id,list,opts);sel=null;draw()}
-  if(id===41)options('选择捕猎商品',m.shop,x=>entry(x,false),u.z,apply)
-  else if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
+  if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
   else apply([])
  })
 }
@@ -1885,7 +1894,7 @@ const gloss={
  回合结束:'招募结束、进入战斗前按左到右的顺序结算。',
  出售:'把场上随从拖到酒馆，获得 1 金币。与处决和熔炼不同。',
  处决:'消灭其他友军，不返还金币。触发亡灵死亡成长与脆弱粉碎。',
- 捕猎:'移除选中的酒馆商品并吸收其攻血。不会反击，也不算购买。',
+ 捕猎:'最左侧友方随从（跳过空格）移除选中的酒馆商品并永久吸收其攻血。不会反击，也不算购买。',
  熔炼:'将其他场上友军转为晶核。没有出售或死亡收益，半值向上取整。',
  手牌:'最多十张。商品先购买入手，只有从手牌打出才触发战吼。'
 }
@@ -1899,7 +1908,7 @@ function shopRules(u,compact=true){
   20:'开战与右邻缝合。右邻成为腿，获得坚韧并优先受击。',
   27:'开战与右侧三格缝合。躯干、手、腿依次获得风怒、顺劈、坚韧。',
   32:'触发（1费）处决其他友军，把其攻血分给其余友军，共分配两次。',
-  41:'触发（1费）捕猎。指定友军吃掉一件酒馆商品，永久获得其攻血。',
+  41:'触发（1费）捕猎。最左侧友方随从吃掉一件指定酒馆商品，永久获得其攻血。',
   44:'开战时，使随机一个尚无复生的友方亡语随从获得复生。',
   71:'其他友方鱼人登场时，其自身的登场效果额外触发一次。'
  }
