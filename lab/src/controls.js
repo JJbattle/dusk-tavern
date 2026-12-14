@@ -106,7 +106,7 @@ function dropCard(d,el){
   u.handSlot=+h
  }else if(zone==='reserve'&&k!=null){
   if(u.core)hint='晶核仅在手牌中合成，不能上阵。'
-  else if(!deploy(m,m.reserve.indexOf(u),+k))hint='请放在空格，三连可放在同名随从上。'
+  else if(!deploy(m,m.reserve.indexOf(u),+k))hint='请拖到场上空格。'
  }else if(zone==='b'&&k!=null)moveBoard(u,+k)
  else if(zone==='b'&&shop)sell(m,m.b.indexOf(u))
  else hint=zone==='shop'?'请先拖到手牌购买。':'已取消拖动。'
@@ -199,6 +199,7 @@ function showCard(el,priority){
   list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
   tip.style.setProperty('--edge',accents[u.t])
   tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${d.name}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>
+  ${u.tripleReward&&el.closest('.hand')?'<div class=upgrade>首次上阵奖励　随机获得一张比酒馆高一星的随从（当前 '+Math.min(5,m.l+1)+' 星，最高五星）。</div>':''}
   ${abilities}${!gold?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
   ${el.closest('.team')?'<div class=present>当前状态　'+(flags.join(' · ')||'无')+'</div>':''}
   ${keywordRows(list)}`

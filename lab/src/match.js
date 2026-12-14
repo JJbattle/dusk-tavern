@@ -57,7 +57,7 @@ function bot(p){
   if(!u){refresh(p);continue}
   if(p.reserve.length>=10)break
   let hold=want(u)
-  if(!hold&&!canPlay(p,u)){
+  if(!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
    if(value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))

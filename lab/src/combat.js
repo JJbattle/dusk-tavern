@@ -13,7 +13,7 @@ function duel(p,q,ghost=false){
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
  function produce(s,v){
   if(seats[s].reserve.length>=10)return
-  imprint(seats[s],v);seats[s].reserve.push(v);hands[s].push(make(v));note(s,'获得'+name(v))
+  give(seats[s],v,true);hands[s].push(make(v));note(s,'获得'+name(v))
  }
  function stitch(s){
   const b=teams[s]
@@ -237,7 +237,7 @@ function duel(p,q,ghost=false){
   turn=1-turn
  }
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
- for(const seat of seats)mergeHand(seat)
+ for(const seat of seats)mergeOwned(seat)
  frames.push(teams)
  const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
  let damage=0
