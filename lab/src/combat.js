@@ -4,7 +4,8 @@ function duel(p,q,ghost=false){
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
  const make=src=>({...src,src,counts:{}})
- const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.map(make))
+ for(let p of seats)arrange(p.b)
+ const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.filter(v=>!v.core).map(make))
  const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
@@ -18,7 +19,7 @@ function duel(p,q,ghost=false){
   const b=teams[s]
   for(let [i,u] of b.entries()){
    const n=has(u,27)?4:has(u,20)?2:0,parts=b.slice(i,i+n)
-   if(!n||parts.length!==n||parts.some(v=>groups.has(v)))continue
+   if(!n||parts.length!==n||parts.some((v,j)=>groups.has(v)||v.slot!==u.slot+j))continue
    parts.forEach((w,j)=>{
     groups.set(w,parts)
     if(j){w.undead=w.src.undead=true;w[['wind','cleave','tough'][3-n+j]]=true}
@@ -30,7 +31,7 @@ function duel(p,q,ghost=false){
  function thaw(s,u){
   if(!u.frozen)return
   u.frozen=false
-  if(firstPrize(seats[s],908,2))buff(teams[s][teams[s].indexOf(u)-1],Math.min(15,Math.ceil(u.a/2)),0)
+  if(firstPrize(seats[s],908,2))buff(adjacent(teams[s],u,-1),Math.min(15,Math.ceil(u.a/2)),0)
   if((has(u,13)&&limit(u,13,1))||skill(s,49).some(v=>v!==u))u.shield=true
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
@@ -60,15 +61,15 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0){teams[s].splice(i,1);if(i<cursor[s])cursor[s]--}
+  if(i>=0)teams[s].splice(i,1)
   return i
  }
- function play(s,u,i=teams[s].length){
+ function play(s,u,preferred=u.slot){
   let h=hands[s],j=h.indexOf(u)
   if(j<0||teams[s].length>=7)return
   u.queued=false
-  h.splice(j,1);if(i<cursor[s])cursor[s]++
-  teams[s].splice(i,0,u);enter(s,u,!!u.back);u.back=false
+  h.splice(j,1);u.slot=vacancy(teams[s],preferred)
+  teams[s].push(u);arrange(teams[s]);enter(s,u,!!u.back);u.back=false
  }
  function fill(s){
   while(queue[s].length&&teams[s].length<7)play(s,queue[s].shift())
@@ -79,7 +80,7 @@ function duel(p,q,ghost=false){
   const v=best?strongest(candidates):pick(candidates)
   if(!v||!alive(s,u))return u
   hands[s].splice(hands[s].indexOf(v),1,u)
-  u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
+  v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
   if(u.z===2&&defense){v.shield=true;if(has(u,64))v.guard=true}
   if(best)buff(v,4)
   note(s,name(u)+' 换下');enter(s,v)
@@ -92,7 +93,7 @@ function duel(p,q,ghost=false){
    if(id===54)list=list.filter(v=>v.t===3)
    let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,id===70?1+2*u.z:u.z)
    for(let v of chosen){
-    if(teams[s].length<7)play(s,v)
+    if(teams[s].length<7)play(s,v,u.reborn?positions.find(k=>k!==u.slot&&!atSlot(teams[s],k)):u.slot)
     else if(id===70){v.queued=true;queue[s].unshift(v)}
    }
   }
@@ -105,7 +106,7 @@ function duel(p,q,ghost=false){
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
-   teams[s].splice(i,0,u);if(i<cursor[s])cursor[s]++
+   u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
    note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
    for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
@@ -117,11 +118,11 @@ function duel(p,q,ghost=false){
   for(let [i,u] of b.slice().entries()){
    if(has(u,13))u.frozen=true
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z)){v.frozen=true;note(s,'冻结'+name(v))}
-   if(has(u,26))for(let v of [b[i-1],u.z===2&&b[i+1]])if(v&&undead(v))v.reborn=true
+   if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v))v.reborn=true
    if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
    if(has(u,52))repeat(u.z,()=>{
-    if(b[i-1])battlecry(seats[s],b[i-1],b,v=>produce(s,v),grow)
-    if(b[i+1])rattle(s,b[i+1])
+    if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow)
+    if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
    })
   }
  }
@@ -138,13 +139,13 @@ function duel(p,q,ghost=false){
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
   if(natural){
    depth++
-   if(has(u,38))assist(s,u,a[i+1],u.z)
-   if(has(u,45)&&limit(u,45,1))for(let v of [a[i-1],a[i+1]])if(alive(s,u))assist(s,u,v,1)
+   if(has(u,38))assist(s,u,adjacent(a,u,1),u.z)
+   if(has(u,45)&&limit(u,45,1))for(let v of [adjacent(a,u,-1),adjacent(a,u,1)])if(alive(s,u))assist(s,u,v,1)
    depth--
   }
   if(!alive(s,u)||!b.length)return
   if(has(u,56))u=swap(s,u,v=>v.t===3,u.z===2)
-  if(has(u,63))for(let w of [a[a.indexOf(u)+1],u.z===2&&a[a.indexOf(u)-1]])if(w&&w.t===3)swap(s,w,v=>v.t===3)
+  if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&w.t===3)swap(s,w,v=>v.t===3)
   if(has(u,59)&&limit(u,59,1))repeat(u.z,()=>produce(s,randomFish(2)))
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
@@ -152,11 +153,11 @@ function duel(p,q,ghost=false){
   v=groups.get(v)?.findLast(w=>alive(1-s,w))||v
   if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||w.t===3),false,true)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
-  if(u.cleave)for(let w of [b[j-1],b[j+1]])if(w)packets.push([1-s,w,u])
+  if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   const hits=[],hurt=[]
   if(reason)note(s,reason)
   for(let [side,x,y] of packets){
-   const line=teams[side],left=line[line.indexOf(x)-1]
+   const line=teams[side],left=adjacent(line,x,-1)
    let dest=x
    if(left&&left.h>0&&((has(left,36)&&limit(left,36,left.z))||(has(left,46)&&limit(left,46,2*left.z)))){
     dest=left;note(side,name(left)+' 援护'+name(x))
@@ -199,8 +200,8 @@ function duel(p,q,ghost=false){
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
  while(teams.every(b=>b.length)&&steps<240){
   if(actions.length){actions.shift()();continue}
-  const a=teams[turn],i=cursor[turn]%a.length,u=a[i]
-  cursor[turn]=i+1
+  const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
+  cursor[turn]=(u.slot+1)%7
   const twice=u.wind&&!u.frozen
   attack(turn,u)
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')

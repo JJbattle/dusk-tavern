@@ -41,7 +41,7 @@ function bot(p){
  }
  function deployAI(){
   for(let u of p.reserve.slice()){
-   if(want(u))continue
+   if(u.core||want(u))continue
    if(!canPlay(p,u)){
     let v=weakest()
     if(value(p,v)>=value(p,u))continue
@@ -55,21 +55,23 @@ function bot(p){
   let pool=p.shop.filter(v=>!p.pure||v.t===p.focus)
   let u=smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool)
   if(!u){refresh(p);continue}
-  let hold=want(u)&&p.reserve.length<10
+  if(p.reserve.length>=10)break
+  let hold=want(u)
   if(!hold&&!canPlay(p,u)){
    let v=weakest()
    if(value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))
   }
-  buy(p,u,hold)
+  if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
   if(p.hero===1&&!p.rewound&&p.g>=4&&u.t===p.focus)rewind(p)
  }
  useSkills(p);deployAI()
  if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
+ arrange(p.b,true)
 }
 function start(hero){
- clearTimeout(timer);pending=[];handMode=false;hint=''
+ if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];handMode=false;hint=''
  const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
  players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:32,l:1,c:5,b:[]}))
  m=players[0];players.forEach((p,i)=>initHero(p,hero===9?9:i===0?hero:ids[i-1]))
@@ -94,6 +96,7 @@ function prep(){
   newTurn(p);stock(p,p===m&&freeze);offerRound(p)
  }
  freeze=false;pairUp()
+ arrange(m.b)
  if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }
 function fight(){

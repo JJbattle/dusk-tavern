@@ -9,7 +9,7 @@ const prizes={
  ['群鸣','每场首次协击时，发动者与协击者永久 +3/+3。'],
  ['预备队','招募结束时，若手牌没有鱼人，获得随机二星鱼人。'],
  ['育苗池','每轮首次打出鱼人后，手牌鱼人永久 +2/+2。'],
- ['留样券','每轮首次购买并留手返还 1 金。'],
+ ['留样券','每轮首次购买返还 1 金。'],
  ['常客','每轮获得 1 次免费刷新。'],
  ['前哨','招募结束时，最左友军永久 +2/+2。']
  ],
@@ -35,7 +35,7 @@ function firstPrize(p,key,max=1){
  return true
 }
 function offers(p,t){
- let cards=[...p.b,...p.reserve],weights=tribes.map((_,i)=>cards.filter(u=>u.t===i||i===1&&undead(u)||i===0&&isElement(p,u)).length)
+ let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=tribes.map((_,i)=>cards.filter(u=>u.t===i||i===1&&undead(u)||i===0&&isElement(p,u)).length)
  if(!cards.length)weights.fill(1)
  let tickets=weights.flatMap((w,i)=>Array(w).fill([i*2,i*2+1]).flat())
  let a=pick(tickets),b=pick(tickets.filter(i=>i!==a))
@@ -44,12 +44,12 @@ function offers(p,t){
 function claim(p,key){
  if(!p.offer.includes(key))return
  p.rewards.push(key);p.offer=[]
- if(key===609)p.free++
+ if(key===609)freeRolls(p,'常客',1)
  if(key===909)p.g+=2
 }
 function offerRound(p){
  p.proc={}
- if(prize(p,609))p.free++
+ if(prize(p,609))freeRolls(p,'常客',1)
  if(prize(p,909))p.g+=2
  if(!prizes[round])return
  p.offer=offers(p,round)

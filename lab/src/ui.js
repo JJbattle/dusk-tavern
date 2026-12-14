@@ -20,16 +20,16 @@ function choose(){
 function help(){
  popup(`<h2>酒馆指南</h2>
  <p>与 7 名 AI 对战，32 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
- <p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色为通用奖励。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>点商品查看技能，花 3 金币直接上阵或留在手中。点手牌可免费打出。购买与打出分开计数，战吼在打出时触发。点击两只场上随从换位；选中后可出售得 1 金，或花 1 金施法永久 +1/+1（每轮 2 次）。</p>
- <p>场上最多 7 只。若已有两只同名普通随从，直接上阵第三只即可三连，包括满场时。金色攻血为前两只属性之和，另计第三只相较基础的增减。</p>
- <p>手牌最多10张。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱被处决或战死会永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
+ <p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色为通用奖励。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>拖动商品头像到手牌，支付 3 金。再把手牌拖到阵容空位，战吼此时触发。拖动场上随从换位，拖回酒馆出售。点击也能查看详情和操作。战斗按七格站位，空格不压缩。</p>
+ <p>场上最多 7 只。若已有两只同名普通随从，从手牌打出第三只即可三连，包括满场时。金色攻血为前两只属性之和，另计第三只相较基础的增减。</p>
+ <p>手牌最多10张，晶核也占位，三枚自动合成手牌元素。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱被处决或战死会永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
  <h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先打守卫，伤害同时结算。护盾抵挡一次伤害；亡语在阵亡后发动；复生随后以基础攻击（金色翻倍）和 1 血返回一次。召唤和复生最多补到 7 只。</p>
  <p>败者扣除胜者酒馆星级与剩余随从星级之和，封顶 15。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
  <button class=cta onclick="book()">浏览随从图鉴</button>`)
 }
 function entry(u,detail){
  const d=defs[u.id]
- return `<div class=preview style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id)}</span><div><b>${u.z===2?'金色 · ':''}${d.name}</b>　<small>${'★'.repeat(u.l)} · ${tribes[u.t]}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${textFor(u)}</p>${detail&&u.z===1?'<small class=gold>金色　'+d.gold+'</small>':''}</div></div>`
+ return `<div class=preview style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id)}</span><div><b>${u.z===2?'金色 · ':''}${d.name}</b>　<small>${'★'.repeat(u.l)} · ${tribes[u.t]}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${rich(textFor(u))}</p>${detail&&u.z===1?'<small class=gold>金色　'+d.gold+'</small>':''}</div></div>`
 }
 function book(t=0){
  const labels=tribes
@@ -39,10 +39,10 @@ function book(t=0){
 }
 function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return
- const can=canPlay(m,u),merge=copies(m,u).length===2,shop=zone==='shop'
- const action=(k,name,no)=>`<button class="${no?'':'cta'}" onclick="info.close();act('${k}',${i})" ${no?'disabled':''}>${name}</button>`
- let actions=shop?action('buy',merge?'招募并三连':'招募上阵',m.g<3||!can)+action('hold','留在手中',m.g<3||m.reserve.length>=10):action('deploy',merge?'打出并三连':'免费打出',!can)
- popup(`<h3>${shop?'招募 · 3 金币':'我的手牌'}</h3>${entry(u,true)}<p>${shop&&m.g<3?'金币不足。':!can?'阵容已满，请先出售一只，或留在手中。':merge?'已拥有两只同名普通随从，打出即可三连。':shop?'直接上阵会触发打出效果。留在手中可享受手牌加成。':'打出会触发随从的登场效果。'}</p><section>${actions}</section>`)
+ if(u.core){popup('<h3>元素晶核 · '+u.a+'/'+u.h+'</h3><p>'+gloss.晶核+' 当前 '+m.reserve.filter(v=>v.core).length+'/3 枚。</p>');return}
+ const shop=zone==='shop',off=shop?m.g<3||m.reserve.length>=10:!canPlay(m,u)
+ const label=shop?(m.reserve.length>=10?'手牌已满':m.g<3?'金币不足':'购买到手牌 · 3 金'):off?'阵容已满':copies(m,u).length===2?'打出并三连':'打出到首个空位'
+ popup(`<h3>${shop?'酒馆商品':'我的手牌'}</h3>${entry(u,true)}<p>${shop?'购买后进入手牌，打出时才会触发战吼。':'也可直接将手牌拖到指定格。'}</p><button class=cta onclick="info.close();act('${shop?'buy':'deploy'}',${i})" ${off?'disabled':''}>${label}</button>`)
 }
 function potOrHand(pot){
  const list=pot?m.shop:m.reserve
@@ -54,9 +54,9 @@ function act(k,i){
  const u=m.b[sel]
  if(k==='select'){
   if(sel==null)sel=i
-  else{[m.b[sel],m.b[i]]=[m.b[i],m.b[sel]];sel=null}
+  else{moveBoard(u,m.b[i].slot);sel=null}
  }else{
-  if(k==='buy'||k==='hold')buy(m,m.shop[i],k==='hold')
+  if(k==='buy')buy(m,m.shop[i])
   if(k==='deploy')deploy(m,i)
   if(k==='sell'&&u)sell(m,sel)
   if(k==='up')up(m)
@@ -101,18 +101,22 @@ function trim(l){
 }
 function handSlots(){
  return Array.from({length:10},(_,i)=>{
-  const v=m.reserve[i]
-  return v?`<button class="held tier${v.l}" style="--edge:${accents[v.t]}" title="${names[v.id]} · ${textFor(v)}" onclick="inspect('reserve',${i})">${trim(v.l)}<b>${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
+  if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>${v.a} / ${v.h}</small></button>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held tier${v.l}" style="--edge:${accents[v.t]}" title="${names[v.id]} · ${textFor(v)}" onclick="inspect('reserve',${idx})">${trim(v.l)}<b>${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
- return a.map((u,i)=>{
+ return (shop?a:positions.map(k=>atSlot(a,k))).map((u,k)=>{
+ if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
+ const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&copies(m,u).length===2?'三连':'')
- return `<button title="${textFor(u)}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>阵亡</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]} · ${d.tag}</small><div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
- }).join('')+(shop?'':'<div class=slot>✧</div>'.repeat(Math.max(0,7-a.length)))
+ return `<button ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>阵亡</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+  }).join('')
 }
 function draw(){
+ arrange(m.b);handLayout();hideTip()
  if(m.hero===8&&round<3){
   app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒并获得两只三星随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
@@ -121,12 +125,13 @@ function draw(){
  <div class=panel>${heroBar()}
  ${m.rewards.length?'<section class=line>'+m.rewards.map(k=>'<button onclick="showPrize('+k+')">✦ '+prizeInfo(k)[0]+'</button>').join('')+'</section>':''}
  <section class="line shopline"><b>★ ${m.l} 酒馆</b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
+ ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
  <section class=line><strong>阵容 ${m.b.length}/7</strong>${m.heat?'<small>酒馆元素 +'+m.heat+'/+'+m.heat+'</small>':''}${m.grave?'<small>亡灵 +'+m.grave+' 攻</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.cores.length?'晶核 '+m.cores.map(x=>x.a+'/'+x.h).join(' · '):''}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>
- <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　点另一只换位':hint||'点商品看技能，3 金币招募。选中友军可施法。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖头像购买到手牌，再拖到空格上阵。拖回酒馆出售。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
 }
 function boneText(r){

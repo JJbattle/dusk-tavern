@@ -29,9 +29,10 @@ function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,uses:0,charges:0,pot:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
-  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,cores:[],bones:[],rewards:[],offer:[],proc:{}})
+  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 function newTurn(p){
+ arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0
  if(round>1)p.c=Math.max(0,p.c-1)
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of p.b){u.used=[];u.counts={}}
@@ -53,8 +54,15 @@ function stock(p,keep=false){
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
 }
+function freeRolls(p,source,n){
+ p.credits.push(...Array(n).fill(source));p.free=p.credits.length
+ p.ledger.unshift('第 '+round+' 轮 · '+source+' +'+n)
+}
 function refresh(p){
- if(p.free)p.free--
+ if(p.free){
+  p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
+  p.free=p.credits.length
+ }
  else if(p.g)p.g--
  else return
  stock(p);p.rolls++
@@ -80,7 +88,7 @@ function up(p){if(p.l<5&&p.g>=p.c){p.g-=p.c;p.l++;p.c=p.l+4}}
 function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
- if(has(u,2))p.free+=2*u.z
+ if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5){p.invest[u.t]+=2;if(u.t&&e)p.invest[0]+=2;if(u.t!==1&&undead(u))p.invest[1]+=2}
  if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(1)))}
 }
@@ -94,7 +102,7 @@ function stars(p){
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
 function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
- const others=b.filter(x=>x!==u),z=u.z,i=b.indexOf(u)
+ const others=b.filter(x=>x!==u),z=u.z
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2*z,()=>core(p,1,1,giveCard))
@@ -102,9 +110,22 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
  if(has(u,12))grow(pick(others.filter(v=>!v.t||withSkill(b,9).length)),Math.ceil(p.heat*z/2))
  if(has(u,37))for(let v of others)grow(v,z,2*z)
  if(has(u,40))for(let v of others)if(v.t===2)grow(v,2*z)
- if(has(u,51))grow(u,0,((b[i-1]?.h||0)+(b[i+1]?.h||0))*z)
+ if(has(u,51))grow(u,0,((adjacent(b,u,-1)?.h||0)+(adjacent(b,u,1)?.h||0))*z)
 }
-function add(p,u,played=true){
+const positions=[0,1,2,3,4,5,6]
+const atSlot=(b,k)=>b.find(v=>v.slot===k)
+const vacancy=(b,preferred)=>positions.includes(preferred)&&!atSlot(b,preferred)?preferred:positions.find(k=>!atSlot(b,k))
+const adjacent=(b,u,offset)=>atSlot(b,u.slot+offset)
+function arrange(b,reset=false){
+ const seen=new Set()
+ for(let v of b){
+  if(reset||!positions.includes(v.slot)||seen.has(v.slot))v.slot=positions.find(k=>!seen.has(k))
+  seen.add(v.slot)
+ }
+ b.sort((x,y)=>x.slot-y.slot)
+}
+function add(p,u,played=true,slot){
+ arrange(p.b)
  const t=copies(p,u)
  if(t.length===2){
   p.b=p.b.filter(v=>!t.includes(v));u.z=2
@@ -116,11 +137,11 @@ function add(p,u,played=true){
   }
   say(p,'三连！金色'+names[u.id]+' 已上阵。')
  }
- p.b.push(u)
+ u.slot=vacancy(p.b,slot??(t.length===2?t[0].slot:undefined));p.b.push(u);arrange(p.b)
  if(played){battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
 }
-function buy(p,u,hold=false){
- if(!u||p.g<3||!p.shop.includes(u)||((hold||!canPlay(p,u))&&p.reserve.length>=10))return
+function buy(p,u){
+ if(!u||p.g<3||!p.shop.includes(u)||p.reserve.length>=10)return
  p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
  if(!u.t){
   p.trades++
@@ -128,13 +149,16 @@ function buy(p,u,hold=false){
   if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
   for(let v of withSkill(p.b,14))if(limit(v,14,3))heatUp(p,2*v.z)
  }
- if(hold&&firstPrize(p,608))p.g++
- if(hold||!canPlay(p,u)){p.reserve.push(u);say(p,names[u.id]+' 已留在手中。')}
- else add(p,u)
+ if(firstPrize(p,608))p.g++
+ p.reserve.push(u);say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ return true
 }
-function deploy(p,i){
+function deploy(p,i,slot){
  const u=p.reserve[i]
- if(u&&canPlay(p,u)){p.reserve.splice(i,1);add(p,u)}
+ if(!u||u.core||!canPlay(p,u))return
+ const dest=atSlot(p.b,slot)
+ if(dest&&!(copies(p,u).length===2&&dest.id===u.id&&dest.z===1))return
+ p.reserve.splice(i,1);add(p,u,true,slot);return true
 }
 function cook(p,i){
  if(p.hero!==3||p.used||!p.shop[i])return
@@ -151,8 +175,7 @@ function change(p,i,keep){
  let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
  let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
  if(keep){u.a=v.a;u.h=v.h}
- p.used=true;p.b.splice(i,1);add(p,u,false)
- if(u.z===1){p.b.pop();p.b.splice(i,0,u)}
+ p.used=true;p.b.splice(i,1);add(p,u,false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
@@ -161,12 +184,15 @@ const element=l=>unit(pick(poolTo(l).filter(d=>!d.t)).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u){if(p.reserve.length<10)p.reserve.push(u);else say(p,'手牌已满，产牌溢出')}
 function core(p,a,h,put=u=>give(p,u)){
- p.cores.push({a,h})
- if(p.cores.length===3){
+ if(p.reserve.length>=10){say(p,'手牌已满，无法获得晶核。');return}
+ p.reserve.push({core:true,a,h})
+ const trio=p.reserve.filter(c=>c.core)
+ if(trio.length===3){
+  p.reserve=p.reserve.filter(c=>!c.core)
   let v=element(p.l);v.a=v.h=0
-  for(let c of p.cores)buff(v,c.a,c.h)
+  for(let c of trio)buff(v,c.a,c.h)
   if(prize(p,900))buff(v,Math.ceil(v.a/2),Math.ceil(v.h/2))
-  put(v);p.cores=[]
+  put(v)
  }
 }
 function closeShop(p){
@@ -194,7 +220,7 @@ function parts(u){
 function shatter(p,u,b,chosen=[],grow=buff){
  let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
- if(firstPrize(p,602))p.free+=2
+ if(firstPrize(p,602))freeRolls(p,'拾遗',2)
  p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }
@@ -210,6 +236,7 @@ function attach(p,i,u){
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
+ if(id===5&&p.reserve.length>=10)return []
  return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?!v.fragile:true))
 }
 function activate(p,u,id,list,opts=[]){
@@ -227,7 +254,7 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  p.b.splice(p.b.indexOf(v),1)
- if(id===5){if(firstPrize(p,600))p.free+=2;core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
+ if(id===5){if(firstPrize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
  if(has(v,66))repeat(2*v.z,()=>give(p,randomFish(3)))

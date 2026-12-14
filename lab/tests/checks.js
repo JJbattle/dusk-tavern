@@ -91,3 +91,46 @@ start(9);m.rewards=[602,903];m.b=[21,18].map(unit)
 activate(m,m.b[0],21,[m.b[1]])
 assert.equal(m.free,2);attach(m,0,m.b[0]);assert(m.b[0].shield)
 console.log('rewards ok')
+// Purchases and battlecries are separate, even with an empty board.
+start(9)
+m.shop=[unit(54)]
+assert(buy(m,m.shop[0]))
+assert.equal(m.b.length,0)
+assert.deepEqual(m.reserve.map(v=>v.id),[54])
+assert(deploy(m,0,5))
+assert.equal(m.b[0].slot,5)
+assert.deepEqual(m.reserve.map(v=>v.id),[55])
+core(m,2,3);core(m,1,1)
+assert.equal(m.reserve.length,3)
+assert(!deploy(m,1,1))
+core(m,3,2)
+assert.equal(m.reserve.length,2)
+assert.equal(m.reserve[1].a,6)
+assert.equal(m.reserve[1].h,6)
+m.reserve=Array.from({length:10},()=>unit(55));m.g=3;m.shop=[unit(1)]
+assert(!buy(m,m.shop[0]))
+assert.equal(m.g,3);assert.equal(m.shop.length,1)
+start(9);m.b=[unit(2)];sell(m,0)
+assert.equal(m.free,2);assert.equal(m.credits[0],'流沙商贩')
+prep();const money=m.g;refresh(m)
+assert.equal(m.g,money);assert.equal(m.free,1);assert.equal(m.ledger.length,2)
+m.rewards=[609];prep();assert.deepEqual(m.credits,['流沙商贩','常客'])
+// A dead front unit leaves a gap. Neither its neighbour nor the back line slides.
+start(9);autoSim=false
+const place=(id,slot)=>({...unit(id),slot})
+m.b=[place(1,0),place(1,3),place(1,6)]
+foe.b=[{...unit(1),a:10,h:10,slot:2}]
+let tape=duel(m,foe)
+assert.deepEqual(tape.frames[1][0].map(v=>v.slot),[3,6])
+assert.equal(tape.frames[1][1][0].slot,2)
+m.b=[place(54,4),place(37,6)];m.reserve=[unit(60)]
+foe.b=[{...unit(1),a:10,h:10,slot:5}]
+tape=duel(m,foe)
+assert.deepEqual(tape.frames[1][0].map(v=>[v.id,v.slot]),[[60,4],[37,6]])
+m.b=[place(38,1),place(43,3)]
+foe.b=[place(1,2)]
+assert.equal(duel(m,foe).frames[0].hits[0].name,'啸月狼')
+m.b=[place(61,2)];m.reserve=[];core(m,80,80)
+foe.b=[place(31,4)]
+assert.equal(duel(m,foe).frames.at(-1)[0].length,0)
+console.log('hand, credits and slot checks ok')

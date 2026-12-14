@@ -3,7 +3,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 base=Path(__file__).resolve().parent
 def read(name):
     return (base/name).read_text(encoding='utf-8')
-modules=['data','cards','rewards','recruit','combat','match','art','ui','replay']
+modules=['data','cards','rewards','recruit','combat','match','art','ui','controls','replay']
 js='\n;\n'.join(read('src/'+m+'.js') for m in modules)
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
 (base/'index.html').write_text(page,encoding='utf-8')
