@@ -31,9 +31,11 @@ function bot(p){
  if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
-  if(u.t!==3||p.b.length<2)return false
+  if(u.t!==3)return false
+  if(u.id===55&&p.b.some(v=>has(v,54)))return true
+  if(p.b.length<2)return false
   const slots=p.b.filter(v=>[54,56,57,61,63,64,70].includes(v.id))
-  if(!slots.some(v=>v.id===54?u.l>1:v.id===57||v.id===64?u.l<v.l:true))return false
+  if(!slots.some(v=>v.id===57||v.id===64?u.l<v.l:true))return false
   const cap=Math.min(p.b.length>=5?4:1,slots.length+Number(slots.some(v=>v.id===70))*2)
   return fish(p).filter(x=>x!==u).length<cap&&(![58,62,68,70].includes(u.id)||p.b.length===7)
  }
@@ -89,13 +91,13 @@ function pairUp(){
 function prep(){
  round++;sel=null;hint=''
  for(let p of players)if(p.h>0){
-  newTurn(p);stock(p,p===m&&freeze)
+  newTurn(p);stock(p,p===m&&freeze);offerRound(p)
  }
  freeze=false;pairUp()
- if(!autoSim)draw()
+ if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }
 function fight(){
- if(busy||pending.length)return
+ if(busy||pending.length||m.offer.length)return
  busy=true;sel=null
  const live=players.filter(p=>p.h>0)
  for(let p of live){

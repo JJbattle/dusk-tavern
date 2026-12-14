@@ -30,6 +30,7 @@ function duel(p,q,ghost=false){
  function thaw(s,u){
   if(!u.frozen)return
   u.frozen=false
+  if(firstPrize(seats[s],908,2))buff(teams[s][teams[s].indexOf(u)-1],Math.min(15,Math.ceil(u.a/2)),0)
   if((has(u,13)&&limit(u,13,1))||skill(s,49).some(v=>v!==u))u.shield=true
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
@@ -37,6 +38,8 @@ function duel(p,q,ghost=false){
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(u.t===3){
+   if(firstPrize(seats[s],907,3))u.shield=true
+   if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(w.t===3)grow(w,u.l)
    for(let v of hand){
     if(has(v,55))grow(v,v.z)
     if(has(v,69))grow(v,u.l*v.z)
@@ -86,7 +89,7 @@ function duel(p,q,ghost=false){
   if(has(u,66))repeat(2*u.z,()=>produce(s,randomFish(3)))
   for(let id of [54,61,70])if(has(u,id)){
    let list=available(s)
-   if(id===54)list=list.filter(v=>v.t===3&&v.l>u.l)
+   if(id===54)list=list.filter(v=>v.t===3)
    let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,id===70?1+2*u.z:u.z)
    for(let v of chosen){
     if(teams[s].length<7)play(s,v)
@@ -98,7 +101,7 @@ function duel(p,q,ghost=false){
  function die(s,u){
   const i=remove(s,u),owner=seats[s]
   for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id))
-  if(undead(u)){deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
+  if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
@@ -124,9 +127,10 @@ function duel(p,q,ghost=false){
  }
  function assist(s,u,v,n){
   if(!alive(s,v)||v.frozen)return
+  if(firstPrize(seats[s],605)){grow(u,3);grow(v,3)}
   for(let w of skill(s,42))if(limit(w,42,3)){grow(u,2*w.z);grow(v,2*w.z)}
   repeat(n,()=>attack(s,v,false,'协击'))
-  if(alive(s,v)){v.frozen=true;note(s,name(v)+' 协击后冻结')}
+  if(alive(s,v)){v.frozen=true;note(s,name(v)+' 协击后冻结');if(firstPrize(seats[s],904,2)){thaw(s,v);grow(v,3)}}
  }
  function attack(s,u,natural=true,reason=''){
   if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return

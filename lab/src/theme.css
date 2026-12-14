@@ -18,3 +18,9 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
  .panel{padding:10px}.panel .board,.panel .team{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.shop .card{width:29.8%;max-width:102px}.board .slot{max-height:116px}.card small{font-size:9px}.card{border-radius:7px}.panel .team .card{min-height:92px}.power,.line{gap:5px}.power button,.line button{font-size:12px;padding:5px}.panel small{line-height:1.35}.panel .card img{max-width:68%}.team .slot{display:none}
  footer{gap:4px;flex-wrap:wrap}#hint{order:3;max-width:none;width:100%;margin-top:8px}.panel .hand button{font-size:11px}.panel .hand img{width:24px}.hand{gap:6px}.preview{gap:7px;padding:10px 7px}.preview img{width:17%}dialog{padding:12px}.tabs{gap:4px}.tabs button{padding:5px}.arena .event{font-size:12px}.rank img{width:30px}.rank{gap:3px;font-size:12px}.rank small{font-size:10px}.cta{padding:9px}.team .impact{font-size:12px}.arena .summary h1{font-size:18px}
 }
+.prizegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prizegrid button{display:block;text-align:left;white-space:normal;padding:14px;height:auto;background:linear-gradient(140deg,#463055,#25203d);border:1px solid #866690}
+.prizegrid button:hover{border-color:#ffdc91}
+.prizegrid h3{margin:8px 0;color:#ffe7ab}
+.prizegrid p{margin:0;font-size:14px;line-height:1.5}
+@media(max-width:520px){.prizegrid button{padding:9px}.prizegrid p{font-size:13px}}

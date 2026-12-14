@@ -29,7 +29,7 @@ function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,uses:0,charges:0,pot:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
-  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,cores:[],bones:[]})
+  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,cores:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 function newTurn(p){
  p.g=Math.min(10,round+2)+p.bank;p.bank=0
@@ -64,8 +64,9 @@ function refresh(p){
    const v=element(p.l);buff(v,p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
+ if(firstPrize(p,601))heatUp(p,2)
  for(let v of withSkill(p.b,6))all(p.shop,v.z)
- p.full=structuredClone(p.shop)
+ p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
 
 }
@@ -94,6 +95,7 @@ function stars(p){
 }
 function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
  const others=b.filter(x=>x!==u),z=u.z,i=b.indexOf(u)
+ if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2*z,()=>core(p,1,1,giveCard))
  if(has(u,7))repeat(z,()=>giveCard(element(2)))
@@ -115,16 +117,18 @@ function add(p,u,played=true){
   say(p,'三连！金色'+names[u.id]+' 已上阵。')
  }
  p.b.push(u)
- if(played)battlecry(p,u)
+ if(played){battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
 }
 function buy(p,u,hold=false){
  if(!u||p.g<3||!p.shop.includes(u)||((hold||!canPlay(p,u))&&p.reserve.length>=10))return
  p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
  if(!u.t){
   p.trades++
+  if(firstPrize(p,901))buff(u,Math.ceil(p.heat/2))
   if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
   for(let v of withSkill(p.b,14))if(limit(v,14,3))heatUp(p,2*v.z)
  }
+ if(hold&&firstPrize(p,608))p.g++
  if(hold||!canPlay(p,u)){p.reserve.push(u);say(p,names[u.id]+' 已留在手中。')}
  else add(p,u)
 }
@@ -161,10 +165,15 @@ function core(p,a,h,put=u=>give(p,u)){
  if(p.cores.length===3){
   let v=element(p.l);v.a=v.h=0
   for(let c of p.cores)buff(v,c.a,c.h)
+  if(prize(p,900))buff(v,Math.ceil(v.a/2),Math.ceil(v.h/2))
   put(v);p.cores=[]
  }
 }
 function closeShop(p){
+ if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
+ if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>d.t===3)).id))
+ if(prize(p,610))buff(p.b[0],2)
+ if(prize(p,910))buff(p.b.at(-1),6)
  for(let u of p.b){
   if(has(u,11))heatUp(p,(p.trades>=6?5:2)*u.z)
   if(has(u,16))all(p.b.filter(v=>isElement(p,v)),Math.ceil(p.heat*u.z/4))
@@ -185,26 +194,31 @@ function parts(u){
 function shatter(p,u,b,chosen=[],grow=buff){
  let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
+ if(firstPrize(p,602))p.free+=2
  p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }
 function attach(p,i,u){
  if(!u||!undead(u)||!p.bones[i])return
  const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[]}=p.bones.splice(i,1)[0]
+ if(firstPrize(p,903)){buff(u,8);u.shield=true}
  buff(u,a,h);u.skills=[...new Set([...u.skills,...s])]
  for(let k of f)u[k]=true
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
+const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?!v.fragile:true))
 }
 function activate(p,u,id,list,opts=[]){
- if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<costs[id]||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
+ if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  const z=u.z,v=list[0]
- p.g-=costs[id];u.used.push(id)
+ p.g-=cost(p,id);u.used.push(id)
  if(id===41){
+  firstPrize(p,604)
+  if(opts[0]&&firstPrize(p,905))buff(v,opts[0].a,opts[0].h)
   for(let w of opts.slice(0,z))if(p.shop.includes(w)){buff(v,w.a,w.h);p.shop.splice(p.shop.indexOf(w),1)}
   return
  }
@@ -213,7 +227,7 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  p.b.splice(p.b.indexOf(v),1)
- if(id===5){core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
+ if(id===5){if(firstPrize(p,600))p.free+=2;core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
  if(has(v,66))repeat(2*v.z,()=>give(p,randomFish(3)))
