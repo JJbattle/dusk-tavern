@@ -1,6 +1,6 @@
 # 暮星酒馆
 
-中文像素风单机自走棋。1 位玩家与 7 名中等难度 AI 对战，招募不限时。
+中文像素风单机自走棋。九位英雄可选，包含法术成长、回溯、烹饪、种族投资等玩法。1 位玩家与 7 名中等难度 AI 对战，招募不限时。
 
 **[下载离线包](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/tavern.zip)** · [阅读规则](RULES.md)
 
