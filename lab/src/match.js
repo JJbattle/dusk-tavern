@@ -66,6 +66,10 @@ function bot(p){
   if(p.hero===1&&!p.rewound&&p.g>=4&&u.t===p.focus)rewind(p)
  }
  useSkills(p);deployAI()
+ if(p.h<=10||handFull(p)){
+  const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
+  if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
+ }
  if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
  arrange(p.b,true)

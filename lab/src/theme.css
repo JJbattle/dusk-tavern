@@ -216,3 +216,4 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
 @keyframes sealLight{0%,75%,100%{filter:none}86%{filter:drop-shadow(0 0 3px currentColor) brightness(1.4)}}
 .seal{animation:sealLight 3.4s infinite}.seal:nth-child(even){animation-delay:-1.7s}
 @media(prefers-reduced-motion:reduce){.aura,.seal{animation:none}}
+.panel .board .card.coreTarget{outline:2px solid #94faff;box-shadow:0 0 14px #56dfff,inset 0 0 15px #56dfff60}

@@ -28,7 +28,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
   bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -130,7 +130,7 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
  const others=b.filter(x=>x!==u),z=u.z
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
- if(has(u,3))repeat(2,()=>core(p,z,z,giveCard))
+ if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
  if(has(u,12))grow(pick(others.filter(v=>!v.t||withSkill(b,9).length)),Math.ceil((p.market+p.heat)*z/2))
  if(has(u,37))for(let v of others)grow(v,z,2*z)
@@ -172,7 +172,7 @@ function mergeOwned(p){
   if(pair.length<2){pair.push(u);waiting.set(u.id,pair);continue}
   waiting.delete(u.id)
   const trio=[...pair,u]
-  const inHand=trio.some(v=>p.reserve.includes(v))||p.reserve.length<10
+  const inHand=trio.some(v=>p.reserve.includes(v))||!handFull(p)
   const slot=u.slot
   p.b=p.b.filter(v=>!trio.includes(v))
   p.reserve=p.reserve.filter(v=>!trio.includes(v))
@@ -205,6 +205,7 @@ function finishPlay(p,u){
 function takeDiscovery(j){
  const chosen=pending[j],gold=pendingGold
  if(!chosen)return false
+ if(pending===m.coreOffers[0])m.coreOffers.shift()
  pending=[];pendingGold=null
  give(m,chosen)
  if(m.wakeLeft&&--m.wakeLeft)pending=wakeChoices()
@@ -216,7 +217,7 @@ function takeDiscovery(j){
  return true
 }
 function buy(p,u){
- if(!u||p.g<3||!p.shop.includes(u)||p.reserve.length>=10)return
+ if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
  p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
  if(!u.t){
   p.trades++
@@ -258,21 +259,34 @@ const isElement=(p,u)=>!u.t||withSkill(p.b,9).length>0
 const element=l=>unit(pick(poolTo(l).filter(d=>!d.t)).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
- if(p.reserve.length>=10){say(p,'手牌已满，产牌溢出');return}
+ if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
  p.reserve.push(acquire(p,imprint(p,u)))
  if(!inBattle)mergeOwned(p)
 }
-function core(p,a,h,put=u=>give(p,u)){
- if(p.reserve.length>=10){say(p,'手牌已满，无法获得晶核。');return}
+// A pending discovery occupies one hand slot until the choice is made.
+const handFull=p=>p.reserve.length+p.coreOffers.length>=10
+function attachCore(p,c,v){
+ if(!c?.core||!p.reserve.includes(c)||!p.b.includes(v)||!isElement(p,v))return false
+ p.reserve.splice(p.reserve.indexOf(c),1)
+ buff(v,c.a,c.h)
+ say(p,names[v.id]+' 永久获得 +'+c.a+'/+'+c.h)
+ return true
+}
+function core(p,a,h,inBattle=false){
+ if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
  p.reserve.push({core:true,a,h})
  const trio=p.reserve.filter(c=>c.core)
- if(trio.length===3){
-  p.reserve=p.reserve.filter(c=>!c.core)
-  let v=element(p.l);v.a=v.h=0
-  for(let c of trio)buff(v,c.a,c.h)
+ if(trio.length!==3)return
+ p.reserve=p.reserve.filter(c=>!c.core)
+ const choices=sample(poolTo(p.l).filter(d=>d.t===0),3).map(d=>{
+  const v=unit(d.id)
+  v.a=v.h=0
+  for(const c of trio)buff(v,c.a,c.h)
   if(prize(p,900))buff(v,Math.ceil(v.a/2),Math.ceil(v.h/2))
-  put(v)
- }
+  return v
+ })
+ if(cpu(p)&&!inBattle)give(p,sortBy(choices,v=>value(p,v))[0])
+ else p.coreOffers.push(choices)
 }
 function closeShop(p){
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
@@ -316,7 +330,7 @@ function attach(p,i,u){
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
- if(id===5&&p.reserve.length>=10)return []
+ if(id===5&&handFull(p))return []
  return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
 }
 function activate(p,u,id,list,opts=[]){

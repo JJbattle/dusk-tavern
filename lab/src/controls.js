@@ -13,7 +13,7 @@ const gloss={
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
  缝合:'开战要求右侧连续部件齐全。部件永久追加亡灵，受击从最右开始。',
- 晶核:'占一个手牌格，不能上阵或被当作随从召唤。三枚自动合成一张不高于酒馆星级的随机元素，攻血取三枚之和。',
+ 晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
  进击:'主动攻击时触发，反击不触发。',
  登场:'战斗中从手牌上场、替换上场、回归或复生时触发。初始阵容不计。',
  回归:'被替换的随从在手牌等待空位，亡语和复生后补位，保留本场伤害。',
@@ -35,7 +35,7 @@ const terms=new RegExp(Object.keys(gloss).sort((a,b)=>b.length-a.length).join('|
 function rich(text){return text.replace(terms,k=>`<span class=term tabindex="0" data-term="${k}">${k}</span>`)}
 function shopRules(u,compact=true){
  const details={
-  3:'战吼：将两枚 1/1 晶核加入手牌，集齐三枚自动合成元素。',
+  3:'战吼：将两枚 1/1 晶核加入手牌，单枚可贴给元素，三枚发现元素。',
   5:'触发（0费）熔炼其他友军，生成保留其50%攻血的晶核，向上取整。',
   12:'战吼：随机一个其他友方元素获得酒馆累计元素增益的50%，向上取整。',
   20:'开战与右邻缝合。右邻成为腿，获得坚韧并优先受击。',
@@ -93,6 +93,11 @@ function moveBoard(u,k){
  if(other)other.slot=u.slot
  u.slot=k;arrange(m.b)
 }
+function highlightElements(){
+ for(const el of app.querySelectorAll('.board [data-index]')){
+  if(isElement(m,m.b[+el.dataset.index]))el.classList.add('coreTarget')
+ }
+}
 function dropCard(d,el){
  const {zone,u}=d,k=el?.closest('[data-slot]')?.dataset.slot,h=el?.closest('[data-hand]')?.dataset.hand
  const hand=el?.closest('.hand'),shop=el?.closest('.shop,.shopline')
@@ -105,7 +110,7 @@ function dropCard(d,el){
   if(v)v.handSlot=u.handSlot
   u.handSlot=+h
  }else if(zone==='reserve'&&k!=null){
-  if(u.core)hint='晶核仅在手牌中合成，不能上阵。'
+  if(u.core){if(!attachCore(m,u,atSlot(m.b,+k)))hint='请把晶核拖到场上的友方元素。'}
   else if(!deploy(m,m.reserve.indexOf(u),+k))hint='请拖到场上空格。'
  }else if(zone==='b'&&k!=null)moveBoard(u,+k)
  else if(zone==='b'&&shop)sell(m,m.b.indexOf(u))
@@ -141,7 +146,8 @@ document.addEventListener('pointermove',e=>{
   if(Math.hypot(d.x-d.x0,d.y-d.y0)<7)return
   hideTip();d.el.setPointerCapture(e.pointerId)
   d.ghost=document.createElement('div');d.ghost.className='floating'
-  d.ghost.innerHTML=d.u.core?'♦ 晶核':cardArt(d.u.id)+names[d.u.id]
+  if(d.u.core)highlightElements()
+  d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id)+names[d.u.id]
   document.body.append(d.ghost);d.el.classList.add('lifting')
   app.dataset.drag=d.zone;follow()
  }
@@ -153,6 +159,7 @@ function endDrag(e){
  const d=drag;drag=null
  if(!d.ghost)return
  cancelAnimationFrame(scrollFrame);d.ghost.remove();delete app.dataset.drag
+ app.querySelectorAll('.coreTarget').forEach(el=>el.classList.remove('coreTarget'))
  d.el.classList.remove('lifting');app.querySelector('.over')?.classList.remove('over')
  if(e.type==='pointerup'&&!busy&&m[d.zone].includes(d.u)){
   dropCard(d,document.elementFromPoint(e.clientX,e.clientY))
