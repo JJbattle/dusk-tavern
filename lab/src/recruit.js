@@ -2,7 +2,7 @@ let R=Math.random,pick=a=>a[Math.floor(R()*a.length)],players,m,round,foe,freeze
 let ghostMatch=false,difficulty=0,autoSim=false,handMode=false,hint='',pending=[]
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
 const powers=[
- '每施放 3 次酒馆法术，之后的法术永久再加 +1/+1，可叠加。',
+ '每个种族独立计数。每从手牌上阵 3 次，本局该族随从永久 +1/+1，可叠加。',
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
@@ -28,7 +28,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,uses:0,charges:0,pot:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,steps:[0,0,0,0],market:0,charges:0,pot:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
   bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 function newTurn(p){
@@ -42,12 +42,28 @@ function newTurn(p){
 }
 // 当前货架上的元素随酒馆成长，已买走的不追溯；回溯只补快照之后的差额。
 function heatUp(p,n){p.heat+=n;all(p.shop.filter(u=>u.t===0),n)}
+// Save applied stacks so buying, deploying and freezing never apply the same bonus twice.
+function imprint(p,u,owned=true){
+ if(p.hero!==0||u.core)return u
+ const levels=u.levels??=[0,0,0,0]
+ for(let t=0;t<4;t++)if(u.t===t||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
+  const n=Math.floor(p.steps[t]/3)
+  if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
+ }
+ return u
+}
+function tribePlay(p,u){
+ if(p.hero!==0)return
+ for(let i=0;i<4;i++)if(i===u.t||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
+ for(let x of [...p.b,...p.reserve])imprint(p,x)
+ for(let x of p.shop)imprint(p,x,false)
+}
 function stock(p,keep=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
  while(p.shop.length<count(p)){
   const u=unit(pick(tierPool(R()<.38?p.l:1+Math.floor(R()*p.l)).filter(d=>!p.pure||d.t===p.focus)).id)
-  if(!u.t)buff(u,p.heat)
+  buff(u,p.market+(!u.t?p.heat:0));imprint(p,u,false)
   p.shop.push(u)
  }
  for(let u of p.shop)if(u.t!==4)buff(u,p.bonus[u.t])
@@ -69,11 +85,11 @@ function refresh(p){
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>!v.t).length
   for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t){
-   const v=element(p.l);buff(v,p.heat+p.bonus[0]);p.shop[i]=v;n--
+   const v=imprint(p,element(p.l),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
  if(firstPrize(p,601))heatUp(p,2)
- for(let v of withSkill(p.b,6))all(p.shop,v.z)
+ for(let v of withSkill(p.b,6)){p.market+=v.z;all(p.shop,v.z)}
  p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
 
@@ -90,11 +106,11 @@ function sell(p,i){
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5){p.invest[u.t]+=2;if(u.t&&e)p.invest[0]+=2;if(u.t!==1&&undead(u))p.invest[1]+=2}
- if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(1)))}
+ if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
- p.g--;p.casts++;buff(u,1+(p.hero===0?Math.floor(p.uses/3):0));p.uses++
+ p.g--;p.casts++;buff(u,1)
 }
 function stars(p){
  if(p.hero!==2||p.used||!p.b.length||p.g<2)return
@@ -105,9 +121,9 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
  const others=b.filter(x=>x!==u),z=u.z
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
- if(has(u,3))repeat(2*z,()=>core(p,1,1,giveCard))
- if(has(u,7))repeat(z,()=>giveCard(element(2)))
- if(has(u,12))grow(pick(others.filter(v=>!v.t||withSkill(b,9).length)),Math.ceil(p.heat*z/2))
+ if(has(u,3))repeat(2,()=>core(p,z,z,giveCard))
+ if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
+ if(has(u,12))grow(pick(others.filter(v=>!v.t||withSkill(b,9).length)),Math.ceil((p.market+p.heat)*z/2))
  if(has(u,37))for(let v of others)grow(v,z,2*z)
  if(has(u,40))for(let v of others)if(v.t===2)grow(v,2*z)
  if(has(u,51))grow(u,0,((adjacent(b,u,-1)?.h||0)+(adjacent(b,u,1)?.h||0))*z)
@@ -138,19 +154,19 @@ function add(p,u,played=true,slot){
   say(p,'三连！金色'+names[u.id]+' 已上阵。')
  }
  u.slot=vacancy(p.b,slot??(t.length===2?t[0].slot:undefined));p.b.push(u);arrange(p.b)
- if(played){battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
+ if(played){tribePlay(p,u);battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
 }
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||p.reserve.length>=10)return
  p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
  if(!u.t){
   p.trades++
-  if(firstPrize(p,901))buff(u,Math.ceil(p.heat/2))
+  if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
   if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
   for(let v of withSkill(p.b,14))if(limit(v,14,3))heatUp(p,2*v.z)
  }
  if(firstPrize(p,608))p.g++
- p.reserve.push(u);say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ p.reserve.push(imprint(p,u));say(p,names[u.id]+' 已购买，拖到空位上阵。')
  return true
 }
 function deploy(p,i,slot){
@@ -175,14 +191,14 @@ function change(p,i,keep){
  let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
  let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
  if(keep){u.a=v.a;u.h=v.h}
- p.used=true;p.b.splice(i,1);add(p,u,false,v.slot)
+ p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
 const isElement=(p,u)=>!u.t||withSkill(p.b,9).length>0
 const element=l=>unit(pick(poolTo(l).filter(d=>!d.t)).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
-function give(p,u){if(p.reserve.length<10)p.reserve.push(u);else say(p,'手牌已满，产牌溢出')}
+function give(p,u){if(p.reserve.length<10)p.reserve.push(imprint(p,u));else say(p,'手牌已满，产牌溢出')}
 function core(p,a,h,put=u=>give(p,u)){
  if(p.reserve.length>=10){say(p,'手牌已满，无法获得晶核。');return}
  p.reserve.push({core:true,a,h})
@@ -202,7 +218,7 @@ function closeShop(p){
  if(prize(p,910))buff(p.b.at(-1),6)
  for(let u of p.b){
   if(has(u,11))heatUp(p,(p.trades>=6?5:2)*u.z)
-  if(has(u,16))all(p.b.filter(v=>isElement(p,v)),Math.ceil(p.heat*u.z/4))
+  if(has(u,16))repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
  }
 }
 function deathAura(b,grow=buff){
@@ -237,7 +253,7 @@ const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===5&&p.reserve.length>=10)return []
- return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?!v.fragile:true))
+ return p.b.filter(v=>id===41?p.shop.length:v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
 }
 function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
@@ -250,13 +266,15 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  if(id===24||id===34){
-  for(let w of list.slice(0,z))if(id===24)w.fragile=true;else w.used=w.used.filter(k=>k===34)
+  if(id===24){v.fragile=true;if(z===2)v.reborn=true}
+  else for(let w of list.slice(0,z))w.used=w.used.filter(k=>k===34)
   return
  }
  p.b.splice(p.b.indexOf(v),1)
  if(id===5){if(firstPrize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
+ if(has(v,51))buff(v,8*v.z)
  if(has(v,66))repeat(2*v.z,()=>give(p,randomFish(3)))
  if(id===21)buff(u,2*z)
  if(id===32)repeat(z+1,()=>{

@@ -1,9 +1,10 @@
 let seed=22781
 R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const report=[]
-for(let pure of [true,false]){
+const quick=process.argv.includes("--quick")
+for(let pure of quick?[false]:[true,false]){
  let totals=Array.from({length:4},()=>Array.from({length:4},()=>({w:0,l:0,d:0,stats:[],hand:[],share:[]})))
- for(let game=0;game<9;game++){
+ for(let game=0;game<(quick?6:9);game++){
   start(9)
   players.forEach((p,i)=>{p.focus=i%4;p.pure=pure;p.h=1000})
   round=0

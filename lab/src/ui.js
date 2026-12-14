@@ -14,8 +14,8 @@ function choose(){
  app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
  <div class=lobby><section><div><small class=over>暮星酒馆　/　四族试验场</small><h2>选择你的英雄</h2></div><i></i>
  <div class=level><small>7 名 AI</small>${['标准','轻松'].map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};choose()">${s}</button>`).join('')}</div></section>
- <div class=heroes>${heroes.slice(0,9).map((h,i)=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${h}</b><small>${['法术积累','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
- <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · 71 张</button></small></section></div>`
+ <div class=heroes>${heroes.slice(0,9).map((h,i)=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${h}</b><small>${['四族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
+ <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · 72 张</button></small></section></div>`
 }
 function help(){
  popup(`<h2>酒馆指南</h2>
@@ -35,7 +35,7 @@ function book(t=0){
  const labels=tribes
  popup(`<h2>随从图鉴</h2><section class=tabs>${labels.map((s,j)=>`<button class="${t===j?'chosen':''}" onclick="book(${j})">${s}</button>`).join('')}</section>
  <p>${paths[t]||'骨仆和小爪兽只在战斗出现；鱼苗和火花可加入手牌并打出。衍生物不会被影猎手复制。'}</p>
- <div class=book>${defs.filter(d=>d.t===t&&d.id!==50).map(d=>entry(unit(d.id),true)).join('')}</div>`,false,true)
+ <div class=book>${defs.filter(d=>d.t===t).map(d=>entry(unit(d.id),true)).join('')}</div>`,false,true)
 }
 function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return
@@ -79,7 +79,7 @@ function heroBar(){
  const p=m,h=p.hero,u=p.b[sel],lock=p.used
  const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
  const extra=[
- '已施法 '+p.uses+' 次',
+ tribes.map((name,t)=>name+' '+p.steps[t]%3+'/3 · +'+Math.floor(p.steps[t]/3)).join('　'),
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
@@ -89,7 +89,7 @@ function heroBar(){
  btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
  btn('休整 · 存 '+p.g+' 金','rest',!p.g),''
  ][h]
- const n=1+(h===0?Math.floor(p.uses/3):0)
+ const n=1
  return `<section class=power>${heroArt(h)}<b>${heroes[h]}</b>${extra}<i></i>${btn('法术 +'+n+'/+'+n+' ◉ 1 ('+(2-p.casts)+')','spell',!u||!p.g||p.casts===2)}</section><small>${powers[h]}</small>`
 }
 // The silhouette, side jewels and star count encode the tier independently of faction hue.
@@ -127,7 +127,7 @@ function draw(){
  <section class="line shopline"><b>★ ${m.l} 酒馆</b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
- <section class=line><strong>阵容 ${m.b.length}/7</strong>${m.heat?'<small>酒馆元素 +'+m.heat+'/+'+m.heat+'</small>':''}${m.grave?'<small>亡灵 +'+m.grave+' 攻</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <section class=line><strong>阵容 ${m.b.length}/7</strong>${m.market?'<small>全货架 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}${m.grave?'<small>亡灵 +'+m.grave+' 攻</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  <div class="row board">${cards(m.b)}</div>
  <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>
@@ -152,7 +152,7 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
- options(names[id]+' · 选择友军',targets(m,u,id),x=>entry(x,false),[24,34].includes(id)?u.z:1,list=>{
+ options(names[id]+' · 选择友军',targets(m,u,id),x=>entry(x,false),id===34?u.z:1,list=>{
   const apply=opts=>{activate(m,u,id,list,opts);sel=null;draw()}
   if(id===41)options('选择捕猎商品',m.shop,x=>entry(x,false),u.z,apply)
   else if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}

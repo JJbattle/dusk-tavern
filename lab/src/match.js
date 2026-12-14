@@ -2,7 +2,7 @@ function score(u){return u.a+u.h+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave
 function value(p,u){
  let same=u.t===p.focus
  return score(u)+(same?9:0)+copies(p,u).filter(x=>x!==u).length*5+
- (same&&[1,5,11,14,16,20,27,30,32,35,41,42,48,58,62,68,70].includes(u.id)?8:0)
+ (same&&[1,5,11,14,16,20,27,30,32,35,41,42,48,50,51,58,62,68,70].includes(u.id)?8:0)
 }
 function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
 function useSkills(p){
@@ -27,7 +27,7 @@ function bot(p){
  if(p.hero===3&&p.shop.length>1)cook(p,0)
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
  if(p.hero===7){let i=p.b.findIndex(u=>u.z===1&&defs[u.id].tag==='战吼');if(i>=0)change(p,i,true)}
- if(p.hero===0&&p.b.length&&p.g>=5)cast(p,pick(p.b))
+
  if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
