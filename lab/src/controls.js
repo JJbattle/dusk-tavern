@@ -1,21 +1,21 @@
 const gloss={
- 战吼:'从手牌打出后触发。单纯购买、复生或战斗召唤不触发。',
- 亡语:'战斗阵亡后触发，先于复生。出售不会触发。',
- 复生:'本场首次阵亡后，若有空位，以基础攻击和 1 点生命返回一次。',
- 嘲讽:'敌方选择攻击目标时优先选择具有嘲讽的随从。',
- 圣盾:'抵挡下一次伤害后消失。破盾不算实际受伤。',
- 风怒:'轮到正常攻击时，如仍存活且未被冻结，连续攻击两次。',
+ 战吼:'从手牌打出这张牌时，立即执行战吼后的效果。买入手牌、换位、战斗召唤和复生都不会触发。其他技能可以点名发动战吼。',
+ 亡语:'这名随从战死时，执行亡语后的效果，然后才尝试复生。复生后再次战死会再次发动。出售和熔炼不触发。',
+ 复生:'阵亡并结算亡语后，若有空位，以基础攻击力（金色翻倍）和 1 点生命重返战场。本场只能复生一次。',
+ 嘲讽:'敌人主动攻击时，必须先从有嘲讽的随从中随机选择目标。',
+ 圣盾:'挡住下一次伤害后消失。这次不会掉血，也不会触发受伤效果。',
+ 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。反击和协击不会因此多打一次。',
  顺劈:'主动攻击还会伤害目标左右紧邻的格子。空格会阻断顺劈。',
  坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
  冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
  解冻:'移除战斗冻结，可触发解冻相关技能。',
- 脆弱:'战斗中最终死亡或被友方处决后永久离场并生成残骸。出售不触发。',
- 残骸:'保留攻、血、技能或关键词中的一项，金色保留两项。可贴给友方亡灵。',
+ 脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
+ 残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
  缝合:'开战要求右侧连续部件齐全。部件永久追加亡灵，受击从最右开始。',
  晶核:'占一个手牌格，不能上阵或被当作随从召唤。三枚自动合成一张不高于酒馆星级的随机元素，攻血取三枚之和。',
  进击:'主动攻击时触发，反击不触发。',
- 登场:'战斗中召唤、替换上场、复生或回归时触发，首发不计。',
+ 登场:'战斗中从手牌上场、替换上场、回归或复生时触发。初始阵容不计。',
  回归:'被替换的随从在手牌等待空位，亡语和复生后补位，保留本场伤害。',
  替换:'替补接手本次攻击或防守，原随从暂时离场。',
  触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
@@ -33,7 +33,7 @@ const gloss={
 }
 const terms=new RegExp(Object.keys(gloss).sort((a,b)=>b.length-a.length).join('|'),'g')
 function rich(text){return text.replace(terms,k=>`<span class=term tabindex="0" data-term="${k}">${k}</span>`)}
-function shopRules(u){
+function shopRules(u,compact=true){
  const details={
   3:'战吼：将两枚 1/1 晶核加入手牌，集齐三枚自动合成元素。',
   5:'触发（0费）熔炼其他友军，生成保留其50%攻血的晶核，向上取整。',
@@ -46,11 +46,16 @@ function shopRules(u){
   71:'其他友方鱼人登场时，其自身的登场效果额外触发一次。'
  }
  let t=details[u.id]||defs[u.id].normal
+ if(compact){
+  t=t.replace(/战吼[：:]/g,'战吼（打出时）').replace(/亡语[：:]/g,'亡语（阵亡时）')
+  if(u.wind)t=t.replace('风怒','风怒（主动连攻两次）')
+  if(u.fragile)t=t.replace('脆弱','脆弱（最终战死或被处决后永久粉碎，留下残骸）')
+ }
  if(u.id in costs)t+=' 每轮一次。'
  return rich(t)
 }
 let tip
-function hideTip(){tip?.remove();tip=null}
+function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
 function explain(el){
  hideTip()
  const k=el.dataset.term,r=el.getBoundingClientRect()
@@ -62,10 +67,10 @@ function explain(el){
 }
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target.dataset?.term)explain(e.target)})
 for(const type of ['pointerover','focusin'])document.addEventListener(type,e=>{
- if(e.target.dataset?.term&&e.pointerType!=='touch')explain(e.target)
+ if(e.target.dataset?.term&&e.pointerType!=='touch'&&!e.target.closest('.card,.book'))explain(e.target)
 })
 for(const type of ['pointerout','focusout'])document.addEventListener(type,e=>{
- if(e.target.dataset?.term&&e.pointerType!=='touch')hideTip()
+ if(e.target.dataset?.term&&e.pointerType!=='touch'&&!tip?.classList.contains('sheet'))hideTip()
 })
 document.addEventListener('scroll',hideTip,true)
 document.addEventListener('click',e=>{
@@ -157,3 +162,93 @@ function endDrag(e){
  }
 }
 for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,endDrag)
+
+// Shared preview for the shop, hand, board, collection and both sides of a replay.
+let previewTimer,press,swallowUntil=0
+const previewSelector='.card[data-index],.held[data-index],.book .preview'
+function keywordRows(list){
+ return list.map(k=>`<div class=meaning><b>${k}</b> ${gloss[k]}</div>`).join('')
+}
+function previewUnit(el){
+ if(el.dataset.book!=null)return unit(+el.dataset.book)
+ const i=+el.dataset.index
+ if(el.closest('.team')){
+  const side=app.querySelector('.team')===el.closest('.team')?1:0
+  return replay.frames[pos]?.[side]?.[i]
+ }
+ return m[el.closest('.hand')?'reserve':el.closest('.board')?'b':'shop'][i]
+}
+function showCard(el,priority){
+ if(!el.isConnected||drag?.ghost)return
+ const u=previewUnit(el)
+ if(!u)return
+ hideTip()
+ tip=document.createElement('div');tip.className='keywordTip sheet'
+ const r=el.getBoundingClientRect()
+ if(u.core)tip.innerHTML='<b>元素晶核　'+u.a+'/'+u.h+'</b><p>'+gloss.晶核+'</p>'
+ else{
+  const d=defs[u.id],gold=u.z===2
+  const abilities=u.skills.map(id=>{
+   const a=defs[id]
+   return '<div class=effect>'+(id===u.id?'':'继承 · '+a.name+'　')+shopRules(unit(id),false)+(gold?'<div class=upgrade>金色效果　'+a.gold+'</div>':'')+'</div>'
+  }).join('')
+  const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
+  if(u.frozen)flags.push('冻结')
+  const list=[...new Set([priority,...flags,...(abilities.replace(/<[^>]+>/g,'').match(terms)||[])].filter(Boolean))]
+  const primaries=['战吼','亡语','风怒','脆弱','圣盾','复生','嘲讽','坚韧','顺劈']
+  list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
+  tip.style.setProperty('--edge',accents[u.t])
+  tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${d.name}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>
+  ${abilities}${!gold?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
+  ${el.closest('.team')?'<div class=present>当前状态　'+(flags.join(' · ')||'无')+'</div>':''}
+  ${keywordRows(list)}`
+ }
+ ;(el.closest('dialog')||document.body).append(tip)
+ const w=tip.offsetWidth,h=tip.offsetHeight
+ const x=r.right+w+18<=innerWidth?r.right+10:r.left>w+18?r.left-w-10:(innerWidth-w)/2
+ const y=r.right+w+18<=innerWidth||r.left>w+18?r.top+r.height/2-h/2:
+  (r.top>innerHeight-r.bottom?r.top-h-9:r.bottom+9)
+ tip.style.left=Math.max(6,x)+'px'
+ tip.style.top=Math.max(6,Math.min(innerHeight-h-6,y))+'px'
+}
+document.addEventListener('pointerover',e=>{
+ const el=e.target.closest(previewSelector)
+ if(!el||e.pointerType==='touch'||drag?.ghost||e.buttons||press)return
+ if(e.relatedTarget instanceof Node&&el.contains(e.relatedTarget)&&!e.target.dataset.term)return
+ hideTip()
+ previewTimer=setTimeout(()=>showCard(el,e.target.dataset.term),e.target.dataset.term?35:180)
+})
+document.addEventListener('pointerout',e=>{
+ const el=e.target.closest(previewSelector)
+ if(el&&!(e.relatedTarget instanceof Node&&el.contains(e.relatedTarget))&&e.pointerType!=='touch'&&!press)hideTip()
+})
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest(previewSelector)
+ if(!el||e.button!==0||!e.isPrimary)return
+ swallowUntil=0
+ clearTimeout(previewTimer)
+ press={el,x:e.clientX,y:e.clientY,id:e.pointerId}
+ previewTimer=setTimeout(()=>{
+  if(!press||!el.isConnected||drag?.ghost)return
+  press.shown=true
+  showCard(el,e.target.dataset.term)
+ },360)
+})
+document.addEventListener('pointermove',e=>{
+ if(press&&press.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=7){
+  press=null;hideTip()
+ }
+})
+function releasePreview(e){
+ if(!press||e.pointerId!=null&&e.pointerId!==press.id)return
+ clearTimeout(previewTimer)
+ if(press.shown){swallowUntil=performance.now()+500;hideTip()}
+ press=null
+}
+for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,releasePreview)
+window.addEventListener('click',e=>{
+ if(performance.now()<swallowUntil){e.stopImmediatePropagation();e.preventDefault();swallowUntil=0}
+},true)
+document.addEventListener('contextmenu',e=>{if(e.target.closest(previewSelector))e.preventDefault()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()})
+info.addEventListener('close',hideTip)

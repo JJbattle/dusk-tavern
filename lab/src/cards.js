@@ -20,4 +20,4 @@ const has=(u,id)=>u.skills.includes(id)
 const undead=u=>u.t===1||u.undead
 const tierPool=l=>defs.filter(d=>d.l===l)
 const poolTo=l=>defs.filter(d=>d.l<=l)
-const textFor=u=>u.skills.map(id=>(id===u.id?'':names[id]+' · ')+defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':'')).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]).map(k=>' '+keys[k]).join('')
+const textFor=u=>u.skills.map(id=>(id===u.id?'':names[id]+' · ')+defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':'')).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]&&!u.skills.some(id=>defs[id].normal.includes(keys[k])&&id!==27&&id!==26&&id!==44&&id!==49&&id!==13)).map(k=>' '+keys[k]).join('')

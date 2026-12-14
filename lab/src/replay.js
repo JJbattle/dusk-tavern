@@ -10,6 +10,7 @@ let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　反击 '+a.text
 }
 function show(n,auto=false){
+hideTip()
 clearTimeout(timer)
 let {frames,before,win,damage,out}=replay,total=frames.length-1
 pos=Math.max(0,Math.min(total,n))

@@ -163,7 +163,7 @@ function buy(p,u){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
   if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
-  for(let v of withSkill(p.b,14))if(limit(v,14,3))heatUp(p,2*v.z)
+  for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
  }
  if(firstPrize(p,608))p.g++
  p.reserve.push(imprint(p,u));say(p,names[u.id]+' 已购买，拖到空位上阵。')
@@ -212,13 +212,14 @@ function core(p,a,h,put=u=>give(p,u)){
  }
 }
 function closeShop(p){
+ const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>d.t===3)).id))
  if(prize(p,610))buff(p.b[0],2)
  if(prize(p,910))buff(p.b.at(-1),6)
  for(let u of p.b){
-  if(has(u,11))heatUp(p,(p.trades>=6?5:2)*u.z)
-  if(has(u,16))repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
+  if(has(u,11))heatUp(p,(p.trades>=6?4:1)*u.z)
+  if(u===crystal)repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
  }
 }
 function deathAura(b,grow=buff){

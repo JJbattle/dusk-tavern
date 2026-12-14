@@ -45,3 +45,19 @@ d=duelCase([unit(1)],[giant(1,30)],[unit(55)])
 assert.equal(d.frames[0][0][1].id,55);assert.equal(m.reserve.length,1)
 assert.equal(poolTo(5).length,72)
 console.log('updated cards and hero ok')
+// Only the strongest crystal pays out. Each unique entry or return buffs the hand once.
+autoSim=true;start(9)
+m.market=4;m.heat=2
+m.b=[unit(16),{...unit(16),z:2},unit(0)]
+closeShop(m);assert.equal(m.b[2].a,14)
+m.b=[unit(11)];m.trades=0;closeShop(m);assert.equal(m.heat,3)
+m.trades=6;closeShop(m);assert.equal(m.heat,7)
+m.b=[unit(14)];m.g=10;m.shop=[unit(0),unit(1),unit(2)]
+for(let v of m.shop.slice())buy(m,v)
+assert.equal(m.heat,11)
+duelCase([unit(68)],[giant(1,50)],[unit(55),unit(60)])
+assert.equal(m.reserve[1].a,6)
+duelCase([unit(56),unit(65)],[unit(1)],[unit(60),unit(69)])
+assert.equal(m.b[1].a,8)
+assert.equal(m.reserve[1].a,8+3+2+4)
+console.log('growth checks ok')

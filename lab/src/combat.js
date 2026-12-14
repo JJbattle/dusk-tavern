@@ -48,8 +48,8 @@ function duel(p,q,ghost=false){
    for(let v of b)if(v!==u){
     if(has(v,58))grow(u,v.z)
     if(has(v,62))for(let w of hand)if(w.t===3)grow(w,v.z)
-    if(has(v,68))for(let w of [...b,...hand])if(w.t===3)grow(w,v.z)
-    if(back&&has(v,65))for(let w of b)if(w.t===3)grow(w,2*v.z)
+    if(has(v,68))for(let w of [...b,...hand])if(w.t===3)grow(w,2*v.z)
+    if(back&&has(v,65))for(let w of [...b,...hand])if(w.t===3)grow(w,4*v.z)
    }
   }
   let reps=1+skill(s,71).reduce((n,v)=>n+(u===v?0:v.z),0)
