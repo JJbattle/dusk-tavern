@@ -67,14 +67,16 @@ function tribePlay(p,u){
  for(let x of [...p.b,...p.reserve])imprint(p,x)
  for(let x of p.shop)imprint(p,x,false)
 }
+function newOffer(p){
+ const tier=R()<.38?p.l:1+Math.floor(R()*p.l)
+ const u=unit(pick(tierPool(tier).filter(d=>!p.pure||d.t===p.focus)).id)
+ buff(u,p.market+(!u.t?p.heat:0))
+ return imprint(p,u,false)
+}
 function stock(p,keep=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
- while(p.shop.length<count(p)){
-  const u=unit(pick(tierPool(R()<.38?p.l:1+Math.floor(R()*p.l)).filter(d=>!p.pure||d.t===p.focus)).id)
-  buff(u,p.market+(!u.t?p.heat:0));imprint(p,u,false)
-  p.shop.push(u)
- }
+ while(p.shop.length<count(p))p.shop.push(newOffer(p))
  for(let u of p.shop)if(u.t!==4)buff(u,p.bonus[u.t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
@@ -109,7 +111,25 @@ function rewind(p){
  all(p.shop.filter(u=>u.t===0),p.heat-p.fullHeat)
  say(p,'已恢复本轮最近的完整商店，已买的随从仍保留。')
 }
-function up(p){if(p.l<5&&p.g>=p.c){p.g-=p.c;p.l++;p.c=p.l+4}}
+function up(p){
+ if(p.l>=5||p.g<p.c)return
+ const capacity=count(p)
+ p.g-=p.c;p.l++;p.c=p.l+4
+ if(count(p)===capacity){
+  say(p,'升至 '+p.l+' 星，货架仍为 '+capacity+' 格。')
+  return
+ }
+ // Expand only the new slot. Keep purchases in the rewind snapshot.
+ const u=newOffer(p)
+ if(u.t!==4)buff(u,p.bonus[u.t])
+ p.shop.push(u)
+ if(p.fullRound===round){
+  all(p.full.filter(v=>v.t===0),p.heat-p.fullHeat)
+  p.fullHeat=p.heat
+  p.full.push(structuredClone(u))
+ }
+ say(p,'升至 '+p.l+' 星，货架新增一格，已上架'+names[u.id]+'。')
+}
 function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
