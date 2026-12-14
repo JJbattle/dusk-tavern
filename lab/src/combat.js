@@ -116,7 +116,7 @@ function duel(p,q,ghost=false){
  }
  function die(s,u){
   const i=remove(s,u),owner=seats[s]
-  for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id))
+  for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
@@ -234,6 +234,8 @@ function duel(p,q,ghost=false){
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
   turn=1-turn
  }
+ // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
+ for(const seat of seats)mergeHand(seat)
  frames.push(teams)
  const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
  let damage=0

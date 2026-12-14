@@ -21,7 +21,7 @@ function help(){
  popup(`<h2>酒馆指南</h2>
  <p>与 7 名 AI 对战，32 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
  <p>悬停或按住卡牌可查详情。开始移动即可拖拽。</p><p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色为通用奖励。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>拖动商品头像到手牌，支付 3 金。再把手牌拖到阵容空位，战吼此时触发。拖动场上随从换位，拖回酒馆出售。点击也能查看详情和操作。战斗按七格站位，空格不压缩。</p>
- <p>场上最多 7 只。若已有两只同名普通随从，从手牌打出第三只即可三连，包括满场时。金色攻血为前两只属性之和，另计第三只相较基础的增减。</p>
+ <p>场上最多 7 只。手牌凑齐三张同名普通随从时自动合成金卡，留在手中。战斗中凑齐的在战后合成。若场上已有两只同名普通随从，从手牌打出第三只普通随从即可三连，包括满场时。金色攻血为前两只属性之和，另计第三只相较基础的增减。</p>
  <p>手牌最多10张，晶核也占位，三枚自动合成手牌元素。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱随从在最后一次战死或被友方处决时永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
  <h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先攻击有嘲讽的随从，双方同时造成伤害。圣盾抵挡一次伤害。先结算亡语，再结算复生。召唤和复生最多补到 7 只。</p>
  <p>败者扣除胜者酒馆星级与剩余随从星级之和，封顶 15。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
@@ -105,7 +105,7 @@ function handSlots(){
  return Array.from({length:10},(_,i)=>{
   const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>${v.a} / ${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}<b>${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}<b>${v.z===2?'金 ':copies(m,v).length===2?'三连 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -113,12 +113,21 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&copies(m,u).length===2?'三连':'')
+ const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&(copies(m,u).length===2||handCopies(m,u).length===2)?'三连':'')
  return `<button ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>阵亡</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function draw(){
  arrange(m.b);handLayout();hideTip()
+ if(m.triples.length){
+  const notice=document.createElement('div')
+  notice.className='tripleNotice'
+  notice.setAttribute('role','status')
+  notice.textContent='✦ 三连！'+m.triples.splice(0).join('　✦ ')
+  document.querySelector('.tripleNotice')?.remove()
+  document.body.append(notice)
+  setTimeout(()=>notice.remove(),3200)
+ }
  if(m.hero===8&&round<3){
   app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒并获得两只三星随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]

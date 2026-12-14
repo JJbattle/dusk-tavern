@@ -14,7 +14,7 @@ const powers=[
 const cpu=p=>autoSim||p!==m
 const count=p=>3+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>u.t===t)
-const copies=(p,u)=>p.b.filter(x=>x.id===u.id&&x.z===1)
+const copies=(p,u)=>p.b.filter(x=>u.z===1&&x.id===u.id&&x.z===1)
 const canPlay=(p,u)=>p.b.length<7||copies(p,u).length===2
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
 const fish=p=>p.reserve.filter(u=>u.t===3)
@@ -28,7 +28,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,steps:[0,0,0,0],market:0,charges:0,pot:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,steps:[0,0,0,0],market:0,charges:0,pot:[],triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
   bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 function newTurn(p){
@@ -140,18 +140,33 @@ function arrange(b,reset=false){
  }
  b.sort((x,y)=>x.slot-y.slot)
 }
-function add(p,u,played=true,slot){
- arrange(p.b)
- const t=copies(p,u)
- if(t.length===2){
-  p.b=p.b.filter(v=>!t.includes(v));u.z=2
+function gild(p,u,t,place){
+  u.z=2
   for(let k of ['a','h'])u[k]=Math.max(1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
-  say(p,'三连！金色'+names[u.id]+' 已上阵。')
+  if(!cpu(p))p.triples.push('金色'+names[u.id]+' · '+place)
+}
+const handCopies=(p,u)=>p.reserve.filter(v=>v.z===1&&v.id===u.id)
+function mergeHand(p){
+ for(const u of p.reserve.slice()){
+  if(u.z!==1||!p.reserve.includes(u))continue
+  const trio=handCopies(p,u).slice(0,3)
+  if(trio.length<3)continue
+  const others=trio.slice(1)
+  gild(p,u,others,'已入手')
+  p.reserve=p.reserve.filter(v=>!others.includes(v))
+ }
+}
+function add(p,u,played=true,slot){
+ arrange(p.b)
+ const t=copies(p,u)
+ if(t.length===2){
+  p.b=p.b.filter(v=>!t.includes(v))
+  gild(p,u,t,'已上阵')
  }
  u.slot=vacancy(p.b,slot??(t.length===2?t[0].slot:undefined));p.b.push(u);arrange(p.b)
  if(played){tribePlay(p,u);battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
@@ -166,7 +181,7 @@ function buy(p,u){
   for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
  }
  if(firstPrize(p,608))p.g++
- p.reserve.push(imprint(p,u));say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ say(p,names[u.id]+' 已购买，拖到空位上阵。');give(p,u)
  return true
 }
 function deploy(p,i,slot){
@@ -198,7 +213,11 @@ const withSkill=(b,id)=>b.filter(u=>has(u,id))
 const isElement=(p,u)=>!u.t||withSkill(p.b,9).length>0
 const element=l=>unit(pick(poolTo(l).filter(d=>!d.t)).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
-function give(p,u){if(p.reserve.length<10)p.reserve.push(imprint(p,u));else say(p,'手牌已满，产牌溢出')}
+function give(p,u,inBattle=false){
+ if(p.reserve.length>=10){say(p,'手牌已满，产牌溢出');return}
+ p.reserve.push(imprint(p,u))
+ if(!inBattle)mergeHand(p)
+}
 function core(p,a,h,put=u=>give(p,u)){
  if(p.reserve.length>=10){say(p,'手牌已满，无法获得晶核。');return}
  p.reserve.push({core:true,a,h})
