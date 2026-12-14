@@ -6,7 +6,21 @@ def read(name):
 modules=['data','cards','rewards','recruit','combat','match','art','ui','controls','replay']
 js='\n;\n'.join(read('src/'+m+'.js') for m in modules)
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
-(base/'index.html').write_text(page,encoding='utf-8')
+import base64, hashlib, time, re
+game=base/'game.html'
+last=game.read_text(encoding='utf-8') if game.exists() else ''
+tag='<meta name="dusk-build" content="{}">'
+version=int(time.time()*1000)
+old=re.search(tag.format(r'(\d+)'),last)
+if old:
+    version=max(version,int(old[1])+1)
+    if last.replace(old[0],'',1)==page:version=int(old[1])
+payload=page.replace('<title>',tag.format(version)+'<title>',1).encode()
+game.write_bytes(payload)
+sha=hashlib.sha1(b'blob '+str(len(payload)).encode()+b'\0'+payload).hexdigest()
+launcher=read('src/launcher.html').replace('/* LAUNCHER */',read('src/launcher.js'))
+launcher=launcher.replace('__PACKAGE__',base64.b64encode(payload).decode()).replace('__HASH__',sha).replace('__BUILD__',str(version))
+(base/'index.html').write_bytes(launcher.encode('utf-8'))
 import json, subprocess
 prizes=json.loads(subprocess.check_output(['node','-e',read('src/rewards.js')+'\nconsole.log(JSON.stringify(prizes))']))
 doc="""# 奖励池 · 每次四选一

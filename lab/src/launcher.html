@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>暮星酒馆 · 四族试验场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161128;color:#f8ecfe;font:14px system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+nav{padding:4px 12px;display:flex;align-items:center;gap:10px;background:#191329;border-bottom:1px solid #473654}
+#status{flex:1;overflow:hidden;color:#d0c2e4;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+button,a{color:#ffdc93;font:inherit;cursor:pointer}button{border:1px solid #806187;border-radius:8px;background:#372941;font-weight:650;padding:8px 12px}
+button:disabled{opacity:.55;cursor:wait}button:hover{border-color:#ffdb97}nav button,nav a{padding:4px 8px;font-size:12px;white-space:nowrap}
+#stage{flex:1;position:relative;min-height:0}iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:#151329}
+#wait{display:grid;place-content:center;text-align:center;height:100%;color:#e6d6f3;background:radial-gradient(ellipse at center,#442e50,#161128 75%)}
+#wait h1{color:#ffda88;letter-spacing:.15em}#wait button{margin:auto}
+dialog{width:min(440px,94vw);border:1px solid #996c71;border-radius:15px;background:#251a36;color:#f0e8ff;padding:20px;line-height:1.6}
+dialog::backdrop{background:#0a0519bb}h2{margin:0 0 10px;color:#ffe2a5}p{margin:10px 0}
+#msg{padding:10px;border-radius:6px;background:#151126;color:#ffe3a3;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.cta{background:#ffce77;color:#2b1730}
+small{display:block;color:#c7b6db;font-size:12px}#close{float:right}#forget{background:transparent;border:none;color:#e4bdd7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><span id="status" role="status">正在启动…</span><a id="zip" download="暮星酒馆.zip" href="https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/lab/tavern.zip" hidden>下载 ZIP</a><button id="manage">⟳ 版本更新</button></nav>
+<main id="stage"><div id="wait"><h1>暮星酒馆</h1><p id="loading">检查本地版本…</p><button id="skip">直接进入游戏</button></div></main>
+<dialog id="settings">
+<button id="close">关闭</button><h2>版本更新</h2>
+<small>JJbattle/dusk-tavern　·　main</small>
+<p id="msg" role="status"></p>
+<p>打开时自动检查 GitHub。新版会在通过校验和试运行后启用。手动检查不会打断对局。</p>
+<div class="actions"><button class="cta" id="check">检查更新</button><button id="apply" hidden>立即载入新版</button><button id="forget">清除更新缓存</button></div>
+<small id="version"></small>
+</dialog>
+<script id="included" type="application/octet-stream">__PACKAGE__</script>
+<script>
+/* LAUNCHER */
+</script>
+</body></html>

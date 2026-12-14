@@ -1,7 +1,7 @@
 const app=document.getElementById('app'),info=document.getElementById('info')
 const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#451c39" d="M4 12h24v17H4z"/><path fill="#de7950" d="M4 13h24v13H4z"/><path fill="#5b2939" d="M12 18h8v10h-8zM3 26h26v3H3z"/><path fill="#ffda8c" d="M6 16h4v6H6zm16 0h4v6h-4zM14 2h4v3h4v3h4v3h4v3H2v-3h4V8h4V5h4z"/><path fill="#a4414b" d="M14 5h4v3h4v3h4v3H6v-3h4V8h4z"/><path fill="#fff1b4" d="M15 5h2v2h2v2h-2v2h-2V9h-2V7h2zM17 22h1v1h-1z"/></svg>'
 const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
-function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
+function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(window.parent!==window||location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
 function popup(s,force=false,wide=false){
  info.className=wide?'wide':''
  info.innerHTML=(force?'':'<button class="close" aria-label="关闭" onclick="info.close()">×</button>')+s
