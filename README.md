@@ -1,1 +1,13 @@
-# dusk-tavern
+# 暮星酒馆
+
+中文像素风单机自走棋。1 位玩家与 7 名中等难度 AI 对战，招募不限时。
+
+**[下载离线包](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/tavern.zip)** · [阅读规则](RULES.md)
+
+也可以点仓库上方的 **Code → Download ZIP**，解压后用新版 Chrome、Edge 或 Safari 打开 index.html。无需安装、联网或登录。进度仅在当前页面中保留。
+
+私发朋友时，只需发送 tavern.zip。朋友解压后打开「暮星酒馆.html」即可独立游玩。压缩包内的「游戏规则.txt」可用记事本查看。
+
+## 战斗回放
+
+金框主动攻击，红框承受攻击。中央显示双方伤害、破盾和阵亡。支持暂停、逐击回看和变速。结算页保留血量变化、伤害计算和淘汰名单，点击战报可复查任意一击。
