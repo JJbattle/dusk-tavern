@@ -168,7 +168,7 @@ function duel(p,q,ghost=false){
   if(!alive(s,u)||!b.length)return
   if(has(u,56))u=swap(s,u,v=>v.t===3,u.z===2)
   if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&w.t===3)swap(s,w,v=>v.t===3)
-  if(has(u,59)&&limit(u,59,1)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
+  if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)

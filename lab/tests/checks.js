@@ -14,6 +14,14 @@ function test(a,b,h=[]){
  start(9);m.b=a.map(unit);foe.b=b.map(unit);m.reserve=h.map(unit)
  return duel(m,foe)
 }
+for(const z of [1,2]){
+ start(9)
+ m.b=[Object.assign(unit(59),{z,a:4})]
+ foe.b=[Object.assign(unit(1),{a:0,h:20})]
+ duel(m,foe)
+ assert.equal(m.reserve.length,3*z)
+ assert.ok(m.reserve.every(v=>v.t===3&&v.l<3))
+}
 test([18,26],[17,17,17])
 assert.equal(m.bones.length,1)
 test([20,1],[])
