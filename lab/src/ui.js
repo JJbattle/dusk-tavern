@@ -129,7 +129,7 @@ function draw(){
   setTimeout(()=>notice.remove(),3200)
  }
  if(m.hero===8&&round<3){
-  app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒并获得两只三星随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
+  app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张加入手牌。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
  app.innerHTML=`<header>${brand}<i></i><b>第 ${round} 回合</b><i></i>${extras()}</header>
  <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${difficulty?'轻松':'标准'}</p></aside>
@@ -145,7 +145,7 @@ function draw(){
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  if(pending.length){
-  const title=pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  const title=m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
   popup('<h2>'+title+'</h2><p>选择一张加入手牌</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${names[u.id]}</button></div>`).join(''),true)
   return
  }

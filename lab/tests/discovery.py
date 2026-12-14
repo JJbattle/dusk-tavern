@@ -28,6 +28,25 @@ with sync_playwright() as w:
         assert '出锅' in p.locator('dialog h2').inner_text()
         p.locator('dialog .entry .cta').first.click()
         assert p.evaluate('m.reserve.length')==1
+        p.evaluate('start(8)')
+        for turn in (1,2):
+            assert p.evaluate('!pending.length && !m.b.length && !m.reserve.length')
+            p.evaluate('prep()')
+        chosen=[]
+        for step in (1,2):
+            assert f'{step}/2' in p.locator('dialog[open] h2').inner_text()
+            assert p.evaluate('pending.map(v=>v.l)')==[3,3,3]
+            assert p.evaluate('new Set(pending.map(v=>v.id)).size')==3
+            assert p.evaluate('m.g===5 && !m.b.length')
+            chosen.append(p.evaluate('i=>pending[i].id',step))
+            p.keyboard.press('Escape')
+            p.locator('dialog[open] .entry .cta').nth(step).click()
+            assert p.evaluate('m.reserve.map(v=>v.id)')==chosen
+        assert p.evaluate('!pending.length && !info.open && !m.b.length && m.g===5')
+        p.evaluate("act('deploy',0)")
+        assert p.evaluate('m.b[0].id')==chosen[0]
+        p.evaluate('prep()')
+        assert p.evaluate('!pending.length && !info.open')
         p.close()
     browser.close()
 print('discovery ok')

@@ -10,7 +10,7 @@ const powers=[
  '每卖出一只有种族的随从，下轮商店同族随从额外 +2/+2，分族叠加。',
  '每买入 3 只元素，当前升星费用降低 3 金币。只按购买计数。',
  '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
- '前两轮不能招募，第三轮获得两只随机三星随从。此后主动休整可把余钱带到下轮。','全场无英雄技能。']
+ '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。此后主动休整可把余钱带到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
 const count=p=>3+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>u.t===t)
@@ -28,9 +28,10 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
   bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
+const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0
@@ -38,7 +39,15 @@ function newTurn(p){
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of p.b){u.used=[];u.counts={}}
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
- if(p.hero===8&&round===3)for(let i=0;i<2;i++)p.b.push(acquire(p,unit(pick(tierPool(3)).id)))
+ if(p.hero===8&&round===3){
+  p.wakeLeft=2
+  while(p.wakeLeft){
+   const choices=wakeChoices()
+   if(!cpu(p)){pending=choices;break}
+   give(p,sortBy(choices,v=>value(p,v))[0])
+   p.wakeLeft--
+  }
+ }
 }
 // 当前货架上的元素随酒馆成长，已买走的不追溯；回溯只补快照之后的差额。
 function heatUp(p,n){p.heat+=n;all(p.shop.filter(u=>u.t===0),n)}
@@ -198,6 +207,7 @@ function takeDiscovery(j){
  if(!chosen)return false
  pending=[];pendingGold=null
  give(m,chosen)
+ if(m.wakeLeft&&--m.wakeLeft)pending=wakeChoices()
  if(gold){
   m.triples.push('发现 · '+chosen.l+'星 '+names[chosen.id])
   m.justPlayed=gold
