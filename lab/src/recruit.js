@@ -1,5 +1,5 @@
 let R=Math.random,pick=a=>a[Math.floor(R()*a.length)],players,m,round,foe,freeze,sel,busy,timer,last,rank,old
-let ghostMatch=false,difficulty=0,autoSim=false,handMode=false,hint='',pending=[]
+let ghostMatch=false,difficulty=0,autoSim=false,handMode=false,hint='',pending=[],pendingGold=null
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
 const powers=[
  '每个种族独立计数。每从手牌上阵 3 次，本局该族随从永久 +1/+1，可叠加。',
@@ -183,11 +183,27 @@ function add(p,u,played=true,slot){
  // Use the slot just freed by deployment before battlecry cards can fill it.
  if(played&&u.tripleReward){
   u.tripleReward=false
-  const reward=pick(tierPool(Math.min(5,p.l+1)))
-  if(!cpu(p))p.triples.push('上阵奖励 · '+reward.l+'星 '+reward.name)
-  give(p,unit(reward.id))
+  const choices=sample(tierPool(Math.min(5,p.l+1)),3).map(d=>unit(d.id))
+  if(!cpu(p)){pending=choices;pendingGold=u;return}
+  give(p,sortBy(choices,v=>value(p,v))[0])
  }
- if(played){tribePlay(p,u);battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
+ if(played)finishPlay(p,u)
+}
+function finishPlay(p,u){
+ tribePlay(p,u);battlecry(p,u)
+ if(u.t===3&&firstPrize(p,607))all(fish(p),2)
+}
+function takeDiscovery(j){
+ const chosen=pending[j],gold=pendingGold
+ if(!chosen)return false
+ pending=[];pendingGold=null
+ give(m,chosen)
+ if(gold){
+  m.triples.push('发现 · '+chosen.l+'星 '+names[chosen.id])
+  m.justPlayed=gold
+  finishPlay(m,gold)
+ }
+ return true
 }
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||p.reserve.length>=10)return

@@ -199,7 +199,7 @@ function showCard(el,priority){
   list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
   tip.style.setProperty('--edge',accents[u.t])
   tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${d.name}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>
-  ${u.tripleReward&&el.closest('.hand')?'<div class=upgrade>首次上阵奖励　随机获得一张比酒馆高一星的随从（当前 '+Math.min(5,m.l+1)+' 星，最高五星）。</div>':''}
+  ${u.tripleReward&&el.closest('.hand')?'<div class=upgrade>首次上阵奖励　从三张比酒馆高一星的随从中发现一张（当前 '+Math.min(5,m.l+1)+' 星，最高五星）。</div>':''}
   ${abilities}${!gold?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
   ${el.closest('.team')?'<div class=present>当前状态　'+(flags.join(' · ')||'无')+'</div>':''}
   ${keywordRows(list)}`

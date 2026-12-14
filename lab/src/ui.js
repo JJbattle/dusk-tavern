@@ -21,7 +21,7 @@ function help(){
  popup(`<h2>酒馆指南</h2>
  <p>与 7 名 AI 对战，32 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
  <p>悬停或按住卡牌可查详情。开始移动即可拖拽。</p><p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色为通用奖励。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>拖动商品头像到手牌，支付 3 金。再把手牌拖到阵容空位，战吼此时触发。拖动场上随从换位，拖回酒馆出售。点击也能查看详情和操作。战斗按七格站位，空格不压缩。</p>
- <p>场上最多 7 只。手牌与场上一起计算，按入手先后，每三张同名普通随从自动合成一张金卡回手。换位不改变顺序。战斗中凑齐的在战后合成。金卡保留三张的属性加成，首次从手牌上阵时获得一张比当前酒馆高一星的随机随从（最高五星），然后触发战吼。</p>
+ <p>场上最多 7 只。手牌与场上一起计算，按入手先后，每三张同名普通随从自动合成一张金卡回手。换位不改变顺序。战斗中凑齐的在战后合成。金卡保留三张的属性加成，首次从手牌上阵时从三张比当前酒馆高一星的不同随从中发现一张（最高五星），然后触发战吼。</p>
  <p>手牌最多10张，晶核也占位，三枚自动合成手牌元素。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱随从在最后一次战死或被友方处决时永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
  <h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先攻击有嘲讽的随从，双方同时造成伤害。圣盾抵挡一次伤害。先结算亡语，再结算复生。召唤和复生最多补到 7 只。</p>
  <p>败者扣除胜者酒馆星级与剩余随从星级之和，封顶 15。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
@@ -41,7 +41,7 @@ function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return
  if(u.core){popup('<h3>元素晶核 · '+u.a+'/'+u.h+'</h3><p>'+gloss.晶核+' 当前 '+m.reserve.filter(v=>v.core).length+'/3 枚。</p>');return}
  const shop=zone==='shop',off=shop?m.g<3||m.reserve.length>=10:!canPlay(m,u)
- const label=shop?(m.reserve.length>=10?'手牌已满':m.g<3?'金币不足':'购买到手牌 · 3 金'):off?'阵容已满':u.tripleReward?'上阵并获得随机'+Math.min(5,m.l+1)+'星随从':'打出到首个空位'
+ const label=shop?(m.reserve.length>=10?'手牌已满':m.g<3?'金币不足':'购买到手牌 · 3 金'):off?'阵容已满':u.tripleReward?'上阵并发现一张'+Math.min(5,m.l+1)+'星随从':'打出到首个空位'
  popup(`<h3>${shop?'酒馆商品':'我的手牌'}</h3>${entry(u,true)}<p>${shop?'购买后进入手牌，打出时才会触发战吼。':'也可直接将手牌拖到指定格。'}</p><button class=cta onclick="info.close();act('${shop?'buy':'deploy'}',${i})" ${off?'disabled':''}>${label}</button>`)
 }
 function potOrHand(pot){
@@ -72,9 +72,9 @@ function act(k,i){
   if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
  }
  draw()
- if(pending.length)popup('<h2>出锅 · 选一只加入手牌</h2>'+pending.map((u,j)=>`<button class=entry onclick="discover(${j})">${entry(u,false)}</button>`).join(''),true)
+
 }
-function discover(j){if(!pending[j])return;give(m,pending[j]);pending=[];info.close();draw()}
+function discover(j){if(takeDiscovery(j)){info.close();draw()}}
 function heroBar(){
  const p=m,h=p.hero,u=p.b[sel],lock=p.used
  const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
@@ -144,6 +144,11 @@ function draw(){
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+ if(pending.length){
+  const title=pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  popup('<h2>'+title+'</h2><p>选择一张加入手牌</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${names[u.id]}</button></div>`).join(''),true)
+  return
+ }
  if(m.justPlayed){
   const el=app.querySelector('.board [data-slot="'+m.justPlayed.slot+'"]')
   if(el?.querySelector('.s-cry')&&!reduced()){

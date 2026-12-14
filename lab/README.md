@@ -65,3 +65,5 @@
 ## 复现
 
 在 lab 目录使用 Node 22+ 运行 `node tests/run.cjs` 检查关键规则，`node tests/run.cjs balance` 复现对照。运行 `python build.py` 重新打包。只有在原始设计表结构不变且需要重新导入时才运行 `python import.py`，它会更新 src/data.js 和本目录卡表。
+
+[三连发现版英雄平衡报告（450 局及对照）](https://github.com/JJbattle/dusk-tavern/blob/main/lab/HERO_BALANCE.md)

@@ -71,7 +71,7 @@ function bot(p){
  arrange(p.b,true)
 }
 function start(hero){
- if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];handMode=false;hint=''
+ if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
  const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
  players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:32,l:1,c:5,b:[]}))
  m=players[0];players.forEach((p,i)=>initHero(p,hero===9?9:i===0?hero:ids[i-1]))
