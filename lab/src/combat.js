@@ -167,7 +167,7 @@ function duel(p,q,ghost=false){
    if(shield)dest.shield=false
    else{dest.h-=dmg;hurt.push([dest,y])}
    let hit=shield?'破盾':'−'+dmg
-   hits.push({name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y] of hurt){
@@ -181,6 +181,13 @@ function duel(p,q,ghost=false){
    f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
+   for(let h of hits){
+    const w=f[h.side][h.index]
+    if(w.before==null){w.before=h.before;w.hit=h.label}
+    else w.hit+=' '+h.label
+    if(!w.role)w.role='splash'
+   }
+   f.lost=f.flatMap((line,k)=>line.filter(w=>w.h===0).map(w=>(k?'敌方':'我方')+name(w)))
   }
   for(let side of [s,1-s]){
    for(let w of teams[side].slice())if(w.h<=0)die(side,w)

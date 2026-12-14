@@ -2,6 +2,7 @@ let replay,pos,playing,speed=1
 function begin(result,before){
 if(ghostMatch)before[foe.i]=0
 replay={...result,before,out:players.filter(p=>before[p.i]>0&&p.h<=0).map(p=>p.n)}
+window.scrollTo(0,0)
 show(0,true)
 }
 function desc(f){
@@ -12,30 +13,109 @@ function show(n,auto=false){
 clearTimeout(timer)
 let {frames,before,win,damage,out}=replay,total=frames.length-1
 pos=Math.max(0,Math.min(total,n))
-let done=pos===total,f=frames[pos],end=m.h<=0||rank===1
+let finale=pos===total&&auto&&(win>=0||round>18),done=pos===total&&!finale,f=frames[pos],end=m.h<=0||rank===1
 playing=auto&&!done
 let hp=p=>Math.max(0,done?p.h:before[p.i])
-let side=(p,k)=>`<section>${heroArt(p.hero)} ${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${hp(p)}</span><i></i>★ ${p.l}　存活 ${f[k].filter(x=>x.h>0).length} / ${p.b.length}</section>`
+let side=(p,k)=>`<section>${heroArt(p.hero)} ${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${hp(p)}</span><i></i>★ ${p.l}　存活 ${f[k].filter(x=>x.h>0).length}</section>`
 let row=k=>`<div class="row team">${cards(f[k])}</div>`
 let survivors=frames[total][win],winner=[m,foe][win]
-let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方均无幸存随从，双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 ＝ ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>15?'（已封顶）':''}`
+let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>15?'（已封顶）':''}`
+if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
+if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['本轮胜利','本轮落败'][win]||'本轮平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
 <p>${detail}</p>${win<0?'':'<b>幸存 · '+survivors.map(x=>names[x.id]+' ★'+x.l).join('、')+'</b>'}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
-<section>${total?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
+<section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
-${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
+${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
-let a=document.querySelector('.strike'),b=document.querySelector('.target')
-let A=a.getBoundingClientRect(),B=b.getBoundingClientRect()
-if(playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-a.animate([{transform:'none'},{transform:'translate('+((B.x-A.x)*.82)+'px,'+((B.y-A.y)*.74)+'px)'},{transform:'none'}],{duration:650/speed})
-if(playing)timer=setTimeout(()=>show(pos+1,true),(f.notes.length?1900:1250)/speed)
+ if(playing){
+  animateAttack()
+  timer=setTimeout(()=>show(pos+1,true),((f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)
+ }
 }}
-function toggle(){if(playing){clearTimeout(timer);playing=false;document.querySelector('footer button:nth-child(2)').textContent='继续'}else show(pos,true)}
+function toggle(){if(playing){clearTimeout(timer);playing=false;show(pos,false)}else show(pos,true)}
 function finish(){clearTimeout(timer);busy=false;if(m.h<=0||rank===1)choose();else prep()}
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+function motion(el,keyframes,ms,wait=0){
+ return el.animate(keyframes,{duration:ms/speed,delay:wait/speed,fill:'both',easing:'ease-in-out'})
+}
+function distance(a,b){
+ const A=a.getBoundingClientRect(),B=b.getBoundingClientRect()
+ return [B.x+B.width/2-A.x-A.width/2,B.y+B.height/2-A.y-A.height/2]
+}
+function spark(el,color,delay,count=10){
+ for(let i=0;i<count;i++){
+  let dot=document.createElement('i'),angle=i*2*Math.PI/count,r=28+11*(i%4)
+  dot.className='spark';dot.style.color=color;el.append(dot)
+  motion(dot,[{opacity:0,transform:'scale(0)'},{opacity:1,offset:.12},{opacity:0,transform:`translate(${Math.cos(angle)*r}px,${Math.sin(angle)*r}px) rotate(180deg)`}],460,delay)
+ }
+}
+const shake=[{transform:'translateX(0)'},{transform:'translateX(7px)'},{transform:'translateX(-6px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}]
+function animateAttack(){
+ if(reduced())return
+ const a=app.querySelector('.strike'),b=app.querySelector('.target')
+ const [x,y]=distance(a,b)
+ motion(a,[{transform:'none'},{transform:`translate(${-x*.035}px,${-y*.05}px) scale(1.06)`,offset:.26},
+ {transform:`translate(${x*.84}px,${y*.77}px) scale(1.08)`,offset:.56},{transform:'none'}],760)
+ for(const el of app.querySelectorAll('.strike,.target,.splash')){
+  const img=el.querySelector('img'),label=el.querySelector('.impact'),life=el.querySelector('.hp')
+  const at=el===a?665:425
+  if(el!==a)motion(el,shake,310,at)
+  const pre=document.createElement('span')
+  pre.textContent=life.dataset.before;pre.className='prior';life.append(pre)
+  motion(pre,[{opacity:1},{opacity:0}],1,at)
+  motion(label,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.25)',offset:.24},{opacity:1,transform:'scale(1) translateY(-4px)'}],460,at)
+  const shield=label.textContent.includes('破盾')
+  if(shield)label.classList.add('crack')
+  spark(el,shield?'#76f4ff':'#ffca67',at)
+  motion(img,[{filter:'brightness(1)',opacity:1},{filter:'brightness(3)',opacity:1},{filter:'brightness(1)',opacity:1}],290,at)
+  if(el.classList.contains('fallen')){
+   spark(el,'#ff667f',800,14)
+   motion(img,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px) scale(.6) rotate(12deg)'}],370,805)
+   motion(el.querySelector('.graveMark'),[{opacity:0},{opacity:1}],280,920)
+  }
+ }
+ for(let el of app.querySelectorAll('.deathText,.triggers'))motion(el,[{opacity:0},{opacity:1}],180,730)
+}
+function heroHit(detail){
+ const {win,frames,before,damage}=replay,draw=win<0,mirror=ghostMatch&&win===0
+ const survivors=draw?[]:frames.at(-1)[win],winner=[m,foe][win]
+ const face=(p,k)=>{
+  let hurt=(draw||k!==win)&&!(k===1&&ghostMatch)
+  return `<div class="duelist ${hurt?'wounded':''}"><div class=face>${heroArt(p.hero)}${hurt?'<strong>−'+(draw?5:damage)+'</strong>':''}</div>
+  <b>${p.n}${k&&ghostMatch?'的镜像':''}</b><div class=life><span style="width:${before[p.i]/32*100}%" data-left="${Math.max(0,p.h)/32*100}%"></span></div>
+  <span class=hp>♥ ${before[p.i]}${hurt?'<b class=after> → '+Math.max(0,p.h)+'</b>':''}</span></div>`
+ }
+ app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · 英雄结算</header>
+ <div class="panel ending"><div class=duelists>${face(m,0)}<div class=burst>${draw?'疲劳':mirror?'胜':'⚔ '+damage}</div>${face(foe,1)}</div>
+ <h2>${draw?'疲劳平局':mirror?'击败镜像':winner.n+'的幸存随从发动合击'}</h2>
+ <div class=tally>${draw?'':`<div class=token>♜<b>★${winner.l}</b></div>`+survivors.map(u=>`<div class=token style="--edge:${accents[u.t]}">${cardArt(u.id)}<b>★${u.l}</b></div>`).join('')}</div>
+ <p>${detail}</p><button onclick="show(${frames.length-1})">查看战报 ▶</button></div></div>`
+ const orb=app.querySelector('.burst'),victims=app.querySelectorAll('.wounded')
+ const skips=reduced(),impact=draw?500:1320
+ if(!skips&&!draw){
+  app.querySelectorAll('.token').forEach((el,i)=>{
+   const [x,y]=distance(el,orb),star=document.createElement('span')
+   star.textContent='✦';el.append(star)
+   motion(star,[{opacity:0},{opacity:1,offset:.24},{transform:`translate(${x}px,${y}px) scale(.45)`,opacity:0}],490,i*65)
+  })
+  const [x,y]=mirror?[0,0]:distance(orb,victims[0].querySelector('.face'))
+  motion(orb,[{opacity:.35,transform:'scale(.55)'},{opacity:1,transform:'scale(1.15)',offset:.68},{opacity:1,transform:`translate(${x}px,${y}px)`,offset:.9},{opacity:0,transform:`translate(${x}px,${y}px) scale(1.6)`}],1450)
+ }
+ for(let el of victims){
+  const bar=el.querySelector('.life span')
+  if(skips){bar.style.width=bar.dataset.left;continue}
+  motion(bar,[{width:bar.style.width},{width:bar.dataset.left}],430,impact)
+  motion(el.querySelector('.face'),shake,390,impact)
+  spark(el.querySelector('.face'),'#ffcf65',impact,18)
+  motion(el.querySelector('.face strong'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.3)'},{opacity:1,transform:'scale(1)'}],440,impact)
+  motion(el.querySelector('.after'),[{opacity:0},{opacity:1}],210,impact)
+ }
+ timer=setTimeout(()=>show(frames.length-1),(impact+1050)/speed)
+}
