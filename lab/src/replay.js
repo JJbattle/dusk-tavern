@@ -43,8 +43,8 @@ if(!done){
 function toggle(){if(playing){clearTimeout(timer);playing=false;show(pos,false)}else show(pos,true)}
 function finish(){clearTimeout(timer);busy=false;if(m.h<=0||rank===1)choose();else prep()}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-function motion(el,keyframes,ms,wait=0){
- return el.animate(keyframes,{duration:ms/speed,delay:wait/speed,fill:'both',easing:'ease-in-out'})
+function motion(el,keyframes,ms,wait=0,fill="both"){
+ return el.animate(keyframes,{duration:ms/speed,delay:wait/speed,fill,easing:'ease-in-out'})
 }
 function distance(a,b){
  const A=a.getBoundingClientRect(),B=b.getBoundingClientRect()
@@ -76,6 +76,7 @@ function animateAttack(){
   if(shield)label.classList.add('crack')
   spark(el,shield?'#76f4ff':'#ffca67',at)
   motion(img,[{filter:'brightness(1)',opacity:1},{filter:'brightness(3)',opacity:1},{filter:'brightness(1)',opacity:1}],290,at)
+  animateKeywords(el,at)
   if(el.classList.contains('fallen')){
    spark(el,'#ff667f',800,14)
    motion(img,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px) scale(.6) rotate(12deg)'}],370,805)

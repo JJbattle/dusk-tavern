@@ -105,7 +105,7 @@ function handSlots(){
  return Array.from({length:10},(_,i)=>{
   const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>${v.a} / ${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}<b>${v.z===2?'金 ':copies(m,v).length===2?'三连 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':copies(m,v).length===2?'三连 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -113,8 +113,8 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&(copies(m,u).length===2||handCopies(m,u).length===2)?'三连':'')
- return `<button ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>阵亡</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&(copies(m,u).length===2||handCopies(m,u).length===2)?'三连':'')
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function draw(){
@@ -144,6 +144,13 @@ function draw(){
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+ if(m.justPlayed){
+  const el=app.querySelector('.board [data-slot="'+m.justPlayed.slot+'"]')
+  if(el?.querySelector('.s-cry')&&!reduced()){
+   pulseKeyword(el,'cry',0);spark(el,'#ffc255',60)
+  }
+  m.justPlayed=null
+ }
 }
 function boneText(r){
  return Object.entries(r).map(([k,v])=>k==='技能'?v.map(i=>names[i]).join('、'):k==='关键词'?v.map(i=>keys[i]).join('、'):k+'+'+v).join(' ')

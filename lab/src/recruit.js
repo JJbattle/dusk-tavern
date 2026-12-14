@@ -169,6 +169,7 @@ function add(p,u,played=true,slot){
   gild(p,u,t,'已上阵')
  }
  u.slot=vacancy(p.b,slot??(t.length===2?t[0].slot:undefined));p.b.push(u);arrange(p.b)
+ if(played&&!cpu(p))p.justPlayed=u
  if(played){tribePlay(p,u);battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
 }
 function buy(p,u){

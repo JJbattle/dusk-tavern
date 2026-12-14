@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797263173310"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797263540855"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -200,6 +200,31 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
 .panel .hand .held.goldHand{border-color:#ffdc70;background:linear-gradient(145deg,#80512e,#302039 72%);box-shadow:inset 0 0 9px #ffbe4270}
 .held.goldHand b,.held.goldHand strong{color:#ffe48f}
 .tripleNotice{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:90vw;box-sizing:border-box;pointer-events:none;padding:12px 20px;text-align:center;background:#301e39fa;color:#ffe59b;border:2px solid #efbd52;border-radius:12px;box-shadow:0 6px 24px #12091fc9;font-weight:bold}
+/* Keyword seals stay inside the illustration area and pass through drag gestures. */
+.seals,.aura,.attackReason{position:absolute;pointer-events:none}
+.seals{z-index:2;top:16%;left:3%;display:flex;flex-flow:column wrap;align-content:space-between;gap:1px;height:49%;width:94%}
+.seal{width:clamp(14px,21cqw,24px);aspect-ratio:1;flex:none;overflow:visible}
+.shop .seals{top:12%;height:32%}
+.seals:has(.seal:nth-child(4)){display:grid;grid-template-rows:repeat(2,max-content);grid-auto-flow:column;justify-content:space-between;align-content:start}
+.held .seals{top:18%;height:56%;left:1%}
+.held .seal{width:13px}
+.aura{inset:1px;border-radius:inherit}
+.held .aura{display:none}
+.aura-shield{border:2px solid #ffeaa1;box-shadow:inset 0 0 12px #ffca39bb,0 0 8px #ffdb6eaa;background:linear-gradient(125deg,transparent 29%,#fff8ae40 38%,transparent 45%) 0 0/300% 100%;animation:glint 3.5s ease-in-out infinite}
+.aura-guard{background:#c8e1ff;clip-path:polygon(0 9%,9% 16%,3% 19%,3% 75%,12% 82%,0 80%,0 9%,100% 9%,100% 80%,88% 82%,97% 75%,97% 19%,91% 16%,100% 9%);animation:ember 2.4s ease infinite}
+.aura-frozen{background:linear-gradient(0deg,#8deaff52,transparent 40%);box-shadow:inset 0 0 15px #8deaff;border:2px dashed #a9f7ff;animation:ember 2s ease infinite}
+.aura-wind{top:24%;height:31%;transform:rotate(-14deg);border-radius:50%;border-bottom:2px solid #85fff7;border-top:1px solid #9affff94;animation:gust 2.1s ease-out infinite}
+.aura-reborn{inset:45% 15% auto;height:10%;border-radius:50%;border:2px solid #84ffce;box-shadow:0 0 6px #53fbc7;animation:riseHalo 2.5s ease-out infinite}
+.aura-fragile{background:#ff8d9e;clip-path:polygon(99% 27%,91% 31%,95% 36%,84% 40%,92% 36%,88% 31%,99% 25%);animation:ember 1.8s infinite}
+.shop .aura-reborn{top:32%}.shop .aura-wind{top:15%;height:20%;inset-inline:15%}
+.attackReason{top:-10px;z-index:7;border-radius:10px;background:#123040;color:#acfff7;padding:2px 7px;font-weight:bold;white-space:nowrap}
+@keyframes glint{0%,20%{background-position:100% 0}75%,100%{background-position:0 0}}
+@keyframes ember{50%{opacity:.42}}
+@keyframes gust{0%{opacity:0;transform:rotate(-19deg) scale(.6)}45%{opacity:.94}90%,100%{opacity:0;transform:rotate(-8deg) scale(1.07)}}
+@keyframes riseHalo{0%{opacity:0}35%{opacity:.9}100%{opacity:0;transform:translateY(-260%) scale(.65)}}
+@keyframes sealLight{0%,75%,100%{filter:none}86%{filter:drop-shadow(0 0 3px currentColor) brightness(1.4)}}
+.seal{animation:sealLight 3.4s infinite}.seal:nth-child(even){animation-delay:-1.7s}
+@media(prefers-reduced-motion:reduce){.aura,.seal{animation:none}}
 
 </style>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
@@ -543,6 +568,7 @@ function add(p,u,played=true,slot){
   gild(p,u,t,'已上阵')
  }
  u.slot=vacancy(p.b,slot??(t.length===2?t[0].slot:undefined));p.b.push(u);arrange(p.b)
+ if(played&&!cpu(p))p.justPlayed=u
  if(played){tribePlay(p,u);battlecry(p,u);if(u.t===3&&firstPrize(p,607))all(fish(p),2)}
 }
 function buy(p,u){
@@ -798,12 +824,13 @@ function duel(p,q,ghost=false){
    }))
   }
  }
- function die(s,u){
+ function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
+   if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
    note(s,name(u)+' 复生');enter(s,u)
@@ -876,7 +903,7 @@ function duel(p,q,ghost=false){
    if(shield)dest.shield=false
    else{dest.h-=dmg;hurt.push([dest,y])}
    let hit=shield?'破盾':'−'+dmg
-   hits.push({side,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y] of hurt){
@@ -888,10 +915,11 @@ function duel(p,q,ghost=false){
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
-   Object.assign(f[s][a.indexOf(u)],{role:'strike',hit:hits[0].hit})
+   Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
     const w=f[h.side][h.index]
+    if(h.covered)w.covered=true
     if(w.before==null){w.before=h.before;w.hit=h.label}
     else w.hit+=' '+h.label
     if(!w.role)w.role='splash'
@@ -899,7 +927,7 @@ function duel(p,q,ghost=false){
    f.lost=f.flatMap((line,k)=>line.filter(w=>w.h===0).map(w=>(k?'敌方':'我方')+name(w)))
   }
   for(let side of [s,1-s]){
-   for(let w of teams[side].slice())if(w.h<=0)die(side,w)
+   for(let w of teams[side].slice())if(w.h<=0)die(side,w,record&&frames.at(-1)[side].find(x=>x.slot===w.slot))
    fill(side)
   }
   if(record)notes=[]
@@ -1472,6 +1500,65 @@ function cardArt(id){return tavernPortrait(Math.floor(id/18)*12+id%12,false)}
 function heroArt(i){return tavernPortrait(i%9,true)}
 
 ;
+// Live flags represent consumable effects. Skill IDs avoid flagging a card that grants a keyword to someone else.
+const sigils={
+ shield:['圣盾','#ffda63','M12 3 20 6V11Q20 17 12 21Q4 17 4 11V6ZM12 7V16M8 11H16'],
+ guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
+ wind:['风怒','#70fff2','M3 9H14C21 9 17 1 13 5M3 13H18C23 13 22 7 20 7M6 17H13C18 17 15 23 12 20'],
+ reborn:['复生','#73ffba','M5 12A7 7 0 1 1 8 18M2 9 5 13 9 10M12 8V15M9 12H15'],
+ fragile:['脆弱','#ff8298','M9 4H4L7 12 4 16 10 21M15 4H20L17 12 20 16 14 21M14 3 9 12H14L11 19'],
+ tough:['坚韧','#ffc68c','M12 3 20 8V16L12 21 4 16V8ZM12 8 16 11 12 16 8 11Z'],
+ cleave:['顺劈','#ffa879','M3 17Q5 9 11 5L6 17ZM10 19Q12 11 18 7L13 19ZM17 19 21 12'],
+ frozen:['冻结','#8edcff','M12 2V22M3 7 21 17M3 17 21 7M9 5 12 8 15 5M9 19 12 16 15 19'],
+ cry:['战吼','#ffbc57','M4 10H8L16 5V18L8 14H4ZM7 15 9 20M20 9V14',[1,3,7,12,37,40,51,54]],
+ death:['亡语','#e5adff','M8 19V16C1 13 4 4 12 4S23 13 16 16V19ZM9 10V12M15 10V12M12 17V19',[47,51,54,61,66,70]],
+ assist:['协击','#ffc65c','M4 5 11 12 4 19M12 5 19 12 12 19',[38,45]],
+ cover:['援护','#a6ff93','M5 6 12 3 19 6V12Q19 17 12 21Q5 17 5 12ZM8 12H16M12 8V16',[36,46,51]],
+ charge:['进击','#ff9473','M5 19 18 6M9 6H18V15M4 13 11 20',[56,59,63]],
+ enter:['登场','#79f6ff','M4 19H20M12 16V4M6 10 12 4 18 10',[60,67]]
+}
+function effects(u){
+ const active=Object.keys(sigils).filter(k=>sigils[k][3]?u.skills.some(id=>sigils[k][3].includes(id)):u[k])
+ if(u.hit?.includes('破盾')&&playing&&!reduced())active.unshift('shield')
+ if(!active.length)return ''
+ const icons=active.map(k=>{
+  const [name,color,d]=sigils[k]
+  return `<svg class="seal s-${k}" style="color:${color}" viewBox="0 0 26 26" role="img" aria-label="${name}"><title>${name}</title><circle cx="13" cy="13" r="12" fill="#160e29" stroke="currentColor" stroke-width="1.6"/><path transform="translate(2.2 2.2) scale(.9)" d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+ }).join('')
+ return '<span class="seals">'+icons+'</span>'+active.filter(k=>['shield','wind','guard','fragile','frozen','reborn'].includes(k)).map(k=>'<span aria-hidden="true" class="aura aura-'+k+'"></span>').join('')
+}
+function pulseKeyword(el,key,delay){
+ const icon=el.querySelector('.s-'+key)
+ if(!icon)return
+ motion(icon,[{transform:'scale(1)'},{transform:'scale(1.65)',filter:'brightness(1.6)'},{transform:'scale(1)'}],370,delay)
+}
+function animateKeywords(el,at){
+ if(el.classList.contains('strike')){
+  for(const key of ['charge','cleave','wind'])pulseKeyword(el,key,0)
+  if(el.dataset.reason){
+   const ribbon=document.createElement('span')
+   ribbon.className='attackReason';ribbon.textContent=el.dataset.reason;el.append(ribbon)
+   motion(ribbon,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.72},{opacity:0,transform:'translateY(-16px)'}],665)
+  }
+ }
+ if(el.classList.contains('target'))pulseKeyword(el,'guard',100)
+ if(el.querySelector('.crack')){
+  for(const n of el.querySelectorAll('.aura-shield,.s-shield'))motion(n,[{opacity:1},{opacity:1,transform:'scale(1.09)',filter:'brightness(2)'},{opacity:0,transform:'scale(1.28)'}],265,at)
+ }else pulseKeyword(el,'tough',at)
+ if(el.dataset.cover)pulseKeyword(el,'cover',at)
+ if(el.classList.contains('fallen')){
+  pulseKeyword(el,'death',800)
+  if(el.dataset.revive){
+   pulseKeyword(el,'reborn',1070)
+   spark(el,'#78ffc6',1100)
+   motion(el.querySelector('img'),[{opacity:0,transform:'translateY(12px) scale(.7)'},{opacity:1,transform:'none'}],320,1180,'forwards')
+   const grave=el.querySelector('.graveMark')
+   motion(grave,[{color:'#a1ffdf',borderColor:'#78ffc6',transform:'translateY(0)'},{color:'#a1ffdf',borderColor:'#78ffc6',transform:'translateY(-13px)'}],300,1120,'forwards')
+  }else pulseKeyword(el,'fragile',850)
+ }
+}
+
+;
 const app=document.getElementById('app'),info=document.getElementById('info')
 const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#451c39" d="M4 12h24v17H4z"/><path fill="#de7950" d="M4 13h24v13H4z"/><path fill="#5b2939" d="M12 18h8v10h-8zM3 26h26v3H3z"/><path fill="#ffda8c" d="M6 16h4v6H6zm16 0h4v6h-4zM14 2h4v3h4v3h4v3h4v3H2v-3h4V8h4V5h4z"/><path fill="#a4414b" d="M14 5h4v3h4v3h4v3H6v-3h4V8h4z"/><path fill="#fff1b4" d="M15 5h2v2h2v2h-2v2h-2V9h-2V7h2zM17 22h1v1h-1z"/></svg>'
 const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
@@ -1579,7 +1666,7 @@ function handSlots(){
  return Array.from({length:10},(_,i)=>{
   const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>${v.a} / ${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}<b>${v.z===2?'金 ':copies(m,v).length===2?'三连 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':copies(m,v).length===2?'三连 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -1587,8 +1674,8 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(u.frozen?'❄':'')+(u.fragile?'碎':'')+(busy?(u.shield?'◈ ':'')+(u.reborn?'↻ ':'')+(u.guard?'◆':''):shop&&(copies(m,u).length===2||handCopies(m,u).length===2)?'三连':'')
- return `<button ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>阵亡</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&(copies(m,u).length===2||handCopies(m,u).length===2)?'三连':'')
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function draw(){
@@ -1618,6 +1705,13 @@ function draw(){
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+ if(m.justPlayed){
+  const el=app.querySelector('.board [data-slot="'+m.justPlayed.slot+'"]')
+  if(el?.querySelector('.s-cry')&&!reduced()){
+   pulseKeyword(el,'cry',0);spark(el,'#ffc255',60)
+  }
+  m.justPlayed=null
+ }
 }
 function boneText(r){
  return Object.entries(r).map(([k,v])=>k==='技能'?v.map(i=>names[i]).join('、'):k==='关键词'?v.map(i=>keys[i]).join('、'):k+'+'+v).join(' ')
@@ -1961,8 +2055,8 @@ if(!done){
 function toggle(){if(playing){clearTimeout(timer);playing=false;show(pos,false)}else show(pos,true)}
 function finish(){clearTimeout(timer);busy=false;if(m.h<=0||rank===1)choose();else prep()}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-function motion(el,keyframes,ms,wait=0){
- return el.animate(keyframes,{duration:ms/speed,delay:wait/speed,fill:'both',easing:'ease-in-out'})
+function motion(el,keyframes,ms,wait=0,fill="both"){
+ return el.animate(keyframes,{duration:ms/speed,delay:wait/speed,fill,easing:'ease-in-out'})
 }
 function distance(a,b){
  const A=a.getBoundingClientRect(),B=b.getBoundingClientRect()
@@ -1994,6 +2088,7 @@ function animateAttack(){
   if(shield)label.classList.add('crack')
   spark(el,shield?'#76f4ff':'#ffca67',at)
   motion(img,[{filter:'brightness(1)',opacity:1},{filter:'brightness(3)',opacity:1},{filter:'brightness(1)',opacity:1}],290,at)
+  animateKeywords(el,at)
   if(el.classList.contains('fallen')){
    spark(el,'#ff667f',800,14)
    motion(img,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px) scale(.6) rotate(12deg)'}],370,805)

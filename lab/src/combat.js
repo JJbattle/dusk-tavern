@@ -114,12 +114,13 @@ function duel(p,q,ghost=false){
    }))
   }
  }
- function die(s,u){
+ function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
+   if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
    note(s,name(u)+' 复生');enter(s,u)
@@ -192,7 +193,7 @@ function duel(p,q,ghost=false){
    if(shield)dest.shield=false
    else{dest.h-=dmg;hurt.push([dest,y])}
    let hit=shield?'破盾':'−'+dmg
-   hits.push({side,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y] of hurt){
@@ -204,10 +205,11 @@ function duel(p,q,ghost=false){
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
-   Object.assign(f[s][a.indexOf(u)],{role:'strike',hit:hits[0].hit})
+   Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
     const w=f[h.side][h.index]
+    if(h.covered)w.covered=true
     if(w.before==null){w.before=h.before;w.hit=h.label}
     else w.hit+=' '+h.label
     if(!w.role)w.role='splash'
@@ -215,7 +217,7 @@ function duel(p,q,ghost=false){
    f.lost=f.flatMap((line,k)=>line.filter(w=>w.h===0).map(w=>(k?'敌方':'我方')+name(w)))
   }
   for(let side of [s,1-s]){
-   for(let w of teams[side].slice())if(w.h<=0)die(side,w)
+   for(let w of teams[side].slice())if(w.h<=0)die(side,w,record&&frames.at(-1)[side].find(x=>x.slot===w.slot))
    fill(side)
   }
   if(record)notes=[]

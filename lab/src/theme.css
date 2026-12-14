@@ -191,3 +191,28 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
 .panel .hand .held.goldHand{border-color:#ffdc70;background:linear-gradient(145deg,#80512e,#302039 72%);box-shadow:inset 0 0 9px #ffbe4270}
 .held.goldHand b,.held.goldHand strong{color:#ffe48f}
 .tripleNotice{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:90vw;box-sizing:border-box;pointer-events:none;padding:12px 20px;text-align:center;background:#301e39fa;color:#ffe59b;border:2px solid #efbd52;border-radius:12px;box-shadow:0 6px 24px #12091fc9;font-weight:bold}
+/* Keyword seals stay inside the illustration area and pass through drag gestures. */
+.seals,.aura,.attackReason{position:absolute;pointer-events:none}
+.seals{z-index:2;top:16%;left:3%;display:flex;flex-flow:column wrap;align-content:space-between;gap:1px;height:49%;width:94%}
+.seal{width:clamp(14px,21cqw,24px);aspect-ratio:1;flex:none;overflow:visible}
+.shop .seals{top:12%;height:32%}
+.seals:has(.seal:nth-child(4)){display:grid;grid-template-rows:repeat(2,max-content);grid-auto-flow:column;justify-content:space-between;align-content:start}
+.held .seals{top:18%;height:56%;left:1%}
+.held .seal{width:13px}
+.aura{inset:1px;border-radius:inherit}
+.held .aura{display:none}
+.aura-shield{border:2px solid #ffeaa1;box-shadow:inset 0 0 12px #ffca39bb,0 0 8px #ffdb6eaa;background:linear-gradient(125deg,transparent 29%,#fff8ae40 38%,transparent 45%) 0 0/300% 100%;animation:glint 3.5s ease-in-out infinite}
+.aura-guard{background:#c8e1ff;clip-path:polygon(0 9%,9% 16%,3% 19%,3% 75%,12% 82%,0 80%,0 9%,100% 9%,100% 80%,88% 82%,97% 75%,97% 19%,91% 16%,100% 9%);animation:ember 2.4s ease infinite}
+.aura-frozen{background:linear-gradient(0deg,#8deaff52,transparent 40%);box-shadow:inset 0 0 15px #8deaff;border:2px dashed #a9f7ff;animation:ember 2s ease infinite}
+.aura-wind{top:24%;height:31%;transform:rotate(-14deg);border-radius:50%;border-bottom:2px solid #85fff7;border-top:1px solid #9affff94;animation:gust 2.1s ease-out infinite}
+.aura-reborn{inset:45% 15% auto;height:10%;border-radius:50%;border:2px solid #84ffce;box-shadow:0 0 6px #53fbc7;animation:riseHalo 2.5s ease-out infinite}
+.aura-fragile{background:#ff8d9e;clip-path:polygon(99% 27%,91% 31%,95% 36%,84% 40%,92% 36%,88% 31%,99% 25%);animation:ember 1.8s infinite}
+.shop .aura-reborn{top:32%}.shop .aura-wind{top:15%;height:20%;inset-inline:15%}
+.attackReason{top:-10px;z-index:7;border-radius:10px;background:#123040;color:#acfff7;padding:2px 7px;font-weight:bold;white-space:nowrap}
+@keyframes glint{0%,20%{background-position:100% 0}75%,100%{background-position:0 0}}
+@keyframes ember{50%{opacity:.42}}
+@keyframes gust{0%{opacity:0;transform:rotate(-19deg) scale(.6)}45%{opacity:.94}90%,100%{opacity:0;transform:rotate(-8deg) scale(1.07)}}
+@keyframes riseHalo{0%{opacity:0}35%{opacity:.9}100%{opacity:0;transform:translateY(-260%) scale(.65)}}
+@keyframes sealLight{0%,75%,100%{filter:none}86%{filter:drop-shadow(0 0 3px currentColor) brightness(1.4)}}
+.seal{animation:sealLight 3.4s infinite}.seal:nth-child(even){animation-delay:-1.7s}
+@media(prefers-reduced-motion:reduce){.aura,.seal{animation:none}}
