@@ -127,6 +127,10 @@ function duel(p,q,ghost=false){
  function freezeUnit(s,u){
   if(!alive(s,u)||u.frozen)return
   u.frozen=true
+  for(const side of [0,1])for(const lord of skill(side,17)){
+   grow(lord,2);flash(lord,'冰冻 +2/+2')
+   note(side,'极寒领主 · 永久 +2/+2')
+  }
   note(s,name(u)+' 冻结')
   const cats=skill(s,53).filter(v=>v!==u&&!v.frozen)
   if(cats.length)freezes.push({s,u,cats})
@@ -337,24 +341,29 @@ function duel(p,q,ghost=false){
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
  }
- function assist(s,u,v,n){
+ function assist(s,u,v,n,wolf=false,pending=null){
   if(!alive(s,v)||v.frozen||!live(1-s).length)return
   repeat(n,()=>{
    if(!alive(s,v)||v.frozen||!live(1-s).length)return
    flash(u,'协击');cooperate(s,u,v)
+   const twice=wolf&&v.wind
    attack(s,v,false,'协击')
+   if(twice&&alive(s,v)&&!v.frozen&&live(1-s).length){
+    attack(s,v,false,'协击 · 风怒')
+   }
   })
+  if(pending){pending.add(v);return}
   if(alive(s,v)){
    freezeUnit(s,v)
    resolveFreezes()
   }
  }
- function attack(s,u,natural=true,reason=''){
+ function attack(s,u,natural=true,reason='',pending=null){
   if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
   if(natural&&has(u,38)&&a.at(-1)!==u){
-   depth++;assist(s,u,a.at(-1),u.z);depth--
+   depth++;assist(s,u,a.at(-1),u.z,true,pending);depth--
   }
   const lion=natural&&has(u,45)
   if(lion&&alive(s,u)&&b.length){
@@ -475,9 +484,15 @@ function duel(p,q,ghost=false){
   const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
   const twice=u.wind&&!u.frozen
-  attack(turn,u)
+  // Delay only the wolf's own freeze until its windfury sequence ends.
+  const pending=twice&&has(u,38)?new Set():null
+  attack(turn,u,true,'',pending)
   resolveCharges()
-  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
+  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending)
+  if(pending?.size){
+   for(const helper of pending)freezeUnit(turn,helper)
+   resolveFreezes()
+  }
   turn=1-turn
  }
  if(record&&notes.length)(frames.at(-1)?.notes||intro).push(...notes)

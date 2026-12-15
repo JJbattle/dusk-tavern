@@ -12,7 +12,7 @@ const powers=[
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '每轮花 1 金指定一个种族，可免费改选。数字为招募开始时敌方各族数量。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
+ '每轮免费盲选一个种族，默认元素，开战前可免费改选。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
  '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
  '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
@@ -50,8 +50,8 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.mark=null
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
+ p.mark=p.hero===4?0:null
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -130,10 +130,6 @@ function spend(p,n){
 }
 function markTribe(p,t){
  if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
- if(p.mark==null){
-  if(p.g<1)return false
-  spend(p,1)
- }
  p.mark=t
  return true
 }
@@ -143,9 +139,8 @@ function rest(p){
  spend(p,1);p.bank=p.g;p.g=0
  return true
 }
-const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
-function mealStats(p,u){
- return p.shop.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
+function mealStats(list,u){
+ return list.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
 }
 function refresh(p){
  if(p.free){
@@ -154,14 +149,6 @@ function refresh(p){
  }
  else if(p.g)spend(p,1)
  else return
- const beast=diver(p)
- if(beast){
-  const [a,h]=mealStats(p,beast)
-  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
-  buff(beast,a,h)
-  delete beast.diving
-  say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
- }
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
@@ -279,7 +266,6 @@ function gild(p,u,t,place){
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
-   if(v.diving)u.diving=true
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
 }
@@ -442,6 +428,14 @@ function core(p,a,h,inBattle=false){
  else p.coreOffers.push(choices)
 }
 function closeShop(p){
+ if(p===m&&freeze&&p.shop.length&&p.frostSettled!==round){
+  p.frostSettled=round
+  for(const lord of withSkill(p.b,17)){
+   const gain=2*p.shop.length
+   buff(lord,gain)
+   signal(p,lord,'冻结 +'+gain+'/+'+gain)
+  }
+ }
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
@@ -489,10 +483,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
- if(id===69)return handFull(p)||diver(p)?[]:[u]
+ if(id===69)return p.reserve.filter(v=>!v.core&&!lockedCard(v))
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -506,16 +500,15 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
- signal(p,u,id===69?'潜伏':'发动')
+ if(id===69&&new Set(list).size!==list.length)return
+ signal(p,u,'发动')
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
-  p.b.splice(p.b.indexOf(u),1)
-  delete u.slot
-  delete u.handSlot
-  u.diving=true
-  p.reserve.push(u)
-  fishArrival(u,p.b,p.reserve)
-  say(p,'深海巨兽已回手，本轮下次手动刷新时吞噬全部剩余商品。')
+  const [a,h]=mealStats(list,u)
+  p.reserve=p.reserve.filter(card=>!list.includes(card))
+  buff(u,a,h)
+  signal(p,u,'吞噬',{a,h,items:list.map(card=>card.id)})
+  say(p,'深海巨兽吞噬 '+list.length+' 张手牌，永久 +'+a+'/+'+h)
   return
  }
  if(id===63){returnFriend(p,u,v,63);return}

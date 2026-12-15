@@ -102,12 +102,12 @@ function showSignals(events,frame){
  }
 }
 function swallow({items,a,h}){
- const shop=app.querySelector('.shop')
+ const hand=app.querySelector('.hand')
  const fx=document.createElement('div')
  fx.className='abyss'
  fx.setAttribute('role','status')
  fx.innerHTML='<div class=maw>'+cardArt(69)+'</div><strong>深海巨兽 · 吞噬 '+items.length+' 张　永久 +'+a+'/+'+h+'</strong>'
- shop.append(fx)
+ hand.append(fx)
  if(reduced()){setTimeout(()=>fx.remove(),1050);return}
  const mouth=fx.firstChild
  mouth.animate([{transform:'scale(.3)'},{transform:'scale(1.1)',offset:.36},{transform:'scale(.9)',offset:.78},{transform:'scale(1.18)'}],960)

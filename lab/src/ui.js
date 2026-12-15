@@ -124,7 +124,7 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',p.mark==null&&p.g<1,i)).join(''),
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t,'mark',false,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
@@ -228,7 +228,7 @@ function draw(){
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
- ${diver(m)?'<div class="undeadRule"><b>巨兽潜伏</b> 本轮下次手动刷新吞噬剩余商品 · 预计 +'+mealStats(m,diver(m)).join('/+')+'</div>':''}
+
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
  <section class=line><strong>阵容 ${m.b.length}/7</strong><button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>全货架 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
@@ -281,13 +281,31 @@ function options(title,items,label,n,done,selected=[]){
 function boneMenu(i){
  options('贴附 '+boneText(m.bones[i]),m.b.filter(undead),x=>entry(x,false),1,([x])=>{attach(m,i,x);draw()})
 }
+function feastMenu(u){
+ const items=targets(m,u,69).sort((a,b)=>a.handSlot-b.handSlot)
+ if(!items.length)return popup('<p>没有可吞噬的手牌随从。晶核和锁定牌不可选。</p>')
+ const chosen=new Set()
+ popup('<h3>深海巨兽 · 选择手牌</h3><p>可多选。吞噬后卡牌消失，只继承攻血，不触发亡语或出售。</p>'+
+  '<button class="cta feast" disabled></button>'+
+  items.map(v=>'<button class="entry food" aria-pressed="false">手牌 '+(v.handSlot+1)+entry(v,false)+'</button>').join(''))
+ const confirm=info.querySelector('.feast')
+ function preview(){
+  const [a,h]=mealStats([...chosen],u)
+  confirm.disabled=!chosen.size
+  confirm.textContent=chosen.size?'花 1 金吞噬 '+chosen.size+' 张 · 永久 +'+a+'/+'+h:'请选择要吞噬的随从'
+ }
+ info.querySelectorAll('.food').forEach((button,i)=>button.onclick=()=>{
+  const v=items[i]
+  if(chosen.has(v))chosen.delete(v);else chosen.add(v)
+  button.setAttribute('aria-pressed',chosen.has(v))
+  preview()
+ })
+ confirm.onclick=()=>{info.close();activate(m,u,69,[...chosen]);sel=null;draw()}
+ preview()
+}
 function ability(id){
  const u=m.b[sel]
- if(id===69){
-  if(handFull(m))return popup('<p>手牌已满，巨兽无法回手。</p>')
-  if(diver(m))return popup('<p>已有巨兽潜伏，请先刷新。</p>')
-  activate(m,u,id,[u]);sel=null;draw();return
- }
+ if(id===69)return feastMenu(u)
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
   return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{

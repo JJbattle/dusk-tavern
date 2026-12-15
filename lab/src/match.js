@@ -65,10 +65,9 @@ function useSkills(p){
    list=[bounceTarget(p,candidates)].filter(Boolean)
   }
   if(id===69){
-   if(list.length&&p.g>=cost(p,id)+(p.free?0:1)&&p.shop.length>=3){
-    activate(p,u,id,[u])
-    if(u.diving)refresh(p)
-   }
+   const food=list.filter(v=>v.z===1&&!v.venom&&!v.tripleReward&&!engine(v)&&!caller(v)&&
+    copies(p,v).length===1&&(!nativeType(v,3)||!p.b.some(caller)))
+   if(food.length&&p.b.length>=5)activate(p,u,id,food)
    continue
   }
   if(id===90)list=sortBy(p.shop,score)
@@ -80,13 +79,6 @@ function useSkills(p){
   if(!v)break
   attach(p,0,v)
  }
-}
-function scout(p,enemy){
- if(p.hero!==4)return
- // Snapshot only the opposing board before recruitment, never its hand or new purchases.
- const counts=[0,1,2,3].map(t=>allies(enemy,t).length)
- p.scoutCounts=counts
- p.scouted=Math.max(...counts)?counts.indexOf(Math.max(...counts)):null
 }
 function bot(p){
  if(p.hero===8&&round<3)return
@@ -107,7 +99,7 @@ function bot(p){
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4&&p.g>=4&&p.scouted!=null&&!handFull(p))markTribe(p,difficulty===1?p.focus:p.scouted)
+ if(p.hero===4)markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
@@ -264,10 +256,6 @@ function prep(){
   newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
  }
  freeze=false;pairUp()
- for(const [a,b,ghost] of [[m,foe,ghostMatch],...pairs]){
-  scout(a,b)
-  if(!ghost)scout(b,a)
- }
  arrange(m.b)
  if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }

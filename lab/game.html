@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797348257380"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797357991167"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -321,8 +321,11 @@ html:has(.power){scroll-padding-top:110px}
 .abyss strong{position:absolute;bottom:5%;padding:6px 10px;border-radius:9px;border:1px solid #7eeaff;color:#c4ffff;font-size:clamp(12px,1.6vw,19px);background:#081333;z-index:2;text-align:center}
 @media(prefers-reduced-motion:reduce){.maw:before,.maw:after{animation:none}}
 .panel .row.shop{position:relative}
-.shop .abyss{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
-.shop:has(.abyss){overflow:hidden}
+.commandRow .hand>div.abyss{grid-template-columns:1fr;position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
+.hand:has(.abyss){position:relative;overflow:hidden}
+.food[aria-pressed=true]{box-shadow:inset 0 0 0 2px #65eddb;background:#124346}
+.food[aria-pressed=true]::before{content:'✓ 已选 · ';color:#65eddb}
+.feast{position:sticky;top:0;z-index:3;width:100%}
 .questStrip{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
 .questStrip button{flex:1 1 128px;min-width:0;font-size:14px;color:#ffe599;background:linear-gradient(115deg,#3e234b,#222642);border:1px solid #996597;padding:6px 9px;text-align:left;line-height:1.4;white-space:normal}
 .questStrip button:disabled{opacity:1;cursor:default}
@@ -406,7 +409,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [5, "日珥君王", 8, 8, "每轮前两次购买元素时，酒馆元素永久+2/+2。", "每次+4/+4"],
 [5, "无尽风暴", 6, 8, "每轮前两次出售其他元素时，获得一个随机元素（不限星级）。", "每次两个"],
 [5, "群星晶核", 7, 9, "回合结束，场上所有友方元素获得酒馆累计永久元素增益的100%。同名只生效一张，金色优先。", "触发两次"],
-[5, "极寒领主", 7, 8, "开战冻结攻击最高的一个敌方随从", "两个目标"],
+[5, "极寒领主", 7, 8, "招募结束时，每个被冻结的商品使自身永久+2/+2。开战冻结攻击最高的一个敌人。战斗中每当任一方随从新被冻结，自身永久+2/+2。", "开战冻结两个目标，成长仍为+2/+2"],
 [1, "碎骨骷髅", 5, 5, "脆弱", "10/10"],
 [1, "守墓人", 2, 3, "其他友方亡灵死亡时，自身永久+1/+1", "+2/+2"],
 [2, "小型缝合怪", 3, 4, "与右邻缝合，战中补位也生效。右邻成为腿，获得坚韧。可连缝，最右存活部件代受伤害并触发协同。", "开战时两个部件额外永久+2/+2"],
@@ -427,7 +430,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [5, "万骸之王", 9, 9, "贴附残骸时，将其中的攻血额外赋予两个其他随机友方亡灵，不传播技能和关键词", "四个"],
 [1, "护幼犬", 2, 3, "援护。每当左邻成为攻击目标时，替它承伤。", "可保护左右两邻"],
 [1, "松果鼠", 2, 2, "战吼：其他友方随从+1/+2", "+2/+4"],
-[2, "啸月狼", 3, 3, "协击。攻击前，让队列最右侧友军先攻击一次，随后冻结它。", "先攻击两次"],
+[2, "啸月狼", 3, 3, "协击。每次主动攻击前，让最右侧友军（自身除外）先攻，风怒可连击。整轮连击后冻结协击者。", "每次发动两轮协击"],
 [2, "岩甲熊", 2, 6, "实际受伤，永久+1/+1", "+2/+2"],
 [2, "寻食狐", 3, 4, "战吼：其他友方野兽永久+2/+2", "+4/+4"],
 [3, "狩猎首领", 4, 5, "触发（1费）：最左侧友方随从捕猎一个指定酒馆随从，永久获得其攻血。", "攻击两个"],
@@ -458,7 +461,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [4, "捕鱼大师", 5, 5, "亡语：随机获得一个不高于当前酒馆等级的鱼人。", "获得两个"],
 [4, "逆流勇士", 6, 6, "烈毒。登场立即攻击一次，结束后存活则返回手牌，本场不再自动回归", "立即攻击两次"],
 [5, "鱼人帝王", 7, 8, "其他友方鱼人登场时，场上和手牌中的所有友方鱼人永久+2/+2。", "改为+4/+4"],
-[5, "深海巨兽", 8, 8, "触发（4费）：返回手牌。本轮下次主动刷新酒馆时，吞噬所有剩余商品，永久获得其全部攻血。", "获得双倍攻血"],
+[5, "深海巨兽", 8, 8, "触发（1费）：每轮一次，吞噬你选择的一张或多张未锁定的手牌随从，永久获得它们的全部攻血。", "获得双倍攻血"],
 [5, "万潮召集者", 6, 7, "亡语：所有手牌鱼人依次排队，有空位时登场并立即攻击一次。", "每只登场后立即攻击两次"],
 [5, "洄游先知", 5, 9, "每当一张鱼人牌进入你的手牌，场上和手牌中的所有友方鱼人永久+4/+4。", "改为永久+8/+8"],
 [1, "矛盾大师", 2, 2, "战吼：选择一个其他友方随从。已有嘲讽则移除嘲讽并获得+2/+0，否则获得嘲讽和+0/+2。", "效果不变"],
@@ -654,7 +657,7 @@ const powers=[
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '每轮花 1 金指定一个种族，可免费改选。数字为招募开始时敌方各族数量。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
+ '每轮免费盲选一个种族，默认元素，开战前可免费改选。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
  '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
  '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
@@ -692,8 +695,8 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.mark=null
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
+ p.mark=p.hero===4?0:null
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -772,10 +775,6 @@ function spend(p,n){
 }
 function markTribe(p,t){
  if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
- if(p.mark==null){
-  if(p.g<1)return false
-  spend(p,1)
- }
  p.mark=t
  return true
 }
@@ -785,9 +784,8 @@ function rest(p){
  spend(p,1);p.bank=p.g;p.g=0
  return true
 }
-const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
-function mealStats(p,u){
- return p.shop.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
+function mealStats(list,u){
+ return list.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
 }
 function refresh(p){
  if(p.free){
@@ -796,14 +794,6 @@ function refresh(p){
  }
  else if(p.g)spend(p,1)
  else return
- const beast=diver(p)
- if(beast){
-  const [a,h]=mealStats(p,beast)
-  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
-  buff(beast,a,h)
-  delete beast.diving
-  say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
- }
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
@@ -921,7 +911,6 @@ function gild(p,u,t,place){
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
-   if(v.diving)u.diving=true
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
 }
@@ -1084,6 +1073,14 @@ function core(p,a,h,inBattle=false){
  else p.coreOffers.push(choices)
 }
 function closeShop(p){
+ if(p===m&&freeze&&p.shop.length&&p.frostSettled!==round){
+  p.frostSettled=round
+  for(const lord of withSkill(p.b,17)){
+   const gain=2*p.shop.length
+   buff(lord,gain)
+   signal(p,lord,'冻结 +'+gain+'/+'+gain)
+  }
+ }
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
@@ -1131,10 +1128,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
- if(id===69)return handFull(p)||diver(p)?[]:[u]
+ if(id===69)return p.reserve.filter(v=>!v.core&&!lockedCard(v))
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -1148,16 +1145,15 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
- signal(p,u,id===69?'潜伏':'发动')
+ if(id===69&&new Set(list).size!==list.length)return
+ signal(p,u,'发动')
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
-  p.b.splice(p.b.indexOf(u),1)
-  delete u.slot
-  delete u.handSlot
-  u.diving=true
-  p.reserve.push(u)
-  fishArrival(u,p.b,p.reserve)
-  say(p,'深海巨兽已回手，本轮下次手动刷新时吞噬全部剩余商品。')
+  const [a,h]=mealStats(list,u)
+  p.reserve=p.reserve.filter(card=>!list.includes(card))
+  buff(u,a,h)
+  signal(p,u,'吞噬',{a,h,items:list.map(card=>card.id)})
+  say(p,'深海巨兽吞噬 '+list.length+' 张手牌，永久 +'+a+'/+'+h)
   return
  }
  if(id===63){returnFriend(p,u,v,63);return}
@@ -1428,6 +1424,10 @@ function duel(p,q,ghost=false){
  function freezeUnit(s,u){
   if(!alive(s,u)||u.frozen)return
   u.frozen=true
+  for(const side of [0,1])for(const lord of skill(side,17)){
+   grow(lord,2);flash(lord,'冰冻 +2/+2')
+   note(side,'极寒领主 · 永久 +2/+2')
+  }
   note(s,name(u)+' 冻结')
   const cats=skill(s,53).filter(v=>v!==u&&!v.frozen)
   if(cats.length)freezes.push({s,u,cats})
@@ -1638,24 +1638,29 @@ function duel(p,q,ghost=false){
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
  }
- function assist(s,u,v,n){
+ function assist(s,u,v,n,wolf=false,pending=null){
   if(!alive(s,v)||v.frozen||!live(1-s).length)return
   repeat(n,()=>{
    if(!alive(s,v)||v.frozen||!live(1-s).length)return
    flash(u,'协击');cooperate(s,u,v)
+   const twice=wolf&&v.wind
    attack(s,v,false,'协击')
+   if(twice&&alive(s,v)&&!v.frozen&&live(1-s).length){
+    attack(s,v,false,'协击 · 风怒')
+   }
   })
+  if(pending){pending.add(v);return}
   if(alive(s,v)){
    freezeUnit(s,v)
    resolveFreezes()
   }
  }
- function attack(s,u,natural=true,reason=''){
+ function attack(s,u,natural=true,reason='',pending=null){
   if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
   if(natural&&has(u,38)&&a.at(-1)!==u){
-   depth++;assist(s,u,a.at(-1),u.z);depth--
+   depth++;assist(s,u,a.at(-1),u.z,true,pending);depth--
   }
   const lion=natural&&has(u,45)
   if(lion&&alive(s,u)&&b.length){
@@ -1776,9 +1781,15 @@ function duel(p,q,ghost=false){
   const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
   const twice=u.wind&&!u.frozen
-  attack(turn,u)
+  // Delay only the wolf's own freeze until its windfury sequence ends.
+  const pending=twice&&has(u,38)?new Set():null
+  attack(turn,u,true,'',pending)
   resolveCharges()
-  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
+  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending)
+  if(pending?.size){
+   for(const helper of pending)freezeUnit(turn,helper)
+   resolveFreezes()
+  }
   turn=1-turn
  }
  if(record&&notes.length)(frames.at(-1)?.notes||intro).push(...notes)
@@ -1876,10 +1887,9 @@ function useSkills(p){
    list=[bounceTarget(p,candidates)].filter(Boolean)
   }
   if(id===69){
-   if(list.length&&p.g>=cost(p,id)+(p.free?0:1)&&p.shop.length>=3){
-    activate(p,u,id,[u])
-    if(u.diving)refresh(p)
-   }
+   const food=list.filter(v=>v.z===1&&!v.venom&&!v.tripleReward&&!engine(v)&&!caller(v)&&
+    copies(p,v).length===1&&(!nativeType(v,3)||!p.b.some(caller)))
+   if(food.length&&p.b.length>=5)activate(p,u,id,food)
    continue
   }
   if(id===90)list=sortBy(p.shop,score)
@@ -1891,13 +1901,6 @@ function useSkills(p){
   if(!v)break
   attach(p,0,v)
  }
-}
-function scout(p,enemy){
- if(p.hero!==4)return
- // Snapshot only the opposing board before recruitment, never its hand or new purchases.
- const counts=[0,1,2,3].map(t=>allies(enemy,t).length)
- p.scoutCounts=counts
- p.scouted=Math.max(...counts)?counts.indexOf(Math.max(...counts)):null
 }
 function bot(p){
  if(p.hero===8&&round<3)return
@@ -1918,7 +1921,7 @@ function bot(p){
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4&&p.g>=4&&p.scouted!=null&&!handFull(p))markTribe(p,difficulty===1?p.focus:p.scouted)
+ if(p.hero===4)markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
@@ -2075,10 +2078,6 @@ function prep(){
   newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
  }
  freeze=false;pairUp()
- for(const [a,b,ghost] of [[m,foe,ghostMatch],...pairs]){
-  scout(a,b)
-  if(!ghost)scout(b,a)
- }
  arrange(m.b)
  if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }
@@ -2769,12 +2768,12 @@ function showSignals(events,frame){
  }
 }
 function swallow({items,a,h}){
- const shop=app.querySelector('.shop')
+ const hand=app.querySelector('.hand')
  const fx=document.createElement('div')
  fx.className='abyss'
  fx.setAttribute('role','status')
  fx.innerHTML='<div class=maw>'+cardArt(69)+'</div><strong>深海巨兽 · 吞噬 '+items.length+' 张　永久 +'+a+'/+'+h+'</strong>'
- shop.append(fx)
+ hand.append(fx)
  if(reduced()){setTimeout(()=>fx.remove(),1050);return}
  const mouth=fx.firstChild
  mouth.animate([{transform:'scale(.3)'},{transform:'scale(1.1)',offset:.36},{transform:'scale(.9)',offset:.78},{transform:'scale(1.18)'}],960)
@@ -2923,7 +2922,7 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',p.mark==null&&p.g<1,i)).join(''),
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t,'mark',false,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
@@ -3027,7 +3026,7 @@ function draw(){
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
- ${diver(m)?'<div class="undeadRule"><b>巨兽潜伏</b> 本轮下次手动刷新吞噬剩余商品 · 预计 +'+mealStats(m,diver(m)).join('/+')+'</div>':''}
+
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
  <section class=line><strong>阵容 ${m.b.length}/7</strong><button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>全货架 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
@@ -3080,13 +3079,31 @@ function options(title,items,label,n,done,selected=[]){
 function boneMenu(i){
  options('贴附 '+boneText(m.bones[i]),m.b.filter(undead),x=>entry(x,false),1,([x])=>{attach(m,i,x);draw()})
 }
+function feastMenu(u){
+ const items=targets(m,u,69).sort((a,b)=>a.handSlot-b.handSlot)
+ if(!items.length)return popup('<p>没有可吞噬的手牌随从。晶核和锁定牌不可选。</p>')
+ const chosen=new Set()
+ popup('<h3>深海巨兽 · 选择手牌</h3><p>可多选。吞噬后卡牌消失，只继承攻血，不触发亡语或出售。</p>'+
+  '<button class="cta feast" disabled></button>'+
+  items.map(v=>'<button class="entry food" aria-pressed="false">手牌 '+(v.handSlot+1)+entry(v,false)+'</button>').join(''))
+ const confirm=info.querySelector('.feast')
+ function preview(){
+  const [a,h]=mealStats([...chosen],u)
+  confirm.disabled=!chosen.size
+  confirm.textContent=chosen.size?'花 1 金吞噬 '+chosen.size+' 张 · 永久 +'+a+'/+'+h:'请选择要吞噬的随从'
+ }
+ info.querySelectorAll('.food').forEach((button,i)=>button.onclick=()=>{
+  const v=items[i]
+  if(chosen.has(v))chosen.delete(v);else chosen.add(v)
+  button.setAttribute('aria-pressed',chosen.has(v))
+  preview()
+ })
+ confirm.onclick=()=>{info.close();activate(m,u,69,[...chosen]);sel=null;draw()}
+ preview()
+}
 function ability(id){
  const u=m.b[sel]
- if(id===69){
-  if(handFull(m))return popup('<p>手牌已满，巨兽无法回手。</p>')
-  if(diver(m))return popup('<p>已有巨兽潜伏，请先刷新。</p>')
-  activate(m,u,id,[u]);sel=null;draw();return
- }
+ if(id===69)return feastMenu(u)
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
   return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
@@ -3172,7 +3189,7 @@ function resolveTarget(i,mode){
 
 ;
 const gloss={
- 吞噬:'移除另一个场上友军或酒馆商品，永久获得其攻血。不继承技能，不触发死亡、购买或出售。',
+ 吞噬:'移除技能指定的随从（深海巨兽选择自己的手牌），永久获得其攻血。不继承技能，不触发死亡、购买或出售。',
  发现:'从符合条件的最多三张不同随从中选择一张加入手牌。',
  可转移关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。转移后来源失去该关键词。',
  可复制关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。复制后来源保留该关键词。',
@@ -3182,7 +3199,7 @@ const gloss={
  复生:'阵亡并结算亡语后，若有空位，以基础攻击力（金色翻倍）和 1 点生命重返战场。本场只能复生一次。',
  嘲讽:'敌人主动攻击时，必须先从有嘲讽的随从中随机选择目标。',
  圣盾:'挡住下一次伤害后消失。这次不会掉血，也不会触发受伤效果。',
- 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。反击和协击不会因此多打一次。',
+ 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。啸月狼指定的协击者也可连击。其他协击和反击不翻倍。',
  顺劈:'主动攻击还会伤害目标左右紧邻的格子。空格会阻断顺劈。',
  坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
  冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
@@ -3202,7 +3219,7 @@ const gloss={
  替换:'防守换人时由替补承受攻击。',
  换位:'斥候攻击结算后换人，缩头鱼人在受击前换人。换下者在手牌等待空位。',
  触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
- 协击:'啸月狼指定最右侧友军，领群狮指定左邻。该友军额外攻击后冻结。不能指定自己或已冻结者，额外攻击不再发动协击。',
+ 协击:'啸月狼指定最右侧友军，领群狮指定左邻。啸月狼及其协击者结算完风怒再冻结协击者。领群狮的左邻攻击后冻结。不能指定自己或已冻结者，额外攻击不再发动协击。',
  协防:'领群狮主动攻击时，右邻先冻结，再替它承受本次反击。只保护这一击，算一次援护。',
  援护:'默认保护左邻。金色护幼犬和巨岩象保护两侧。一次伤害只转移一次，不限次数。',
  应援:'其他友军发起攻击时，若攻击力不高于猎隼，本场增加猎隼的攻击力。每只符合条件的猎隼各触发一次协同，反击不触发。',

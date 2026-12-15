@@ -312,8 +312,11 @@ html:has(.power){scroll-padding-top:110px}
 .abyss strong{position:absolute;bottom:5%;padding:6px 10px;border-radius:9px;border:1px solid #7eeaff;color:#c4ffff;font-size:clamp(12px,1.6vw,19px);background:#081333;z-index:2;text-align:center}
 @media(prefers-reduced-motion:reduce){.maw:before,.maw:after{animation:none}}
 .panel .row.shop{position:relative}
-.shop .abyss{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
-.shop:has(.abyss){overflow:hidden}
+.commandRow .hand>div.abyss{grid-template-columns:1fr;position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
+.hand:has(.abyss){position:relative;overflow:hidden}
+.food[aria-pressed=true]{box-shadow:inset 0 0 0 2px #65eddb;background:#124346}
+.food[aria-pressed=true]::before{content:'✓ 已选 · ';color:#65eddb}
+.feast{position:sticky;top:0;z-index:3;width:100%}
 .questStrip{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
 .questStrip button{flex:1 1 128px;min-width:0;font-size:14px;color:#ffe599;background:linear-gradient(115deg,#3e234b,#222642);border:1px solid #996597;padding:6px 9px;text-align:left;line-height:1.4;white-space:normal}
 .questStrip button:disabled{opacity:1;cursor:default}

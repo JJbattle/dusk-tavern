@@ -55,7 +55,7 @@ r=battle([tank({reborn:true,venom:true,h:1})],[tank(),tank()])
 assert.equal(r.report[0].rows[0].kills,1)
 assert.equal(r.win,1)
 r=battle([unit(43)],[unit(1)])
-assert.equal(r.report[0].rows[0].attack,2)
+assert.equal(r.report[0].rows[0].attack,4)
 for(const [t,cap] of [[1,4],[3,4],[4,7],[6,7],[7,10],[9,10],[10,15],[12,15],[13,40]]){
  autoSim=true;start(9);round=t;m.l=5;m.b=Array.from({length:7},()=>unit(50))
  assert.equal(duel(m,foe).damage,cap)

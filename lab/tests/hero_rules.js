@@ -35,8 +35,8 @@ for(const pay of [
  round++;newTurn(m);assert(canRest(m))
 }
 awake();m.c=0;up(m);assert(canRest(m))
-start(4);m.g=4;foe.b=[unit(1),unit(56),unit(57)];scout(m,foe);foe.b=[]
-bot(m);assert.equal(m.mark,3)
+start(4);m.focus=2;m.pure=true;foe.b=[unit(56),unit(57)]
+bot(m);assert.equal(m.mark,2);assert(!('scoutCounts' in m))
 start(9);m.h=5;m.g=5;m.c=3;m.shop=[unit(1)]
 bot(m);assert.equal(m.l,1);assert.equal(m.b.length,1)
 start(9);m.b=[unit(1),unit(1)];m.shop=[unit(51),unit(1)]
@@ -55,14 +55,23 @@ for(let id=0;id<10;id++){
 }
 console.log('10 seeded smoke games ok')
 
-start(4);m.g=1
+start(4);assert.equal(m.mark,0);m.g=0
 assert(markTribe(m,3));assert.equal(m.g,0)
 assert(markTribe(m,1));assert.equal(m.g,0)
-newTurn(m);assert.equal(m.mark,null)
-foe.hero=9;m.b=[{...unit(1),a:90,h:90}];foe.b=[unit(0)]
+newTurn(m);assert.equal(m.mark,0)
+foe.hero=9;m.b=[{...unit(1),a:90,h:90}];foe.b=[unit(56)]
 duel(m,foe);assert.equal(m.reserve.length,0)
 awake();m.g=1;assert(!rest(m))
 start(7);m.l=5;m.b=[{...unit(45),z:2}]
 change(m,0,true,true);assert(!m.used)
 m.b=[{...unit(45),slot:4}];change(m,0,true,true)
 assert(m.used&&m.b[0].l===5&&m.b[0].slot===4)
+// An attacking bell ringer generates a fry that immediately enters and dies.
+start(4);markTribe(m,3);foe.hero=9
+m.b=[{...unit(1),a:99,h:100}];foe.b=[unit(59)]
+const pool=poolTo(2).filter(d=>nativeType(d,3))
+R=()=> (pool.findIndex(v=>v.id===55)+.5)/pool.length
+autoSim=false
+const fightLog=duel(m,foe)
+assert(fightLog.frames.flatMap(f=>f.notes||[]).some(s=>s.includes('胆小的鱼苗 登场')))
+assert.deepEqual(m.reserve.map(v=>v.id),[59])
