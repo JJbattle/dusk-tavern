@@ -125,6 +125,27 @@ function cards(a,shop=false){
  return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
+function previewStitch(board){
+ const labels=[]
+ for(const {slot,roles,ready,bonus} of stitchPlan(board)){
+  const short=slot+roles.length>7
+  roles.forEach(([part,key],j)=>{
+   if(slot+j>6||short&&j)return
+   const effect=key?keys[key]:short?'越界':ready?'成型':'待补'
+   const extra=bonus&&!short?' +'+bonus+'/+'+bonus:''
+   const state=short?'右侧空间不足，请向左移动':ready?'开战生效':'补齐连续空位才生效'
+   const tip=state+(key?'，永久追加亡灵，本场获得'+effect:'')+(bonus&&!short?'，全组永久'+extra:'')
+   labels[slot+j]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${part}<span class="stitchEffect">${effect}</span></span><span>${short?'左移':j===roles.length-1?'先承伤':j?'亡灵':'缝合'}${extra?'<span class=stitchBonus>'+extra+'</span>':''}</span></span>`
+  })
+ }
+ const row=app.querySelector('.board')
+ if(!row)return
+ row.classList.toggle('stitching',labels.length>0)
+ for(const cell of row.querySelectorAll('[data-slot]')){
+  cell.querySelector('.stitchTag')?.remove()
+  if(labels[cell.dataset.slot])cell.insertAdjacentHTML('beforeend',labels[cell.dataset.slot])
+ }
+}
 function draw(){
  arrange(m.b);handLayout();hideTip()
  if(m.triples.length){
@@ -154,6 +175,7 @@ function draw(){
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
+ previewStitch(m.b)
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)

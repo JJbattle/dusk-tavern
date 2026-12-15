@@ -132,6 +132,18 @@ function hoverDrop(){
  app.querySelector('.over')?.classList.remove('over')
  const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline')
  if(dest)dest.classList.add('over')
+ if(drag.zone!=='shop'&&!drag.u.core){
+  const slot=dest?.closest('.board')?Number(dest.dataset.slot):-1
+  if(slot!==drag.previewSlot){
+   drag.previewSlot=slot
+   const board=m.b.slice(),other=atSlot(board,slot)
+   if(slot>=0&&drag.zone==='b'){
+    if(other)board[board.indexOf(other)]={...other,slot:drag.u.slot}
+    board[board.indexOf(drag.u)]={...drag.u,slot}
+   }else if(slot>=0&&!other)board.push({...drag.u,slot})
+   previewStitch(board)
+  }
+ }
  return el
 }
 function follow(){
@@ -175,7 +187,7 @@ function endDrag(e){
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)
- }
+ }else if(!busy)previewStitch(m.b)
 }
 for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,endDrag)
 

@@ -1,0 +1,28 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+    b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    for width in [390,320,1280]:
+        p=b.new_page(viewport=dict(width=width,height=960))
+        p.set_content((Path(__file__).resolve().parents[1]/'game.html').read_text())
+        p.evaluate('''()=>{start(9);m.b=[27,1,8,43,20,2].map(unit);m.b[0].z=2;draw()}''')
+        row=p.locator('.board')
+        assert row.locator('.linked').count()==6
+        assert p.evaluate('!m.b[1].wind&&!m.b[2].cleave&&!m.b[3].tough')
+        row.screenshot(path=f'/tmp/stitch{width}.png')
+        src=row.locator('[data-slot="2"]').bounding_box()
+        dst=row.locator('[data-slot="6"]').bounding_box()
+        p.mouse.move(src['x']+18,src['y']+50)
+        p.mouse.down()
+        p.mouse.move(dst['x']+18,dst['y']+50,steps=6)
+        assert row.locator('.waiting').count()==4
+        assert p.evaluate('m.b[2].slot===2')
+        p.mouse.up()
+        assert p.evaluate('atSlot(m.b,6).id===8')
+        assert row.locator('.waiting').count()==4
+        assert '顺劈' in row.locator('[data-slot="2"]').inner_text()
+        assert row.locator('.linked').count()==2
+        p.evaluate("moveBoard(m.b[0],6);draw()")
+        assert '越界' in row.inner_text()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        print(width,'ok')

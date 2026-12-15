@@ -1,3 +1,20 @@
+// A partial group never reserves slots. The next complete group can still form.
+const stitchRoles=[['头部',null],['躯干','wind'],['手臂','cleave'],['腿部','tough']]
+function stitchPlan(board){
+ const plans=[],taken=new Set()
+ for(const slot of positions){
+  const head=atSlot(board,slot)
+  if(!head||taken.has(slot))continue
+  const size=has(head,27)?4:has(head,20)?2:0
+  if(!size)continue
+  const roles=size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
+  const parts=roles.map((_,j)=>atSlot(board,slot+j))
+  const ready=parts.every(Boolean)
+  if(ready)parts.forEach(v=>taken.add(v.slot))
+  plans.push({slot,roles,parts,ready,bonus:head.z===2?(size===4?3:2):0})
+ }
+ return plans
+}
 // Battle copies carry damage and spent keywords. Only grow writes through to the permanent unit.
 function heroYield(p,loot){
  switch(p.hero){
@@ -35,14 +52,13 @@ function duel(p,q,ghost=false){
   give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
-  const b=teams[s]
-  for(let [i,u] of b.entries()){
-   const n=has(u,27)?4:has(u,20)?2:0,parts=b.slice(i,i+n)
-   if(!n||parts.length!==n||parts.some((v,j)=>groups.has(v)||v.slot!==u.slot+j))continue
+  for(const {roles,parts,ready,bonus} of stitchPlan(teams[s])){
+   if(!ready)continue
+   const u=parts[0]
    parts.forEach((w,j)=>{
     groups.set(w,parts)
-    if(j){w.undead=w.src.undead=true;w[['wind','cleave','tough'][3-n+j]]=true}
-    if(u.z===2)grow(w,n===4?3:2)
+    if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
+    if(bonus)grow(w,bonus)
    })
    note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
   }

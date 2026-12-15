@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797306901886"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797307234394"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -277,6 +277,19 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
  .leader strong{font-size:16px}
  .gains b{display:block;float:none;font-size:15px}
  .contributors{font-size:11px}
+}
+.panel .row.board.stitching{padding-bottom:56px}
+.panel .board.stitching :is(.card,.slot){overflow:visible}
+.board .stitchTag{position:absolute;top:calc(100% + 6px);left:0;width:100%;display:grid;place-content:center;min-height:42px;border-radius:6px;background:#1a353b;color:#96f9d1;border:1px solid #478b78;font-size:12px;line-height:1.4;text-align:center;white-space:nowrap;font-weight:bold}
+.stitchTag.waiting{background:#392c31;color:#ffce84;border:1px dashed #bc8952}
+.stitchEffect:before{content:' · '}
+.stitchTag span+span{font-size:11px;font-weight:500}
+@media(max-width:730px){
+ .panel .row.board.stitching{padding-bottom:72px}
+ .board .stitchTag{font-size:10px;line-height:1.2;white-space:normal;min-height:59px;padding:2px 0}
+ .board .stitchTag span+span{font-size:10px}
+ .stitchEffect,.stitchBonus{display:block;white-space:nowrap}
+ .stitchEffect:before{content:none}
 }
 
 </style>
@@ -1046,6 +1059,23 @@ function neutralCry(p,u,id,b,put,grow){
 }
 
 ;
+// A partial group never reserves slots. The next complete group can still form.
+const stitchRoles=[['头部',null],['躯干','wind'],['手臂','cleave'],['腿部','tough']]
+function stitchPlan(board){
+ const plans=[],taken=new Set()
+ for(const slot of positions){
+  const head=atSlot(board,slot)
+  if(!head||taken.has(slot))continue
+  const size=has(head,27)?4:has(head,20)?2:0
+  if(!size)continue
+  const roles=size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
+  const parts=roles.map((_,j)=>atSlot(board,slot+j))
+  const ready=parts.every(Boolean)
+  if(ready)parts.forEach(v=>taken.add(v.slot))
+  plans.push({slot,roles,parts,ready,bonus:head.z===2?(size===4?3:2):0})
+ }
+ return plans
+}
 // Battle copies carry damage and spent keywords. Only grow writes through to the permanent unit.
 function heroYield(p,loot){
  switch(p.hero){
@@ -1083,14 +1113,13 @@ function duel(p,q,ghost=false){
   give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
-  const b=teams[s]
-  for(let [i,u] of b.entries()){
-   const n=has(u,27)?4:has(u,20)?2:0,parts=b.slice(i,i+n)
-   if(!n||parts.length!==n||parts.some((v,j)=>groups.has(v)||v.slot!==u.slot+j))continue
+  for(const {roles,parts,ready,bonus} of stitchPlan(teams[s])){
+   if(!ready)continue
+   const u=parts[0]
    parts.forEach((w,j)=>{
     groups.set(w,parts)
-    if(j){w.undead=w.src.undead=true;w[['wind','cleave','tough'][3-n+j]]=true}
-    if(u.z===2)grow(w,n===4?3:2)
+    if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
+    if(bonus)grow(w,bonus)
    })
    note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
   }
@@ -2221,6 +2250,27 @@ function cards(a,shop=false){
  return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
+function previewStitch(board){
+ const labels=[]
+ for(const {slot,roles,ready,bonus} of stitchPlan(board)){
+  const short=slot+roles.length>7
+  roles.forEach(([part,key],j)=>{
+   if(slot+j>6||short&&j)return
+   const effect=key?keys[key]:short?'越界':ready?'成型':'待补'
+   const extra=bonus&&!short?' +'+bonus+'/+'+bonus:''
+   const state=short?'右侧空间不足，请向左移动':ready?'开战生效':'补齐连续空位才生效'
+   const tip=state+(key?'，永久追加亡灵，本场获得'+effect:'')+(bonus&&!short?'，全组永久'+extra:'')
+   labels[slot+j]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${part}<span class="stitchEffect">${effect}</span></span><span>${short?'左移':j===roles.length-1?'先承伤':j?'亡灵':'缝合'}${extra?'<span class=stitchBonus>'+extra+'</span>':''}</span></span>`
+  })
+ }
+ const row=app.querySelector('.board')
+ if(!row)return
+ row.classList.toggle('stitching',labels.length>0)
+ for(const cell of row.querySelectorAll('[data-slot]')){
+  cell.querySelector('.stitchTag')?.remove()
+  if(labels[cell.dataset.slot])cell.insertAdjacentHTML('beforeend',labels[cell.dataset.slot])
+ }
+}
 function draw(){
  arrange(m.b);handLayout();hideTip()
  if(m.triples.length){
@@ -2250,6 +2300,7 @@ function draw(){
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
+ previewStitch(m.b)
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
@@ -2476,6 +2527,18 @@ function hoverDrop(){
  app.querySelector('.over')?.classList.remove('over')
  const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline')
  if(dest)dest.classList.add('over')
+ if(drag.zone!=='shop'&&!drag.u.core){
+  const slot=dest?.closest('.board')?Number(dest.dataset.slot):-1
+  if(slot!==drag.previewSlot){
+   drag.previewSlot=slot
+   const board=m.b.slice(),other=atSlot(board,slot)
+   if(slot>=0&&drag.zone==='b'){
+    if(other)board[board.indexOf(other)]={...other,slot:drag.u.slot}
+    board[board.indexOf(drag.u)]={...drag.u,slot}
+   }else if(slot>=0&&!other)board.push({...drag.u,slot})
+   previewStitch(board)
+  }
+ }
  return el
 }
 function follow(){
@@ -2519,7 +2582,7 @@ function endDrag(e){
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)
- }
+ }else if(!busy)previewStitch(m.b)
 }
 for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,endDrag)
 
