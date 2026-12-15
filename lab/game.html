@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797341961870"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797345598939"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -340,6 +340,44 @@ html:has(.power){scroll-padding-top:110px}
 .panel .due{font-size:13px;white-space:normal;color:#ffdb80;padding:5px;background:#402d47}
 @media(max-width:760px){.panel .combatHand>div{grid-template-columns:repeat(5,minmax(0,1fr))}.panel .combatHand .held,.panel .combatHand .vacant{height:68px}.panel .combatHand .held img{width:21px}}
 
+/* Elemental trade progress on the Earthfire Colossus. */
+.card .giantProgress{display:grid;gap:2px;width:82%;margin:1px 0;color:#ffe19a;line-height:1.05}
+.card .giantProgress small{font-size:clamp(7px,7.2cqw,10px);color:#ffe7b5;white-space:nowrap;text-align:center}
+.card .giantProgress progress{display:block;width:100%;height:5px;border:0;border-radius:8px;overflow:hidden;accent-color:#ffbf62;background:#171326}
+.card .giantProgress progress::-webkit-progress-bar{background:#171326;border-radius:8px}
+.card .giantProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#e58a47,#ffe08b);border-radius:8px}
+.card .giantProgress progress::-moz-progress-bar{background:linear-gradient(90deg,#e58a47,#ffe08b);border-radius:8px}
+.card .giantProgress.done small{color:#b8ffd7}
+.card .giantProgress.done progress{accent-color:#72edb0}
+.card .giantProgress.done progress::-webkit-progress-value,.card .giantProgress.done progress::-moz-progress-bar{background:linear-gradient(90deg,#48b98b,#a6ffd4)}
+
+/* Three ordinary cards converge into one golden minion before the reward opens. */
+.tripleStage{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#33254bef 0%,#100d22f5 68%,#080713fa 100%);backdrop-filter:blur(4px);animation:tripleStageIn .18s ease-out}
+.tripleScene{position:relative;width:min(560px,94vw);min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 14px 58px;border:1px solid #d6a85d;border-radius:18px;background:linear-gradient(155deg,#30203f,#171329 70%);box-shadow:0 0 36px #f2bb5d55,inset 0 0 30px #e7a94d19;overflow:hidden}
+.tripleHeading{font-size:clamp(23px,5vw,34px);letter-spacing:.16em;color:#ffe59c;text-shadow:0 0 16px #ffbf55aa}
+.tripleSub{margin-top:5px;color:#d9c5ed;font-size:13px;font-weight:600}
+.tripleSources{display:flex;align-items:center;justify-content:center;gap:clamp(7px,3vw,20px);width:100%;margin-top:32px;perspective:700px}
+.tripleSource{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:4px;width:clamp(82px,20vw,124px);aspect-ratio:.72;padding:8px 4px 7px;border:2px solid #a88cbd;border-radius:11px;background:linear-gradient(155deg,#554264,#211a35 72%);box-shadow:0 5px 0 #0c0918,0 0 14px #c1a0e333;animation:tripleGather .82s cubic-bezier(.2,.8,.2,1) both}
+.tripleSource:nth-child(1){--gather-x:78%;--gather-r:-13deg;animation-delay:.05s}
+.tripleSource:nth-child(2){--gather-x:0%;--gather-r:0deg;animation-delay:.12s}
+.tripleSource:nth-child(3){--gather-x:-78%;--gather-r:13deg;animation-delay:.19s}
+.tripleSource>span{font-size:11px;color:#e8c8ff;letter-spacing:2px}
+.tripleSource img{width:72%;max-height:54%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 5px #090612)}
+.tripleSource b{max-width:100%;font-size:clamp(9px,2.3vw,12px);color:#fff0d2;white-space:nowrap}
+.tripleBurst{position:absolute;top:52%;left:50%;z-index:2;display:grid;place-items:center;width:90px;height:90px;border:3px solid #fff0a7;border-radius:50%;color:#fff6bd;font-size:64px;line-height:1;text-shadow:0 0 22px #fff2a0;box-shadow:0 0 36px #ffc85c,inset 0 0 25px #fff2a0;background:#fff0a722;opacity:0;transform:translate(-50%,-50%) scale(.1);animation:tripleBurst .68s .58s ease-out both}
+.tripleGoldCard{position:absolute;top:49%;left:50%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:clamp(138px,34vw,190px);aspect-ratio:.72;padding:12px;border:3px solid #ffe08a;border-radius:14px;background:linear-gradient(155deg,#ffdc83,#8d572e 42%,#291a35 84%);box-shadow:0 0 30px #ffd36f,inset 0 0 22px #fff2b5aa;opacity:0;transform:translate(-50%,-42%) scale(.25) rotateY(90deg);animation:tripleGoldReveal .68s .86s cubic-bezier(.18,.85,.22,1.12) forwards}
+.tripleGoldCard img{width:72%;max-height:58%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 7px #130b20)}
+.tripleGoldCard strong{font-size:clamp(14px,3vw,19px);color:#fff0ae;text-shadow:0 2px 3px #472b24;text-align:center}
+.tripleGoldCard small{color:#fff0bd;font-size:11px}
+.tripleGoldLabel{font-size:10px;letter-spacing:.14em;font-weight:900;color:#56351e}
+.tripleSkip{position:absolute;bottom:14px;right:14px;padding:7px 12px;font-size:12px;background:#4a3655;border-color:#9c7b9e}
+@keyframes tripleStageIn{from{opacity:0}to{opacity:1}}
+@keyframes tripleGather{0%{opacity:0;transform:translateX(var(--gather-x)) translateY(30px) rotate(var(--gather-r)) scale(.72)}22%{opacity:1}72%{opacity:1;transform:translateX(0) translateY(0) rotate(0) scale(.94)}100%{opacity:0;transform:translateY(-18px) scale(.12)}}
+@keyframes tripleBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+@keyframes tripleGoldReveal{0%{opacity:0;transform:translate(-50%,-42%) scale(.25) rotateY(90deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotateY(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotateY(0)}}
+@media(max-width:480px){.tripleScene{min-height:340px;padding-top:20px}.tripleSources{margin-top:26px}.tripleSource{width:27vw}.tripleGoldCard{top:52%}}
+@media(prefers-reduced-motion:reduce){.tripleStage,.tripleSource,.tripleBurst,.tripleGoldCard{animation:none!important}.tripleSource{opacity:0}.tripleGoldCard{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
 </style>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
 <script>
@@ -359,7 +397,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [3, "熔炉之心", 4, 5, "0费将随从转为晶核，保留50%攻血", "100%"],
 [4, "旋流之眼", 3, 5, "每次手动刷新后，本局当前及后续酒馆所有随从永久+1/+1。", "+2/+2"],
 [3, "晶石信使", 4, 4, "战吼：获得一个不高于当前酒馆星级的随机元素。", "两个"],
-[3, "奔雷兽", 5, 3, "风怒。每次攻击前，自身永久+1/+1。", "每次攻击前永久+2/+2"],
+[3, "奔流气团", 5, 3, "风怒。每次攻击前，自身永久+1/+1。", "每次攻击前永久+2/+2"],
 [4, "黄金熔灵", 3, 4, "在场时所有友军、手牌额外视为元素", "效果不变"],
 [3, "引风者", 4, 7, "每轮前2次刷新，至少出现2个元素", "保底4个"],
 [4, "地火巨像", 6, 6, "回合结束，酒馆元素永久+1/+1。本轮买卖元素合计至少6次时改为+4/+4。", "+2/+2，达标时改为+8/+8"],
@@ -646,7 +684,7 @@ function signal(p,u,label,meal){
 const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -874,6 +912,10 @@ function arrange(b,reset=false){
  b.sort((x,y)=>x.slot-y.slot)
 }
 function gild(p,u,t,place){
+  if(!cpu(p)){
+   p.triples.push('金色'+names[u.id]+' · '+place)
+   ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
+  }
   u.z=2;u.tripleReward=true
   for(let k of ['a','h'])u[k]=Math.max(1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
@@ -882,7 +924,6 @@ function gild(p,u,t,place){
    if(v.diving)u.diving=true
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
-  if(!cpu(p))p.triples.push('金色'+names[u.id]+' · '+place)
 }
 function acquire(p,u){
  u.acquired??=++p.serial
@@ -2761,6 +2802,32 @@ const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" a
 const levels=['标准','轻松','挑战']
 const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
 function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(window.parent!==window||location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
+let tripleAnimating=false,tripleTimer=0
+function finishTripleAnimation(){
+ if(!tripleAnimating)return
+ clearTimeout(tripleTimer)
+ document.querySelector('.tripleStage')?.remove()
+ tripleAnimating=false
+ draw()
+}
+function playTripleAnimation(event){
+ tripleAnimating=true
+ const cards=(event.cards||[]).slice(0,3)
+ const stage=document.createElement('div')
+ stage.className='tripleStage'
+ stage.setAttribute('role','dialog')
+ stage.setAttribute('aria-label',event.name+'三连合成动画')
+ stage.innerHTML=`<div class='tripleScene'>
+  <div class='tripleHeading'>三连合成</div>
+  <div class='tripleSub'>三张普通随从正在汇聚</div>
+  <div class='tripleSources'>${cards.map((v,i)=>`<div class='tripleSource' style='--source-index:${i}'><span>${'★'.repeat(v.tier||event.tier||1)}</span>${cardArt(v.id)}<b>${v.name||names[v.id]}</b></div>`).join('')}</div>
+  <div class='tripleBurst' aria-hidden='true'>✦</div>
+  <div class='tripleGoldCard'><span class='tripleGoldLabel'>GOLDEN · 金色</span>${cardArt(event.id)}<strong>${event.name||names[event.id]}</strong><small>三连完成</small></div>
+  <button class='tripleSkip' onclick='finishTripleAnimation()'>跳过动画</button>
+ </div>`
+ document.body.append(stage)
+ tripleTimer=setTimeout(finishTripleAnimation,1550)
+}
 function popup(s,force=false,wide=false){
  info.className=wide?'wide':''
  info.innerHTML=(force?'':'<button class="close" aria-label="关闭" onclick="info.close()">×</button>')+s
@@ -2891,7 +2958,8 @@ function cards(a,shop=false){
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ const giantProgress=!shop&&a===m.b&&u.id===12?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} ${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -2933,6 +3001,7 @@ function chooseShape(j,keep){
  info.close();draw()
 }
 function draw(){
+ if(tripleAnimating)return
  if(m.shape){
   const {v,choices}=m.shape
   return popup('<h2>换形 · '+choices[0].l+'星三选一</h2><p>替换'+names[v.id]+'，不触发战吼</p>'+choices.map((w,j)=>'<div class=entry>'+entry(w,false)+'<button onclick="chooseShape('+j+',true)">保留 '+v.a+'/'+v.h+'</button><button class=cta onclick="chooseShape('+j+',false)">使用 '+w.a+'/'+w.h+'</button></div>').join(''),true)
@@ -2972,6 +3041,10 @@ function draw(){
  previewStitch(m.b)
  showSignals(pendingSignals.get(m)||[])
  pendingSignals.delete(m)
+ if(m.tripleFx?.length){
+  if(reduced())m.tripleFx.length=0
+  else{playTripleAnimation(m.tripleFx.shift());return}
+ }
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
