@@ -35,8 +35,8 @@ function firstPrize(p,key,max=1){
  return true
 }
 function offers(p,t){
- let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=tribes.map((_,i)=>cards.filter(u=>u.t===i||i===1&&undead(u)||i===0&&isElement(p,u)).length)
- if(!cards.length)weights.fill(1)
+ let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=[0,1,2,3].map(i=>cards.filter(u=>matches(p,u,i)).length)
+ if(!weights.some(Boolean))weights.fill(1)
  let tickets=weights.flatMap((w,i)=>Array(w).fill([i*2,i*2+1]).flat())
  let a=pick(tickets),b=pick(tickets.filter(i=>i!==a))
  return [a,b,...sample([8,9,10],2)].map(i=>t*100+i)

@@ -2,10 +2,10 @@ from pathlib import Path
 import json,re
 s=Path('../FACTION_DESIGN.md').read_text()
 cards=[]
-for section in ('6.1','5.3','6.2','6.3'):
+for section in ('6.1','5.3','6.2','6.3','8.2'):
  lines=s.split('### '+section)[1].split('\n##')[0].splitlines()
  rows=[list(map(str.strip,l.strip('|').split('|'))) for l in lines if re.match(r'^\| *[1-5] *\|',l)]
- assert len(rows)==18
+ assert len(rows)==(19 if section=='8.2' else 18)
  for l,n,stats,f,g,*_ in rows:
     i=len(cards)
     stats={5:'4/5',9:'6/7',48:'5/4',49:'6/7',50:'9/9',51:'5/7',52:'7/8',53:'8/8'}.get(i,stats)
@@ -35,11 +35,12 @@ for section in ('6.1','5.3','6.2','6.3'):
       65:('其他友方鱼人回归时，场上和手牌中的所有友方鱼人永久+4/+4。','改为+8/+8'),
       68:('其他友方鱼人登场时，场上和手牌中的所有友方鱼人永久+2/+2。','改为+4/+4')
     }.get(i,(f,g))
+    if i>=72:g='自身-2/-2，其他友方+2/+2，最低仍为1/1。' if i==74 else '效果不变'
     cards.append([int(l),n,*map(int,stats.split('/')),f,g])
 Path('src/data.js').write_text('const rows='+json.dumps(cards,ensure_ascii=False,indent=None).replace('], [','],\n['))
 book='# 四族试验场 · 金色栏仅列变化\n'
 for i,r in enumerate(cards):
- if i%18==0:book+='\n## '+['元素','亡灵','野兽','鱼人'][i//18]+'\n\n星级 | 名称 | 攻血 | 普通 | 金色变化\n---|---|---|---|---\n'
+ if i in (0,18,36,54,72):book+='\n## '+['元素','亡灵','野兽','鱼人','中立随从（测试版）'][i//18]+'\n\n星级 | 名称 | 攻血 | 普通 | 金色变化\n---|---|---|---|---\n'
  l,n,a,h,f,g=r
  book+=f'{l} | {n} | {a}/{h} | {f} | {g}\n'
 Path('CARDS.md').write_text(book)

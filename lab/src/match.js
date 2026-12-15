@@ -1,6 +1,6 @@
 function score(u){return u.a+u.h+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
 function value(p,u){
- let same=u.t===p.focus
+ let same=matches(p,u,p.focus)
  return score(u)+(same?9:0)+copies(p,u).filter(x=>x!==u).length*5+
  (same&&[1,5,11,14,16,20,27,30,32,35,41,42,48,50,51,58,62,68,70].includes(u.id)?8:0)
 }
@@ -8,7 +8,8 @@ function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
 function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
-  if(![41,24,34].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
+  if(id===90)list=sortBy(p.shop,score)
+  if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  while(p.bones.length){
@@ -20,7 +21,7 @@ function useSkills(p){
 function bot(p){
  if(p.hero===8&&round<3)return
  const smart=()=>R()>(difficulty?.5:.12)
- if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop).t
+ if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(p.hero===4)p.mark=p.focus
  if(p.hero===3&&p.shop.length>1)cook(p,0)
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
@@ -29,7 +30,7 @@ function bot(p){
  if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
-  if(u.t!==3)return false
+  if(!nativeType(u,3))return false
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
   if(p.b.length<2)return false
   const slots=p.b.filter(v=>[54,56,57,61,63,64,70].includes(v.id))
@@ -39,7 +40,7 @@ function bot(p){
  }
  function deployAI(){
   for(let u of p.reserve.slice()){
-   if(u.core||want(u))continue
+   if(!p.reserve.includes(u)||u.core||want(u))continue
    if(!canPlay(p,u)){
     let v=weakest()
     if(value(p,v)>=value(p,u))continue
@@ -61,7 +62,7 @@ function bot(p){
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
-  if(p.hero===1&&!p.rewound&&p.g>=4&&u.t===p.focus)rewind(p)
+  if(p.hero===1&&!p.rewound&&p.g>=4&&nativeType(u,p.focus))rewind(p)
  }
  useSkills(p);deployAI()
  if(p.h<=10||handFull(p)){
@@ -102,7 +103,7 @@ function prep(){
  if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }
 function fight(){
- if(busy||pending.length||m.offer.length)return
+ if(busy||pending.length||m.prompts.length||m.offer.length)return
  busy=true;sel=null
  const live=players.filter(p=>p.h>0)
  for(let p of live){

@@ -12,13 +12,13 @@ const powers=[
  '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
  '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。此后主动休整可把余钱带到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
-const count=p=>3+Math.floor(p.l/2)
-const allies=(p,t)=>p.b.filter(u=>u.t===t)
+const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
+const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
 const copies=(p,u)=>[...p.b,...p.reserve].filter(x=>u.z===1&&x.id===u.id&&x.z===1)
 const canPlay=p=>p.b.length<7
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
-const fish=p=>p.reserve.filter(u=>u.t===3)
-const spread=p=>new Set(p.b.filter(u=>u.t!==4).map(u=>u.t)).size
+const fish=p=>p.reserve.filter(u=>nativeType(u,3))
+const spread=p=>[0,1,2,3].filter(t=>allies(p,t).length).length
 function sample(arr,n){
  const a=arr.slice(),r=[]
  while(a.length&&r.length<n)r.push(a.splice(Math.floor(R()*a.length),1)[0])
@@ -28,7 +28,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
   bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -37,6 +37,7 @@ function newTurn(p){
  p.g=Math.min(10,round+2)+p.bank;p.bank=0
  if(round>1)p.c=Math.max(0,p.c-1)
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of p.b){u.used=[];u.counts={}}
+ neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
  if(p.hero===8&&round===3){
@@ -50,12 +51,12 @@ function newTurn(p){
  }
 }
 // 当前货架上的元素随酒馆成长，已买走的不追溯；回溯只补快照之后的差额。
-function heatUp(p,n){p.heat+=n;all(p.shop.filter(u=>u.t===0),n)}
+function heatUp(p,n){p.heat+=n;all(p.shop.filter(u=>nativeType(u,0)),n)}
 // Save applied stacks so buying, deploying and freezing never apply the same bonus twice.
 function imprint(p,u,owned=true){
  if(p.hero!==0||u.core)return u
  const levels=u.levels??=[0,0,0,0]
- for(let t=0;t<4;t++)if(u.t===t||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
+ for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
   const n=Math.floor(p.steps[t]/3)
   if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
  }
@@ -63,21 +64,23 @@ function imprint(p,u,owned=true){
 }
 function tribePlay(p,u){
  if(p.hero!==0)return
- for(let i=0;i<4;i++)if(i===u.t||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
+ for(let i=0;i<4;i++)if(nativeType(u,i)||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
  for(let x of [...p.b,...p.reserve])imprint(p,x)
  for(let x of p.shop)imprint(p,x,false)
 }
-function newOffer(p){
+function newOffer(p,neutral=false){
  const tier=R()<.38?p.l:1+Math.floor(R()*p.l)
- const u=unit(pick(tierPool(tier).filter(d=>!p.pure||d.t===p.focus)).id)
- buff(u,p.market+(!u.t?p.heat:0))
+ const u=unit(pick(tierPool(tier).filter(d=>p.pure?d.t===p.focus:(d.t===4)===neutral)).id)
+ buff(u,p.market+(nativeType(u,0)?p.heat:0))
  return imprint(p,u,false)
 }
 function stock(p,keep=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
- while(p.shop.length<count(p))p.shop.push(newOffer(p))
- for(let u of p.shop)if(u.t!==4)buff(u,p.bonus[u.t])
+ const missing=!p.pure&&!p.shop.some(u=>u.t===4)
+ while(p.shop.length<count(p)-Number(missing))p.shop.push(newOffer(p))
+ if(missing)p.shop.push(newOffer(p,true))
+ for(let u of p.shop)for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
 }
@@ -94,9 +97,9 @@ function refresh(p){
  else return
  stock(p);p.rolls++
  if(p.rolls<=2){
-  let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>!v.t).length
-  for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t){
-   const v=imprint(p,element(p.l),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
+  let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
+  for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t&&p.shop[i].t!==4){
+   const v=imprint(p,element(p.l,true),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
  if(firstPrize(p,601))heatUp(p,2)
@@ -108,7 +111,7 @@ function refresh(p){
 function rewind(p){
  if(p.hero!==1||p.rewound||!p.g||p.fullRound!==round)return
  p.rewound=true;p.g--;p.shop=structuredClone(p.full)
- all(p.shop.filter(u=>u.t===0),p.heat-p.fullHeat)
+ all(p.shop.filter(u=>nativeType(u,0)),p.heat-p.fullHeat)
  say(p,'已恢复本轮最近的完整商店，已买的随从仍保留。')
 }
 function up(p){
@@ -121,10 +124,10 @@ function up(p){
  }
  // Expand only the new slot. Keep purchases in the rewind snapshot.
  const u=newOffer(p)
- if(u.t!==4)buff(u,p.bonus[u.t])
+ for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
  p.shop.push(u)
  if(p.fullRound===round){
-  all(p.full.filter(v=>v.t===0),p.heat-p.fullHeat)
+  all(p.full.filter(v=>nativeType(v,0)),p.heat-p.fullHeat)
   p.fullHeat=p.heat
   p.full.push(structuredClone(u))
  }
@@ -134,7 +137,7 @@ function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
- if(p.hero===5){p.invest[u.t]+=2;if(u.t&&e)p.invest[0]+=2;if(u.t!==1&&undead(u))p.invest[1]+=2}
+ if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=2
  if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
 }
 function cast(p,u){
@@ -148,13 +151,14 @@ function stars(p){
 }
 function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
  const others=b.filter(x=>x!==u),z=u.z
+ for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
- if(has(u,12))grow(pick(others.filter(v=>!v.t||withSkill(b,9).length)),Math.ceil((p.market+p.heat)*z/2))
+ if(has(u,12))grow(pick(others.filter(v=>nativeType(v,0)||withSkill(b,9).length)),Math.ceil((p.market+p.heat)*z/2))
  if(has(u,37))for(let v of others)grow(v,z,2*z)
- if(has(u,40))for(let v of others)if(v.t===2)grow(v,2*z)
+ if(has(u,40))for(let v of others)if(nativeType(v,2))grow(v,2*z)
  if(has(u,51))grow(u,0,((adjacent(b,u,-1)?.h||0)+(adjacent(b,u,1)?.h||0))*z)
 }
 const positions=[0,1,2,3,4,5,6]
@@ -220,11 +224,12 @@ function add(p,u,played=true,slot){
 }
 function finishPlay(p,u){
  tribePlay(p,u);battlecry(p,u)
- if(u.t===3&&firstPrize(p,607))all(fish(p),2)
+ if(nativeType(u,3)&&firstPrize(p,607))all(fish(p),2)
 }
 function takeDiscovery(j){
  const chosen=pending[j],gold=pendingGold
  if(!chosen)return false
+ if(pending===m.prompts[0]?.cards)m.prompts.shift()
  if(pending===m.coreOffers[0])m.coreOffers.shift()
  pending=[];pendingGold=null
  give(m,chosen)
@@ -239,7 +244,7 @@ function takeDiscovery(j){
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
  p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
- if(!u.t){
+ if(nativeType(u,0)){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
   if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
@@ -275,8 +280,8 @@ function change(p,i,keep){
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
-const isElement=(p,u)=>!u.t||withSkill(p.b,9).length>0
-const element=l=>unit(pick(poolTo(l).filter(d=>!d.t)).id)
+const isElement=(p,u)=>matches(p,u,0)
+const element=(l,shop=false)=>unit(pick(poolTo(l).filter(d=>shop?!d.t:nativeType(d,0))).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
@@ -284,7 +289,7 @@ function give(p,u,inBattle=false){
  if(!inBattle)mergeOwned(p)
 }
 // A pending discovery occupies one hand slot until the choice is made.
-const handFull=p=>p.reserve.length+p.coreOffers.length>=10
+const handFull=p=>p.reserve.length+p.coreOffers.length+p.prompts.filter(j=>j.cards).length>=10
 function attachCore(p,c,v){
  if(!c?.core||!p.reserve.includes(c)||!p.b.includes(v)||!isElement(p,v))return false
  p.reserve.splice(p.reserve.indexOf(c),1)
@@ -298,7 +303,7 @@ function core(p,a,h,inBattle=false){
  const trio=p.reserve.filter(c=>c.core)
  if(trio.length!==3)return
  p.reserve=p.reserve.filter(c=>!c.core)
- const choices=sample(poolTo(p.l).filter(d=>d.t===0),3).map(d=>{
+ const choices=sample(poolTo(p.l).filter(d=>nativeType(d,0)),3).map(d=>{
   const v=unit(d.id)
   v.a=v.h=0
   for(const c of trio)buff(v,c.a,c.h)
@@ -311,7 +316,7 @@ function core(p,a,h,inBattle=false){
 function closeShop(p){
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
- if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>d.t===3)).id))
+ if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
  if(prize(p,610))buff(p.b[0],2)
  if(prize(p,910))buff(p.b.at(-1),6)
  for(let u of p.b){
@@ -326,7 +331,7 @@ function deathAura(b,grow=buff){
 function parts(u){
  let result={攻击:u.a,生命:u.h}
  const skills=u.skills.filter(i=>![0,8,18,22,25].includes(i))
- const flags=Object.keys(keys).filter(k=>k!=='fragile'&&u[k])
+ const flags=combatKeys(u)
  if(skills.length)result.技能=skills
  if(flags.length)result.关键词=flags
  return result
@@ -347,9 +352,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
+ if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===5&&handFull(p))return []
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
@@ -362,6 +368,11 @@ function activate(p,u,id,list,opts=[]){
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  p.g-=cost(p,id);u.used.push(id)
+ if(id===90){
+  const zone=p.shop.includes(v)?p.shop:p.b
+  zone.splice(zone.indexOf(v),1);buff(u,v.a,v.h)
+  return
+ }
  if(id===41){
   firstPrize(p,604)
   if(opts[0]&&firstPrize(p,905))buff(v,opts[0].a,opts[0].h)
@@ -388,4 +399,4 @@ function activate(p,u,id,list,opts=[]){
   }
  })
 }
-const randomFish=l=>unit(pick(poolTo(l).filter(d=>d.t===3)).id)
+const randomFish=l=>unit(pick(poolTo(l).filter(d=>nativeType(d,3))).id)

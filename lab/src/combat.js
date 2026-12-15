@@ -38,18 +38,18 @@ function duel(p,q,ghost=false){
  function enter(s,u,back=false){
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
-  if(u.t===3){
+  if(nativeType(u,3)){
    if(firstPrize(seats[s],907,3))u.shield=true
-   if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(w.t===3)grow(w,u.l)
+   if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
    for(let v of hand){
     if(has(v,55))grow(v,v.z)
     if(has(v,69))grow(v,u.l*v.z)
    }
    for(let v of b)if(v!==u){
     if(has(v,58))grow(u,v.z)
-    if(has(v,62))for(let w of hand)if(w.t===3)grow(w,v.z)
-    if(has(v,68))for(let w of [...b,...hand])if(w.t===3)grow(w,2*v.z)
-    if(back&&has(v,65))for(let w of [...b,...hand])if(w.t===3)grow(w,4*v.z)
+    if(has(v,62))for(let w of hand)if(nativeType(w,3))grow(w,v.z)
+    if(has(v,68))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
+    if(back&&has(v,65))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,4*v.z)
    }
   }
   let reps=1+skill(s,71).reduce((n,v)=>n+(u===v?0:v.z),0)
@@ -99,7 +99,7 @@ function duel(p,q,ghost=false){
   if(has(u,66))repeat(2*u.z,()=>produce(s,randomFish(3)))
   for(let id of [54,61,70])if(has(u,id)){
    let list=available(s)
-   if(id===54)list=list.filter(v=>v.t===3)
+   if(id===54)list=list.filter(v=>nativeType(v,3))
    let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,id===70?1+2*u.z:u.z)
    for(let v of chosen){
     if(teams[s].length<7)play(s,v,u.reborn?positions.find(k=>k!==u.slot&&!atSlot(teams[s],k)):u.slot)
@@ -116,7 +116,7 @@ function duel(p,q,ghost=false){
  }
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
-  for(let a of seats)if(a.hero===4&&(u.t===a.mark||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
+  for(let a of seats)if(a.hero===4&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
@@ -167,14 +167,14 @@ function duel(p,q,ghost=false){
    depth++;assist(s,u,adjacent(a,u,1),u.z);depth--
   }
   if(!alive(s,u)||!b.length)return
-  if(has(u,56))u=swap(s,u,v=>v.t===3,u.z===2)
-  if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&w.t===3)swap(s,w,v=>v.t===3)
+  if(has(u,56))u=swap(s,u,v=>nativeType(v,3),u.z===2)
+  if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&nativeType(w,3))swap(s,w,v=>nativeType(v,3))
   if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=groups.get(v)?.findLast(w=>alive(1-s,w))||v
-  if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||w.t===3),false,true)
+  if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||nativeType(w,3)),false,true)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   const hits=[],hurt=[]

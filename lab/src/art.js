@@ -379,7 +379,24 @@ const tavernPortrait = (() => {
    if(hero&&i===5||!hero&&i===1){ball(9,32,6,6,gold);rect(8,29,3,7,gold[1]);rect(7,31,5,2,gold[4])}
    if(hero&&i===8){oval(11,32,7,7,gold[2]);oval(14,30,6,6,grape[1]);glint(15,29,white)}
   }
-  if(isHero)people(id,true)
+  if(!isHero&&id>=72){
+   const n=id-72
+   if(n===18){
+    fins(mint);ear(grape,rose,6,11);ball(22,23,15,14,grape)
+    mirror(sky[3],7,23,2,13,11,18,9,9,17,18)
+    eyes(24,6,'angry',mint);oval(22,31,6,3,ink)
+    for(let x of [17,24])poly(white,x,29,x+3,29,x+1,33)
+    crown(11,gold,mint);gem(22,16,sky,4)
+   }else{
+    people([6,1,11,9,3,5,0,8,4,7,2,10,9,0,7,5,11,4][n],false)
+    if(n>=12){
+     const p=[sky,mint,rose,grape,gold,fire][n-12]
+     crown(10,p,gold);gem(22,12,p,3)
+     for(const s of sides){ball(22+s*13,33,6,5,p);gem(22+s*13,33,gold,2)}
+    }
+   }
+  }
+  else if(isHero)people(id,true)
   else if(id<12)elements(id)
   else if(id<24)undead(id-12)
   else if(id<36)beasts(id-24)
@@ -418,5 +435,5 @@ const tavernPortrait = (() => {
  }
  return portrait
 })()
-function cardArt(id){return tavernPortrait(Math.floor(id/18)*12+id%12,false)}
+function cardArt(id){return tavernPortrait(id>=72?id:Math.floor(id/18)*12+id%12,false)}
 function heroArt(i){return tavernPortrait(i%9,true)}

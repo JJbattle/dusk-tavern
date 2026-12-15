@@ -43,7 +43,7 @@ d=duelCase([unit(51)],[giant(1,40)])
 assert.equal(m.b[0].a,13)
 d=duelCase([unit(1)],[giant(1,30)],[unit(55)])
 assert.equal(d.frames[0][0][1].id,55);assert.equal(m.reserve.length,1)
-assert.equal(poolTo(5).length,72)
+assert.equal(poolTo(5).length,91)
 console.log('updated cards and hero ok')
 // Only the strongest crystal pays out. Each unique entry or return buffs the hand once.
 autoSim=true;start(9)
