@@ -155,7 +155,7 @@ function draw(){
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
-  if(job.valid)return neutralDialog(job)
+  if(job.valid)return targetDialog(job)
   pending=job.cards
  }
  if(!pending.length&&!m.offer.length&&m.coreOffers.length)pending=m.coreOffers[0]
@@ -190,6 +190,12 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
+ if(id===63){
+  if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
+  return options('潮汐指挥官 · 选择回手的友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
+   activate(m,u,id,list);sel=null;draw()
+  })
+ }
  if(id===90){
   return options('吞噬 · 选择其他友军或酒馆随从',targets(m,u,id),v=>(m.b.includes(v)?'友方第 '+(v.slot+1)+' 格':'酒馆商品')+entry(v,false),1,list=>{
    activate(m,u,id,list);sel=null;draw()
@@ -222,17 +228,18 @@ function takePrize(k){
  if(!m.offer.includes(k))return
  claim(m,k);info.close();draw()
 }
-function neutralDialog(job){
+function targetDialog(job){
  const {source,valid}=job
- const modes=choicesById[source]||['选择']
+ const modes=choicesById[source]||[source===61?'回手':'选择']
  const buttons=valid.map((v,i)=>m.b.includes(v)?
-  '<div class=entry>第 '+(v.slot+1)+' 格 · '+names[v.id]+'　'+v.a+'/'+v.h+' '+modes.map((label,j)=>'<button class=cta onclick="resolveNeutral('+i+','+j+')">'+label+'</button>').join(' ')+'</div>':'').join('')
+  '<div class=entry>第 '+(v.slot+1)+' 格 · '+names[v.id]+'　'+v.a+'/'+v.h+' '+modes.map((label,j)=>'<button class=cta onclick="resolveTarget('+i+','+j+')">'+label+'</button>').join(' ')+'</div>':'').join('')
  if(!buttons){m.prompts.shift();draw();return}
  popup('<h2>'+names[source]+' · 选择目标</h2><p>'+defs[source].normal+'</p>'+buttons,true)
 }
-function resolveNeutral(i,mode){
+function resolveTarget(i,mode){
  const job=m.prompts.shift()
  info.close()
- neutralTarget(m,job.source,job.valid[i],mode)
+ if(job.source===61)returnFriend(m,job.actor,job.valid[i])
+ else neutralTarget(m,job.source,job.valid[i],mode)
  sel=null;draw()
 }

@@ -132,12 +132,16 @@ function duel(p,q,ghost=false){
  function open(s){
   const b=teams[s]
   for(let [i,u] of b.slice().entries()){
+   if(!alive(s,u))continue
    if(has(u,13))u.frozen=true
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z)){v.frozen=true;note(s,'冻结'+name(v))}
    if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v))v.reborn=true
    if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
    if(has(u,52))repeat(u.z,()=>{
-    if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow)
+    if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
+     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
+     remove(s,v);hands[s].push(v);note(s,name(v)+' 回手')
+    })
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
    })
   }

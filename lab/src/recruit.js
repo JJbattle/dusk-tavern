@@ -36,7 +36,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0
  if(round>1)p.c=Math.max(0,p.c-1)
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of p.b){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -149,9 +149,25 @@ function stars(p){
  p.used=true;p.g-=2
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
-function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff){
+function returnFriend(p,u,v){
+ if(!v||v===u||!p.b.includes(v)||handFull(p))return false
+ p.b.splice(p.b.indexOf(v),1)
+ delete v.slot
+ delete v.handSlot
+ p.reserve.push(v)
+ say(p,names[v.id]+' 已回手，保留属性和关键词。')
+ return true
+}
+function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
+ if(has(u,61)){
+  if(combatReturn)combatReturn(pick(others))
+  else if(others.length&&!handFull(p)){
+   if(cpu(p))returnFriend(p,u,returnPriority(others)[0])
+   else p.prompts.push({source:61,actor:u,valid:others})
+  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他友方随从可回手。')
+ }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
@@ -352,11 +368,11 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
- if(id===5&&handFull(p))return []
+ if((id===5||id===63)&&handFull(p))return []
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
   return left&&p.shop.length?[left]:[]
@@ -368,6 +384,7 @@ function activate(p,u,id,list,opts=[]){
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  p.g-=cost(p,id);u.used.push(id)
+ if(id===63){returnFriend(p,u,v);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b
   zone.splice(zone.indexOf(v),1);buff(u,v.a,v.h)

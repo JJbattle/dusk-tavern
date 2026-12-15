@@ -5,11 +5,14 @@ function value(p,u){
  (same&&[1,5,11,14,16,20,27,30,32,35,41,42,48,50,51,58,62,68,70].includes(u.id)?8:0)
 }
 function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
+const reusableCry=v=>v.skills.some(k=>k!==61&&defs[k].normal.includes('战吼：'))
+const returnPriority=list=>sortBy(list,v=>(reusableCry(v)?1000:0)+(has(v,60)||has(v,67)?500:0)-score(v))
 function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
+  if(id===63)list=returnPriority(list.filter(reusableCry)).slice(0,1)
   if(id===90)list=sortBy(p.shop,score)
-  if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
+  if(![41,24,34,63,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  while(p.bones.length){
