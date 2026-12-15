@@ -201,6 +201,10 @@ function duel(p,q,ghost=false){
   }
   if(!alive(s,u)||!b.length)return
   if(has(u,56))u=swap(s,u,v=>nativeType(v,3),u.z===2)
+  if(has(u,8)){
+   grow(u,u.z)
+   note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
+  }
   if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&nativeType(w,3))swap(s,w,v=>nativeType(v,3))
   if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}

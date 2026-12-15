@@ -397,7 +397,7 @@ function deathAura(b,grow=buff){
 }
 function parts(u){
  let result={攻击:u.a,生命:u.h}
- const skills=u.skills.filter(i=>![0,8,18,22,25].includes(i))
+ const skills=u.skills.filter(i=>![0,18,22,25].includes(i))
  const flags=combatKeys(u)
  if(skills.length)result.技能=skills
  if(flags.length)result.关键词=flags

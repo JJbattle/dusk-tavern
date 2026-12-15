@@ -61,3 +61,21 @@ duelCase([unit(56),unit(65)],[unit(1)],[unit(60),unit(69)])
 assert.equal(m.b[1].a,8)
 assert.equal(m.reserve[1].a,8+3+2+4)
 console.log('growth checks ok')
+
+// Thunder beast grows before each actual strike, including Windfury.
+R=()=>.75
+for(const z of [1,2]){
+ const beast={...unit(8),z,a:5*z,h:3*z}
+ const result=duelCase([beast],[giant(1,1,13*z)])
+ assert.equal(result.frames.length,3)
+ assert.deepEqual(result.frames.slice(0,2).map(f=>f[0][0].a),[6*z,7*z])
+ assert.deepEqual([beast.a,beast.h],[7*z,5*z])
+ assert.equal(result.report[0].rows[0].health,2*z)
+}
+const counter=unit(8)
+duelCase([counter],[giant(1,10),unit(1)])
+assert.deepEqual([counter.a,counter.h],[5,3])
+const once=unit(8)
+duelCase([once],[unit(1)])
+assert.deepEqual([once.a,once.h],[6,4])
+console.log('thunder beast growth ok')
