@@ -492,7 +492,7 @@ const tavernPortrait = (() => {
     }
     oval(22,22,13,9,sky[4]);ball(22,22,8,8,grape);oval(22,22,3,7,ink);rect(19,18,3,3,white);return
    }
-   if(name==='奔雷兽'){beasts(11);return}
+   if(name==='奔流气团'){beasts(11);return}
    if(name==='深海巨兽'){
     fins(sky);horns(mint);ball(22,21,15,15,sky);eyes(16,7,'angry',mint)
     oval(22,29,14,11,ink);oval(22,31,8,5,grape[1])
