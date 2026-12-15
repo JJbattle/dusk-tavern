@@ -35,7 +35,7 @@ with sync_playwright() as w:
         def check(pkg):
             p.locator("#manage:enabled").wait_for()
             assert pkg['sha'][:8] in p.locator('#status').inner_text()
-            assert p.frames[-1].locator('.heroes button').count()==9
+            assert p.frames[-1].locator('.heroes button').count()==3
             assert not errors,errors
         mode='denied'
         p.goto('http://localhost/index.html')
@@ -50,7 +50,7 @@ with sync_playwright() as w:
         p.locator('#manage').click();p.locator('#forget').click()
         p.locator("#msg").filter(has_text="已清除").wait_for()
         p.reload();check(old)
-        p.frames[-1].locator('.heroes button').first.click()
+        p.frames[-1].locator('.heroes button:not([onclick="start(8)"])').first.click()
         mode='new';p.locator('#manage').click();p.locator('#check').click()
         p.locator('#apply').wait_for(state='visible')
         assert p.frames[-1].locator('.board').count()==1
