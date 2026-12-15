@@ -20,8 +20,9 @@ const powers=[
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
-const copies=(p,u)=>[...p.b,...p.reserve].filter(x=>u.z===1&&x.id===u.id&&x.z===1)
-const canPlay=p=>p.b.length<7
+const copies=(p,u)=>[...p.b,...p.reserve].filter(x=>!lockedCard(u)&&!lockedCard(x)&&u.z===1&&x.id===u.id&&x.z===1)
+const lockedCard=u=>u?.unlockRound>round
+const canPlay=(p,u)=>p.b.length<7&&!lockedCard(u)
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
 const fish=p=>p.reserve.filter(u=>nativeType(u,3))
 const spread=p=>[0,1,2,3].filter(t=>allies(p,t).length).length
@@ -51,6 +52,7 @@ function newTurn(p){
  if(round>1)p.c=Math.max(0,p.c-1)
  p.mark=null
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
+ if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -284,7 +286,7 @@ function acquire(p,u){
 }
 function mergeOwned(p){
  const waiting=new Map()
- const owned=[...p.b,...p.reserve].filter(v=>v.z===1)
+ const owned=[...p.b,...p.reserve].filter(v=>v.z===1&&!lockedCard(v))
  owned.sort((a,b)=>(a.acquired??0)-(b.acquired??0))
  for(const u of owned){
   const pair=waiting.get(u.id)||[]
@@ -458,7 +460,7 @@ function deathAura(b,grow=buff){
 }
 function parts(u){
  let result={攻击:u.a,生命:u.h}
- const skills=u.skills.filter(i=>![0,18,22,25].includes(i))
+ const skills=u.skills.filter(i=>![0,18,25].includes(i))
  const flags=combatKeys(u)
  if(skills.length)result.技能=skills
  if(flags.length)result.关键词=flags
@@ -468,7 +470,10 @@ function shatter(p,u,b,chosen=[],grow=buff){
  let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  if(prize(p,602)){advance(p,602);p.inheritance++}
- p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
+ awardBone(p,Object.fromEntries(fields.map(k=>[k,options[k]])),b,grow)
+}
+function awardBone(p,bone,b,grow){
+ p.bones.push(bone)
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }

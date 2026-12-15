@@ -121,6 +121,7 @@ function dropCard(d,el){
   u.handSlot=+h
  }else if(zone==='reserve'&&k!=null){
   if(u.core){if(!attachCore(m,u,atSlot(m.b,+k)))hint='请把晶核拖到场上的友方元素。'}
+  else if(lockedCard(u))hint='还剩 '+(u.unlockRound-round)+' 轮解锁'
   else if(!deploy(m,m.reserve.indexOf(u),+k))hint='请拖到场上空格。'
  }else if(zone==='b'&&k!=null)moveBoard(u,+k)
  else if(zone==='b'&&shop)sell(m,m.b.indexOf(u))
@@ -202,6 +203,7 @@ function keywordRows(list){
 function previewUnit(el){
  if(el.dataset.book!=null)return unit(+el.dataset.book)
  const i=+el.dataset.index
+ if(el.closest('.combatHand'))return replay.frames[pos]?.hand?.[i]
  if(el.closest('.team')){
   const side=app.querySelector('.team')===el.closest('.team')?1:0
   return replay.frames[pos]?.[side]?.[i]

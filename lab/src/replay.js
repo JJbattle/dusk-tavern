@@ -53,7 +53,7 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
 <div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
-${row(0)}${side(m,0)}${questStrip(f.progress||{},true)}
+${row(0)}${side(m,0)}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){

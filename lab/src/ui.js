@@ -45,6 +45,7 @@ function book(t=0){
 }
 function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return
+ if(lockedCard(u))return popup(entry(u,true)+'<p>投资锁定中，还剩 '+(u.unlockRound-round)+' 轮，第 '+u.unlockRound+' 轮可用。</p>')
  if(u.core){
   const targets=m.b.filter(v=>isElement(m,v))
   popup(`<h3>元素晶核 · +${u.a}/+${u.h}　${m.reserve.filter(v=>v.core).length}/3</h3><p>${gloss.晶核}</p>`+
@@ -117,11 +118,13 @@ function trim(l){
  const wing=`<path d="${corner}"/>${l>=4?'<path d="M1 11L2 2L11 1Z" fill="#fff5cd"/>':''}${gems}`
  return `<svg class="trim" aria-hidden="true" viewBox="0 0 100 140" preserveAspectRatio="none"><g>${wing}</g><g transform="translate(100 0) scale(-1 1)">${wing}</g>${l>=3?'<path d="M0 119L5 135L23 140H0ZM100 119L95 135L77 140H100Z"/>':''}</svg>`
 }
-function handSlots(){
- return Array.from({length:10},(_,i)=>{
-  const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
-  if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+function handSlots(cards=m.reserve,locked=false){
+ return Array.from({length:Math.max(10,cards.length)},(_,i)=>{
+  const v=cards.find(w=>w.handSlot===i),idx=cards.indexOf(v)
+  const action=locked?'aria-disabled="true"':'onclick="inspect(\'reserve\','+idx+')"'
+  const state=lockedCard(v)?'🔒 '+(v.unlockRound-round)+'轮':locked&&v?(v.back?'回归中':v.queued?'排队中':''):''
+  if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" ${action}><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${state||names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -194,7 +197,7 @@ function draw(){
  <div class=panel>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
- ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还需 '+(d.when-round)+' 轮':'手牌满，下轮再领')+'</div>').join('')}
+ ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
  ${diver(m)?'<div class="undeadRule"><b>巨兽潜伏</b> 本轮下次手动刷新吞噬剩余商品 · 预计 +'+mealStats(m,diver(m)).join('/+')+'</div>':''}

@@ -46,7 +46,7 @@ function duel(p,q,ghost=false){
   return {...src,src,counts:{}}
  }
  for(let p of seats)arrange(p.b)
- const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
+ const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core&&!lockedCard(v)).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
  const tide=new Map(),charging=[false,false],charges=[]
@@ -56,6 +56,23 @@ function duel(p,q,ghost=false){
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
  // Stolen cards count as hand arrivals but cannot join this fight.
  const stolen=[[],[]]
+ function handFrame(s){
+  const slots=new Set()
+  const cards=[...seats[s].reserve.filter(v=>v.core||lockedCard(v)),...hands[s],...stolen[s]]
+  const snapshot=cards.map(v=>{
+   const {src,...copy}=v
+   if(slots.has(copy.handSlot))delete copy.handSlot
+   if(copy.handSlot!=null)slots.add(copy.handSlot)
+   if(tide.has(v))copy.queued=true
+   return copy
+  })
+  let next=0
+  for(const v of snapshot)if(v.handSlot==null){
+   while(slots.has(next))next++
+   v.handSlot=next++
+  }
+  return snapshot
+ }
  function arrival(s,u){
   const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
   if(n)for(const v of skill(s,71))flash(v,'入手')
@@ -301,7 +318,7 @@ function duel(p,q,ghost=false){
     const left=adjacent(b,u,-1)
     if(left&&hasCry(left))flash(left,'战吼')
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
-     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
+     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
      remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
     })
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
@@ -392,6 +409,14 @@ function duel(p,q,ghost=false){
      y.venom=false;y.venomSpent=true;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
+    if(dest.h<=0&&has(y,22)){
+     const options=parts(dest.src)
+     repeat(y.z,()=>{
+      const key=pick(Object.keys(options))
+      awardBone(seats[1-side],{[key]:options[key]},live(1-side),grow)
+     })
+     flash(y,'收骸');note(1-side,name(y)+' 击杀'+name(dest)+' · 获得'+y.z+'份残骸')
+    }
     if(direct&&dest===v&&dest.h<=0)killedTarget=true
     if(record){
      const source=stats[1-side].get(y.src)
@@ -436,7 +461,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record){frames.at(-1).progress={...p.progress};notes=[];signals=[]}
+  if(record){frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()

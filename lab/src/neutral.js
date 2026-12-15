@@ -25,6 +25,7 @@ function neutralPool(p,v,tier){
 }
 function neutralDiscover(p,source,pool,put){
  const cards=sample(pool,3).map(d=>unit(d.id))
+ if(source===77)for(const v of cards)v.unlockRound=round+2
  if(!cards.length||handFull(p)){say(p,'无法发现，手牌已满或没有可选随从。');return}
  if(cpu(p)){put(sortBy(cards,v=>value(p,v))[0]);return}
  p.prompts.unshift({source,cards})
@@ -71,11 +72,8 @@ function neutralCry(p,u,id,b,put,grow){
   return
  }
  switch(id){
- case 73:case 77:{
-  const card=id===77?pick(tierPool(4)).id:null
-  p.due.push({id,card,when:round+(id===73?3:2)})
-  break
- }
+ case 73:p.due.push({id,when:round+3});break
+ case 77:neutralDiscover(p,id,tierPool(4),put);break
  case 78:case 82:{
   if(!left||!right)return
   const k=pick(combatKeys(left).filter(k=>!right[k]))

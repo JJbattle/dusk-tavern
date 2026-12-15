@@ -34,7 +34,11 @@ with sync_playwright() as w:
   p.locator('dialog .entry b').first.click()
   assert p.evaluate('m.g===1&&m.b[0].a===10&&m.b.length===1')
   p.evaluate('()=>{start(9);give(m,unit(77));act("deploy",0)}')
-  assert '还需 2 轮' in p.locator('.due').inner_text()
+  assert p.evaluate('pending.length===3&&pending.every(v=>v.l===4)')
+  p.locator('dialog .cta').first.click()
+  assert p.evaluate('m.reserve[0].l===4&&!m.due.length')
+  p.evaluate('()=>{start(9);give(m,unit(73));act("deploy",0)}')
+  assert '还剩 3 轮' in p.locator('.due').inner_text()
   assert not errors,errors
   p.close()
  b.close()

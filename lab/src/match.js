@@ -147,7 +147,7 @@ function bot(p){
  }
  function deployAI(){
   for(let u of p.reserve.slice()){
-   if(!p.reserve.includes(u)||u.core||want(u))continue
+   if(!p.reserve.includes(u)||u.core||lockedCard(u)||want(u))continue
    if(!canPlay(p,u)){
     let v=weakest()
     if(value(p,v)>=value(p,u))continue

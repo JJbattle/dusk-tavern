@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797340777567"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797341961870"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -333,6 +333,12 @@ html:has(.power){scroll-padding-top:110px}
 @keyframes questIn{from{filter:brightness(1.6)}}
 .questStrip .questDone{animation:questDone 1.3s ease-out}
 @keyframes questDone{0%,35%{box-shadow:inset 0 0 18px #ffcf5777,0 0 10px #ffc74a;border-color:#ffde87;color:#fff}}
+.panel .combatHand{display:block;margin:5px 0;padding:5px 0;color:#eed8ff;font-size:12px}
+.panel .combatHand>div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:4px}
+.combatHand .held,.combatHand .vacant{width:100%;min-width:0;min-height:56px;height:80px;padding:1px;cursor:help;touch-action:pan-y}
+.combatHand .held img{width:28px}
+.panel .due{font-size:13px;white-space:normal;color:#ffdb80;padding:5px;background:#402d47}
+@media(max-width:760px){.panel .combatHand>div{grid-template-columns:repeat(5,minmax(0,1fr))}.panel .combatHand .held,.panel .combatHand .vacant{height:68px}.panel .combatHand .held img{width:21px}}
 
 </style>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
@@ -367,7 +373,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [1, "守墓人", 2, 3, "其他友方亡灵死亡时，自身永久+1/+1", "+2/+2"],
 [2, "小型缝合怪", 3, 4, "与右邻缝合，战中补位也生效。右邻成为腿，获得坚韧。可连缝，最右存活部件代受伤害并触发协同。", "开战时两个部件额外永久+2/+2"],
 [2, "断头刽子手", 4, 3, "触发（0费）：消灭一个其他友方随从，自身永久+2/+2", "+4/+4"],
-[2, "腐朽骑士", 6, 5, "脆弱、圣盾", "12/10"],
+[2, "腐朽骑士", 6, 5, "脆弱、圣盾。每击杀一个敌方随从，获得其一份随机残骸。", "每次击杀获得两份"],
 [3, "拾骨者", 4, 5, "每获得一份残骸，使两个随机友方亡灵永久+2/+2", "+4/+4"],
 [3, "尸体商人", 3, 5, "触发（1费）：使一个其他友方随从获得脆弱。", "该目标同时永久获得复生"],
 [3, "无头狂战士", 8, 6, "脆弱、风怒、烈毒", "16/12"],
@@ -422,7 +428,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [1, "老去的教官", 4, 4, "回合开始时，自身永久-1/-1（攻击与生命最低各为1），使所有其他场上友方随从永久+1/+1。", "自身-2/-2，其他友方+2/+2，最低仍为1/1。"],
 [2, "护盾工匠", 2, 2, "战吼：使一个其他友方随从获得圣盾。", "效果不变"],
 [2, "营养师", 2, 3, "战吼：使一个其他友方随从获得+5/+0或+0/+5。", "效果不变"],
-[2, "风险投资人", 1, 2, "战吼：预告一个随机4星随从，2回合后获得该随从。", "效果不变"],
+[2, "风险投资人", 1, 2, "战吼：发现一个4星随从，立即加入手牌，2轮后解锁。", "效果不变"],
 [2, "二手装备商", 3, 3, "战吼：将左侧相邻随从的一个随机可转移关键词转移给右侧相邻随从。", "效果不变"],
 [3, "晋升中介", 3, 3, "战吼：移除一个其他友方随从，发现一个与其种族相同、星级高一级的随从。", "效果不变"],
 [3, "决斗教官", 3, 4, "战吼：使一个其他友方随从获得风怒或+8/+0。", "效果不变"],
@@ -618,8 +624,9 @@ const powers=[
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
-const copies=(p,u)=>[...p.b,...p.reserve].filter(x=>u.z===1&&x.id===u.id&&x.z===1)
-const canPlay=p=>p.b.length<7
+const copies=(p,u)=>[...p.b,...p.reserve].filter(x=>!lockedCard(u)&&!lockedCard(x)&&u.z===1&&x.id===u.id&&x.z===1)
+const lockedCard=u=>u?.unlockRound>round
+const canPlay=(p,u)=>p.b.length<7&&!lockedCard(u)
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
 const fish=p=>p.reserve.filter(u=>nativeType(u,3))
 const spread=p=>[0,1,2,3].filter(t=>allies(p,t).length).length
@@ -649,6 +656,7 @@ function newTurn(p){
  if(round>1)p.c=Math.max(0,p.c-1)
  p.mark=null
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
+ if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -882,7 +890,7 @@ function acquire(p,u){
 }
 function mergeOwned(p){
  const waiting=new Map()
- const owned=[...p.b,...p.reserve].filter(v=>v.z===1)
+ const owned=[...p.b,...p.reserve].filter(v=>v.z===1&&!lockedCard(v))
  owned.sort((a,b)=>(a.acquired??0)-(b.acquired??0))
  for(const u of owned){
   const pair=waiting.get(u.id)||[]
@@ -1056,7 +1064,7 @@ function deathAura(b,grow=buff){
 }
 function parts(u){
  let result={攻击:u.a,生命:u.h}
- const skills=u.skills.filter(i=>![0,18,22,25].includes(i))
+ const skills=u.skills.filter(i=>![0,18,25].includes(i))
  const flags=combatKeys(u)
  if(skills.length)result.技能=skills
  if(flags.length)result.关键词=flags
@@ -1066,7 +1074,10 @@ function shatter(p,u,b,chosen=[],grow=buff){
  let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  if(prize(p,602)){advance(p,602);p.inheritance++}
- p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
+ awardBone(p,Object.fromEntries(fields.map(k=>[k,options[k]])),b,grow)
+}
+function awardBone(p,bone,b,grow){
+ p.bones.push(bone)
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }
@@ -1170,6 +1181,7 @@ function neutralPool(p,v,tier){
 }
 function neutralDiscover(p,source,pool,put){
  const cards=sample(pool,3).map(d=>unit(d.id))
+ if(source===77)for(const v of cards)v.unlockRound=round+2
  if(!cards.length||handFull(p)){say(p,'无法发现，手牌已满或没有可选随从。');return}
  if(cpu(p)){put(sortBy(cards,v=>value(p,v))[0]);return}
  p.prompts.unshift({source,cards})
@@ -1216,11 +1228,8 @@ function neutralCry(p,u,id,b,put,grow){
   return
  }
  switch(id){
- case 73:case 77:{
-  const card=id===77?pick(tierPool(4)).id:null
-  p.due.push({id,card,when:round+(id===73?3:2)})
-  break
- }
+ case 73:p.due.push({id,when:round+3});break
+ case 77:neutralDiscover(p,id,tierPool(4),put);break
  case 78:case 82:{
   if(!left||!right)return
   const k=pick(combatKeys(left).filter(k=>!right[k]))
@@ -1297,7 +1306,7 @@ function duel(p,q,ghost=false){
   return {...src,src,counts:{}}
  }
  for(let p of seats)arrange(p.b)
- const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
+ const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core&&!lockedCard(v)).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
  const tide=new Map(),charging=[false,false],charges=[]
@@ -1307,6 +1316,23 @@ function duel(p,q,ghost=false){
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
  // Stolen cards count as hand arrivals but cannot join this fight.
  const stolen=[[],[]]
+ function handFrame(s){
+  const slots=new Set()
+  const cards=[...seats[s].reserve.filter(v=>v.core||lockedCard(v)),...hands[s],...stolen[s]]
+  const snapshot=cards.map(v=>{
+   const {src,...copy}=v
+   if(slots.has(copy.handSlot))delete copy.handSlot
+   if(copy.handSlot!=null)slots.add(copy.handSlot)
+   if(tide.has(v))copy.queued=true
+   return copy
+  })
+  let next=0
+  for(const v of snapshot)if(v.handSlot==null){
+   while(slots.has(next))next++
+   v.handSlot=next++
+  }
+  return snapshot
+ }
  function arrival(s,u){
   const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
   if(n)for(const v of skill(s,71))flash(v,'入手')
@@ -1552,7 +1578,7 @@ function duel(p,q,ghost=false){
     const left=adjacent(b,u,-1)
     if(left&&hasCry(left))flash(left,'战吼')
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
-     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
+     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
      remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
     })
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
@@ -1643,6 +1669,14 @@ function duel(p,q,ghost=false){
      y.venom=false;y.venomSpent=true;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
+    if(dest.h<=0&&has(y,22)){
+     const options=parts(dest.src)
+     repeat(y.z,()=>{
+      const key=pick(Object.keys(options))
+      awardBone(seats[1-side],{[key]:options[key]},live(1-side),grow)
+     })
+     flash(y,'收骸');note(1-side,name(y)+' 击杀'+name(dest)+' · 获得'+y.z+'份残骸')
+    }
     if(direct&&dest===v&&dest.h<=0)killedTarget=true
     if(record){
      const source=stats[1-side].get(y.src)
@@ -1687,7 +1721,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record){frames.at(-1).progress={...p.progress};notes=[];signals=[]}
+  if(record){frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
@@ -1883,7 +1917,7 @@ function bot(p){
  }
  function deployAI(){
   for(let u of p.reserve.slice()){
-   if(!p.reserve.includes(u)||u.core||want(u))continue
+   if(!p.reserve.includes(u)||u.core||lockedCard(u)||want(u))continue
    if(!canPlay(p,u)){
     let v=weakest()
     if(value(p,v)>=value(p,u))continue
@@ -2769,6 +2803,7 @@ function book(t=0){
 }
 function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return
+ if(lockedCard(u))return popup(entry(u,true)+'<p>投资锁定中，还剩 '+(u.unlockRound-round)+' 轮，第 '+u.unlockRound+' 轮可用。</p>')
  if(u.core){
   const targets=m.b.filter(v=>isElement(m,v))
   popup(`<h3>元素晶核 · +${u.a}/+${u.h}　${m.reserve.filter(v=>v.core).length}/3</h3><p>${gloss.晶核}</p>`+
@@ -2841,11 +2876,13 @@ function trim(l){
  const wing=`<path d="${corner}"/>${l>=4?'<path d="M1 11L2 2L11 1Z" fill="#fff5cd"/>':''}${gems}`
  return `<svg class="trim" aria-hidden="true" viewBox="0 0 100 140" preserveAspectRatio="none"><g>${wing}</g><g transform="translate(100 0) scale(-1 1)">${wing}</g>${l>=3?'<path d="M0 119L5 135L23 140H0ZM100 119L95 135L77 140H100Z"/>':''}</svg>`
 }
-function handSlots(){
- return Array.from({length:10},(_,i)=>{
-  const v=m.reserve.find(w=>w.handSlot===i),idx=m.reserve.indexOf(v)
-  if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" onclick="inspect('reserve',${idx})"><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" onclick="inspect('reserve',${idx})">${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+function handSlots(cards=m.reserve,locked=false){
+ return Array.from({length:Math.max(10,cards.length)},(_,i)=>{
+  const v=cards.find(w=>w.handSlot===i),idx=cards.indexOf(v)
+  const action=locked?'aria-disabled="true"':'onclick="inspect(\'reserve\','+idx+')"'
+  const state=lockedCard(v)?'🔒 '+(v.unlockRound-round)+'轮':locked&&v?(v.back?'回归中':v.queued?'排队中':''):''
+  if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" ${action}><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id)}<strong>${state||names[v.id]}</strong><small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -2918,7 +2955,7 @@ function draw(){
  <div class=panel>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
- ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还需 '+(d.when-round)+' 轮':'手牌满，下轮再领')+'</div>').join('')}
+ ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
  ${diver(m)?'<div class="undeadRule"><b>巨兽潜伏</b> 本轮下次手动刷新吞噬剩余商品 · 预计 +'+mealStats(m,diver(m)).join('/+')+'</div>':''}
@@ -3184,6 +3221,7 @@ function dropCard(d,el){
   u.handSlot=+h
  }else if(zone==='reserve'&&k!=null){
   if(u.core){if(!attachCore(m,u,atSlot(m.b,+k)))hint='请把晶核拖到场上的友方元素。'}
+  else if(lockedCard(u))hint='还剩 '+(u.unlockRound-round)+' 轮解锁'
   else if(!deploy(m,m.reserve.indexOf(u),+k))hint='请拖到场上空格。'
  }else if(zone==='b'&&k!=null)moveBoard(u,+k)
  else if(zone==='b'&&shop)sell(m,m.b.indexOf(u))
@@ -3265,6 +3303,7 @@ function keywordRows(list){
 function previewUnit(el){
  if(el.dataset.book!=null)return unit(+el.dataset.book)
  const i=+el.dataset.index
+ if(el.closest('.combatHand'))return replay.frames[pos]?.hand?.[i]
  if(el.closest('.team')){
   const side=app.querySelector('.team')===el.closest('.team')?1:0
   return replay.frames[pos]?.[side]?.[i]
@@ -3404,7 +3443,7 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
 <div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
-${row(0)}${side(m,0)}${questStrip(f.progress||{},true)}
+${row(0)}${side(m,0)}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
