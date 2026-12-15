@@ -19,7 +19,7 @@ for(const z of [1,2]){
 battle([body(6,8),unit(48)],[body(1,1)],[604,905])
 assert.equal(m.b[0].a,6)
 battle([body(5,10),unit(48),unit(48),Object.assign(unit(48),{z:2}),unit(42),unit(50)],[body(1,1)],[604,905])
-assert.deepEqual(m.b.map(u=>u.a),[29,25,23,23,20,25])
+assert.deepEqual(m.b.map(u=>u.a),[23,19,19,19,16,21])
 const tiger=unit(43)
 battle([tiger,body(50,50),body(20,20)],[body(50,1),unit(36)])
 assert.equal(tiger.a,7)

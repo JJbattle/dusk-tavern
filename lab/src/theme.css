@@ -314,3 +314,13 @@ html:has(.power){scroll-padding-top:110px}
 .panel .row.shop{position:relative}
 .shop .abyss{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
 .shop:has(.abyss){overflow:hidden}
+.questStrip{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.questStrip button{flex:1 1 128px;min-width:0;font-size:14px;color:#ffe599;background:linear-gradient(115deg,#3e234b,#222642);border:1px solid #996597;padding:6px 9px;text-align:left;line-height:1.4;white-space:normal}
+.questStrip button:disabled{opacity:1;cursor:default}
+.questStrip small{display:block;color:#f1e9ff;font-size:12px}
+.questStrip progress{display:block;width:100%;height:6px;accent-color:#65edc4;margin-top:4px;animation:questIn .35s ease-out}
+.huntLog{font-size:13px;background:#1b3836;color:#cbffe7;padding:7px 10px;border-radius:8px;line-height:1.55}
+.huntLog summary{cursor:pointer}
+@keyframes questIn{from{filter:brightness(1.6)}}
+.questStrip .questDone{animation:questDone 1.3s ease-out}
+@keyframes questDone{0%,35%{box-shadow:inset 0 0 18px #ffcf5777,0 0 10px #ffc74a;border-color:#ffde87;color:#fff}}

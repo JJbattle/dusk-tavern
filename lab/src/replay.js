@@ -47,13 +47,13 @@ if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['本轮胜利','本轮落败'][win]||'本轮平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
-<p>${detail}</p>${battlePanel(replay)}
+<p>${detail}</p>${questStrip(m.progress,true)}${battlePanel(replay)}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
 <div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
-${row(0)}${side(m,0)}
+${row(0)}${side(m,0)}${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){

@@ -196,7 +196,7 @@ function bot(p){
   if(p.hero===1&&!p.rewound&&p.g>=4&&!handFull(p)&&nativeType(u,p.focus)&&
      (difficulty===1||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
- useSkills(p);deployAI()
+ useSkills(p);deployAI();deliver(p);deployAI()
  if(p.snowDue){snowDiscover(p);deployAI()}
  if(p.h<=10||handFull(p)){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]

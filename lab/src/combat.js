@@ -142,6 +142,10 @@ function duel(p,q,ghost=false){
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
+   if(advance(seats[s],607)){
+    for(const w of hand)if(nativeType(w,3))grow(w,3)
+    flash(u,'育苗池');note(s,'育苗池 · 手牌鱼人永久 +3/+3')
+   }
    if(firstPrize(seats[s],907,3))u.shield=true
    if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
    for(let v of hand){
@@ -304,16 +308,11 @@ function duel(p,q,ghost=false){
    })
   }
  }
- const coopCount=[0,0]
  function cooperate(s,u,v){
-  const n=++coopCount[s]
-  if(n===1&&prize(seats[s],604)){
-   for(const partner of [u,v])if(partner.h>0)grow(partner,2);else buff(partner.src,2)
-   note(s,'默契搭档 · '+name(u)+'、'+name(v)+' 永久 +2/+2')
-  }
-  if(n<=2&&prize(seats[s],905)){
-   for(const ally of live(s))grow(ally,2)
-   note(s,'万兽齐心 '+n+'/2 · 全体永久 +2/+2')
+  for(const k of [605,905])if(advance(seats[s],k)){
+   const n=k===605?3:4
+   for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
+   note(s,(k===605?'群体意识 · 野兽':'万兽齐心 · 全队')+' 永久 +'+n+'/+'+n)
   }
   for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
   for(let w of skill(s,50)){flash(w,'协同');
@@ -323,7 +322,6 @@ function duel(p,q,ghost=false){
  }
  function assist(s,u,v,n){
   if(!alive(s,v)||v.frozen||!live(1-s).length)return
-  if(firstPrize(seats[s],605)){grow(u,3);grow(v,3)}
   repeat(n,()=>{
    if(!alive(s,v)||v.frozen||!live(1-s).length)return
    flash(u,'协击');cooperate(s,u,v)
@@ -332,7 +330,6 @@ function duel(p,q,ghost=false){
   if(alive(s,v)){
    freezeUnit(s,v)
    resolveFreezes()
-   if(alive(s,v)&&firstPrize(seats[s],904,2)){thaw(s,v);grow(v,3)}
   }
  }
  function attack(s,u,natural=true,reason=''){
@@ -439,7 +436,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record){notes=[];signals=[]}
+  if(record){frames.at(-1).progress={...p.progress};notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
@@ -478,6 +475,7 @@ function duel(p,q,ghost=false){
  }
  frames.push(teams)
  const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
+ if(win>=0&&advance(seats[win],608)&&record) (frames.at(-2)?.notes||intro).push((win?'敌方':'我方')+' · 连胜者的馈赠达成，下轮起 +2 金')
  let damage=0
  if(win>=0){damage=Math.min(damageCap(round),seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
  else if(round>18){p.h-=5;seats[1].h-=5}

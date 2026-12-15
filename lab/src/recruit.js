@@ -42,7 +42,7 @@ const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
-  snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
+  progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
@@ -169,7 +169,7 @@ function refresh(p){
    const v=imprint(p,element(p.l,true),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
- if(firstPrize(p,601))heatUp(p,2)
+
  for(let v of withSkill(p.b,6)){signal(p,v,'刷新');p.market+=v.z;all(p.shop,v.z)}
  p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
@@ -320,7 +320,7 @@ function add(p,u,played=true,slot){
 function finishPlay(p,u){
  if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
- if(nativeType(u,3)&&firstPrize(p,607))all(fish(p),2)
+ if(isElement(p,u)&&advance(p,601))questCards(p,601)
 }
 function takeDiscovery(j){
  const chosen=pending[j],gold=pendingGold
@@ -355,10 +355,11 @@ function buy(p,u){
   }
   for(let v of withSkill(p.b,14))if(limit(v,14,2)){signal(p,v,'强化');heatUp(p,2*v.z)}
  }
- if(firstPrize(p,608))p.g++
+
  say(p,names[u.id]+' 已购买，拖到空位上阵。')
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
  give(p,u);snowDiscover(p)
+ if(advance(p,610))questCards(p,610)
  return true
 }
 function deploy(p,i,slot){
@@ -439,7 +440,7 @@ function closeShop(p){
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
- if(prize(p,610))buff(p.b[0],2)
+
  if(prize(p,910))buff(p.b.at(-1),6)
  for(let u of p.b){
   if(has(u,11))heatUp(p,(p.trades>=6?4:1)*u.z)
@@ -466,7 +467,7 @@ function parts(u){
 function shatter(p,u,b,chosen=[],grow=buff){
  let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
- if(firstPrize(p,602))freeRolls(p,'拾遗',2)
+ if(prize(p,602)){advance(p,602);p.inheritance++}
  p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
@@ -481,7 +482,7 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
-const cost=(p,id)=>costs[id]
+const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
  if(id===69)return handFull(p)||diver(p)?[]:[u]
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
@@ -516,7 +517,8 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  if(id===41){
-  for(let w of opts.slice(0,z))if(p.shop.includes(w)){buff(v,w.a,w.h);p.shop.splice(p.shop.indexOf(w),1)}
+  firstPrize(p,904)
+  for(let w of opts.slice(0,z))if(p.shop.includes(w)){huntPrey(p,v,names[w.id],w.a,w.h);p.shop.splice(p.shop.indexOf(w),1)}
   return
  }
  if(id===24||id===34){
@@ -525,7 +527,7 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  p.b.splice(p.b.indexOf(v),1)
- if(id===5){if(firstPrize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
+ if(id===5){if(prize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
  if(has(v,51)||has(v,66))signal(p,v,'亡语')

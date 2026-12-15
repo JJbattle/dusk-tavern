@@ -176,7 +176,7 @@ function draw(){
   const {v,choices}=m.shape
   return popup('<h2>换形 · '+choices[0].l+'星三选一</h2><p>替换'+names[v.id]+'，不触发战吼</p>'+choices.map((w,j)=>'<div class=entry>'+entry(w,false)+'<button onclick="chooseShape('+j+',true)">保留 '+v.a+'/'+v.h+'</button><button class=cta onclick="chooseShape('+j+',false)">使用 '+w.a+'/'+w.h+'</button></div>').join(''),true)
  }
- arrange(m.b);handLayout();hideTip()
+ deliver(m);arrange(m.b);handLayout();hideTip()
  if(m.triples.length){
   const notice=document.createElement('div')
   notice.className='tripleNotice'
@@ -192,7 +192,8 @@ function draw(){
  app.innerHTML=`${heroBar()}
  <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
  <div class=panel>
- ${m.rewards.length?'<section class=line>'+m.rewards.map(k=>'<button onclick="showPrize('+k+')">✦ '+prizeInfo(k)[0]+'</button>').join('')+'</section>':''}
+ ${questStrip()}
+ ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还需 '+(d.when-round)+' 轮':'手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
@@ -217,7 +218,7 @@ function draw(){
  }
  if(!pending.length&&!m.offer.length&&m.coreOffers.length)pending=m.coreOffers[0]
  if(pending.length){
-  const title=pending===job?.cards?(job.source==='snow'?'雪芯 · 发现元素':names[job.source]+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  const title=pending===job?.cards?(job.source==='snow'?'雪芯 · 发现元素':(job.source>=600?prizeInfo(job.source)[0]:names[job.source])+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
   popup('<h2>'+title+'</h2><p>选择一张加入手牌</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${names[u.id]}</button></div>`).join(''),true)
   return
  }
@@ -277,9 +278,33 @@ function ability(id){
  })
 }
 const prizeInfo=k=>prizes[Math.floor(k/100)][k%100]
+function questStrip(progress=m.progress,replayOnly=false){
+ if(!m.rewards.length)return ''
+ const cards=m.rewards.map(k=>{
+  const task=tracks[k],n=progress[k]||0
+  if(replayOnly&&!task)return ''
+  let detail=''
+  if(task){
+   const [label,goal,to,count]=task
+   const once=[602,604,608].includes(k)
+   const done=Math.floor(n/goal),current=once?Math.min(n,goal):n%goal
+   const extra=to&&round<9?(n>=goal*count?' · ★ T9 已解锁':' · 进阶 '+n+'/'+goal*count):''
+   detail='<small>'+label+' '+current+'/'+goal+(once?(done?' ✓':''):' · 完成 '+done+' 次')+extra+'</small><progress max="'+goal+'" value="'+current+'"></progress>'
+  }
+  const previous=m.shownProgress?.[k]||0
+  const completed=task&&Math.floor(n/task[1])>Math.floor(previous/task[1])&&!replayOnly
+  if(!replayOnly)(m.shownProgress??={})[k]=n
+  return '<button class="'+(completed?'questDone':'')+'" '+(replayOnly?'disabled':'onclick="showPrize('+k+')"')+'>✦ '+prizeInfo(k)[0]+detail+'</button>'
+ }).join('')
+ return cards?'<div class=questStrip>'+cards+'</div>'+(!replayOnly&&m.payouts.length?'<small>有 '+m.payouts.length+' 份奖励待领取，腾出手牌位自动领取。</small>':''):''
+}
 function prizeBody(k){
  const [name,desc]=prizeInfo(k),i=prizeType(k%100)
- return `<small style="color:${accents[i]||'#ffd781'}">✦ T${Math.floor(k/100)} · ${i===4?'通用':tribes[i]}</small><h3>${name}</h3><p>${desc}</p>`
+ const track=tracks[k]
+ const goal=track?.[2]&&round<=9?'<p>第9轮选奖前累计'+track[0]+track[1]*track[3]+'次，保底出现「'+prizeInfo(track[2])[0]+'」。</p>':''
+ const extra=k===904?'<p>利爪30%得攻击，血肉30%得生命，脏器30%各得一半（向上取整）。兽骨6%得+2/+2和随机防御关键词，兽魂4%得风怒。</p>':k===604?'<p>'+preyTable.slice(1).map(([n,a,h])=>n+' '+a+'/'+h).join(' · ')+'</p>':''
+ const kind=[601,605,607,610,905].includes(k)?'循环任务':k===608?'任务':'被动'
+ return `<small style="color:${accents[i]||'#ffd781'}">✦ T${Math.floor(k/100)} · ${i===4?'通用':tribes[i]} · ${kind}${round===9&&guaranteed(m)===k?' · ★ 进阶':''}</small><h3>${name}</h3><p>${desc}</p>${goal}${extra}`
 }
 function showPrize(k){popup(prizeBody(k))}
 function rewardMenu(){
