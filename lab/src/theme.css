@@ -282,3 +282,7 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
  .stitchEffect,.stitchBonus{display:block;white-space:nowrap}
  .stitchEffect:before{content:none}
 }
+.undeadRule{color:#e3d6f4;background:#291c40;border-left:3px solid #bb91f2;padding:6px 10px;border-radius:4px;font-size:13px;line-height:1.5}
+.undeadRule b{color:#d8b3ff;margin-right:6px}
+.undeadRule strong{color:#ffe497;white-space:nowrap}
+@media(max-width:620px){.undeadRule{font-size:12px}.lobby .level{flex-wrap:wrap;justify-content:flex-end}.lobby .level button{padding:6px}}

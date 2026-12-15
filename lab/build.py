@@ -41,3 +41,4 @@ with ZipFile(base/'tavern.zip','w',ZIP_DEFLATED) as z:
     z.write(base/'REWARDS.md','奖励池.txt')
     z.write(base/'README.md','说明.txt')
     z.write(base/'CARDS.md','卡表.txt')
+    z.write(base/'FISH.md','鱼人分类.txt')

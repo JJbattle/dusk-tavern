@@ -1,10 +1,22 @@
 function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
-const fishPlan=p=>!difficulty&&p.focus===3
+const fishPlan=p=>difficulty!==1&&p.focus===3
 const engine=v=>[58,62,65,68,70].includes(v.id)
 const caller=v=>[54,56,57,61,63,64,70].includes(v.id)
 function planValue(p,u){
- if(difficulty)return 0
+ if(difficulty===1)return 0
  let n=0
+ if(difficulty===2){
+  // Value replayable economy and buffs while shopping, then free the slot.
+  const shopping=p.shop.includes(u)||p.reserve.includes(u)
+  if(shopping&&reusableCry(u)&&p.b.length>=3){
+   n+=({1:7,3:6,7:12,37:10,40:6,54:6,75:14,76:7,79:8,80:11,84:18,86:10,87:20,88:50,89:22})[u.id]||0
+  }
+  if(u.id===74&&round<=5)n+=14
+  if(u.id===41||u.id===50||u.id===90)n+=22
+  if(u.venom)n+=round
+  if(u.fragile&&!u.venom)n-=5
+  if(u.id===16)n+=Math.min(45,(p.market+p.heat)*allies(p,0).length)
+ }
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
@@ -32,14 +44,14 @@ function bounceTarget(p,list){
 }
 function wakeValue(p,u){
  const base=value(p,u)
- if(difficulty)return base
+ if(difficulty===1)return base
  // The first two discoveries must survive without an established board.
  const pair=p.reserve.some(v=>v.t===u.t&&u.t<4)
  const growth=({6:9,7:8,41:17,43:7,59:8,80:4})[u.id]||0
  return base+growth+(pair?5:0)-(u.fragile?12:0)
 }
 function shouldBank(p){
- if(difficulty||!canRest(p)||round<4||p.g>10||p.h<=damageCap(round)+10||
+ if(difficulty===1||!canRest(p)||round<4||p.g>10||p.h<=damageCap(round)+10||
     p.b.length<Math.min(5,round-1)||p.reserve.length||p.l>=5)return false
  if(p.shop.some(v=>copies(p,v).length===2))return false
  const weak=Math.max(9,Math.min(...p.b.map(v=>value(p,v))))
@@ -71,26 +83,35 @@ function scout(p,enemy){
 }
 function bot(p){
  if(p.hero===8&&round<3)return
- const smart=()=>R()>(difficulty?.5:.12)
- if(!difficulty&&p.hero===8&&round===3){
+ const expert=difficulty===2
+ const smart=()=>expert||R()>(difficulty===1?.5:.12)
+ if(difficulty!==1&&p.hero===8&&round===3){
   // Build around the wake-up discoveries before evaluating the first shop.
   const anchor=sortBy(p.reserve.filter(v=>v.t<4),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
   if(anchor)p.focus=anchor.t
  }
+ if(expert&&!p.pure&&p.hero!==6){
+  const options=[0,1,2,3].map(t=>{
+   const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
+   const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
+   return {t,n:committed+offers*.6+(p.focus===t?10:0)}
+  })
+  p.focus=sortBy(options,v=>v.n)[0].t
+ }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4)p.mark=difficulty?p.focus:p.scouted??p.focus
+ if(p.hero===4)p.mark=difficulty===1?p.focus:p.scouted??p.focus
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
-  cook(p,difficulty?0:p.shop.indexOf(food))
+  cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
  if(p.hero===7){let i=p.b.findIndex(u=>u.z===1&&defs[u.id].tag==='战吼');if(i>=0)change(p,i,true)}
 
  // Leave enough for a purchase when behind on board or low on health.
- const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(!difficulty&&p.hero===8&&round===3)
+ const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
  if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
-    (difficulty||!needBody||p.g-p.c>=3||p.c===0))up(p)
+    (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
   if(u.tripleReward||!nativeType(u,3))return false
@@ -124,7 +145,7 @@ function bot(p){
  }
  deployAI();useSkills(p)
  // Cycle a cheap focus-tribe battlecry through a spare slot for next turn's investment.
- if(!difficulty&&p.hero===5&&p.b.length>=5&&p.g>=5&&!handFull(p)&&
+ if(difficulty!==1&&p.hero===5&&p.b.length>=5&&p.g>=5&&!handFull(p)&&
     !p.shop.some(v=>copies(p,v).length===2)){
   const trade=p.shop.find(v=>nativeType(v,p.focus)&&reusableCry(v)&&!copies(p,v).length&&
     v.l<=p.l&&score(v)<=score(weakest())&&!v.venom)
@@ -134,8 +155,8 @@ function bot(p){
   }
   if(trade&&p.b.length<7&&buy(p,trade)&&deploy(p,p.reserve.indexOf(trade))&&p.b.includes(trade))sell(p,p.b.indexOf(trade))
  }
- for(let tries=0;tries<(difficulty?4:10);tries++){
-  if(!difficulty&&p.hero===5&&p.g===2&&p.b.length>=5&&!handFull(p)){
+ for(let tries=0;tries<(difficulty===1?4:10);tries++){
+  if(difficulty!==1&&p.hero===5&&p.g===2&&p.b.length>=5&&!handFull(p)){
    const sellable=p.b.filter(v=>nativeType(v,p.focus)&&v.z===1&&!engine(v)&&copies(p,v).length===1)
    const cut=sortBy(sellable,v=>-value(p,v))[0]
    const replacement=sortBy(p.shop.filter(v=>nativeType(v,p.focus)&&(!p.pure||v.t===p.focus)),v=>value(p,v))[0]
@@ -146,21 +167,21 @@ function bot(p){
   }
   if(p.g<3)break
   let pool=p.shop.filter(v=>!p.pure||v.t===p.focus)
-  const triple=!difficulty&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
+  const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
   let u=triple||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
   if(!u){refresh(p);continue}
   if(p.reserve.length>=10)break
   let hold=want(u)
   if(!triple&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
-   const invest=!difficulty&&p.hero===5&&p.h>10&&nativeType(v,p.focus)&&v.z===1&&
+   const invest=difficulty!==1&&p.hero===5&&p.h>10&&nativeType(v,p.focus)&&v.z===1&&
     !engine(v)&&p.invest[p.focus]<6&&score(u)>=score(v)&&nativeType(u,p.focus)
    if(!invest&&value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
   if(p.hero===1&&!p.rewound&&p.g>=4&&!handFull(p)&&nativeType(u,p.focus)&&
-     (difficulty||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
+     (difficulty===1||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
  useSkills(p);deployAI()
  if(p.snowDue){snowDiscover(p);deployAI()}
@@ -168,7 +189,10 @@ function bot(p){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
- if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
+ if(expert&&p.b.length){
+  const carry=sortBy(p.b,v=>score(v)+(v.wind||v.cleave||v.shield?20:0)-(v.fragile?40:0))[0]
+  while(p.g>0&&p.casts<2)cast(p,carry)
+ }else if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
  if(fishPlan(p)){
   // Put callers before support cards and leave a fish to the right of the commander.
@@ -176,6 +200,12 @@ function bot(p){
   p.b=sortBy(p.b,bucket)
   const cmd=p.b.find(v=>v.id===63),right=p.b.find(v=>v!==cmd&&nativeType(v,3)&&!engine(v)&&!caller(v))
   if(cmd&&right){p.b.splice(p.b.indexOf(right),1);p.b.splice(p.b.indexOf(cmd)+1,0,right)}
+ }
+ if(expert&&!fishPlan(p)){
+  // Link stitchers and order protected attackers before their guards.
+  const rank=v=>has(v,20)?6:has(v,27)?5:has(v,38)||has(v,45)?4:
+    has(v,36)||has(v,46)||has(v,51)?2:has(v,50)||has(v,30)?0:3
+  p.b=sortBy(p.b,rank)
  }
  arrange(p.b,true)
 }

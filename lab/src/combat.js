@@ -166,7 +166,12 @@ function duel(p,q,ghost=false){
    if(!handFull(a)){loot[1-s]++;note(1-s,'影猎手获得'+name(u))}
    give(a,unit(u.id),true)
   }
-  if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
+  if(undead(u)){
+   const survivors=live(s)
+   if(firstPrize(owner,902))for(let w of survivors.filter(undead))grow(w,0,5)
+   const attackGain=deathAura(survivors,grow)
+   if(survivors.some(undead))note(s,'亡灵被动 · 存活亡灵永久 +'+attackGain+' 攻击')
+  }
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
    if(frame)frame.revive=true

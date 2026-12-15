@@ -36,7 +36,7 @@ function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
-  snowDue:0,bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
+  snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
@@ -335,7 +335,7 @@ function cook(p,i){
   for(let k of ['a','h'])for(let u of choices)u[k]=p.pot.reduce((s,v)=>s+v[k],0)
   p.pot=[]
   p.potReward=[choices[0].a,choices[0].h]
-  if(cpu(p))give(p,difficulty?pick(choices):sortBy(choices,v=>value(p,v))[0])
+  if(cpu(p))give(p,difficulty===1?pick(choices):sortBy(choices,v=>value(p,v))[0])
   else pending=choices
  }
 }
@@ -391,9 +391,14 @@ function closeShop(p){
   if(u===crystal)repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
  }
 }
+const deathAttack=b=>1+withSkill(b,30).reduce((s,u)=>s+u.z,0)
 function deathAura(b,grow=buff){
- const n=1+withSkill(b,30).reduce((s,u)=>s+u.z,0)
- for(let u of b.filter(undead))grow(u,n+(has(u,19)?u.z:0))
+ const n=deathAttack(b)
+ for(const u of b.filter(undead)){
+  const extra=has(u,19)?u.z:0
+  grow(u,n+extra,extra)
+ }
+ return n
 }
 function parts(u){
  let result={攻击:u.a,生命:u.h}
