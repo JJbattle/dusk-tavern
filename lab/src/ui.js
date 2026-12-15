@@ -264,6 +264,11 @@ function takePrize(k){
 function targetDialog(job){
  const {source,valid}=job
  const modes=choicesById[source]||[source===61?'回手':'选择']
+ if(source===72){
+  const targets=valid.map((v,i)=>m.b.includes(v)?
+   `<button class="entry cta" onclick="resolveTarget(${i})">第 ${v.slot+1} 格 · ${names[v.id]}　${v.a}/${v.h}　${v.guard?'移除嘲讽 +2/+0':'获得嘲讽 +0/+2'}</button>`:'').join('')
+  if(targets)return popup('<h2>矛盾大师 · 选择随从</h2>'+targets,true)
+ }
  const buttons=valid.map((v,i)=>m.b.includes(v)?
   '<div class=entry>第 '+(v.slot+1)+' 格 · '+names[v.id]+'　'+v.a+'/'+v.h+' '+modes.map((label,j)=>'<button class=cta onclick="resolveTarget('+i+','+j+')">'+label+'</button>').join(' ')+'</div>':'').join('')
  if(!buttons){m.prompts.shift();draw();return}

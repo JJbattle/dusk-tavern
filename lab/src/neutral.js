@@ -1,6 +1,6 @@
 // Neutral tools live in their own shop category, not a fifth tribe.
 const combatKeys=u=>Object.keys(keys).filter(k=>k!=='fragile'&&u[k])
-const choicesById={72:['嘲讽 +0/+2','移除嘲讽 +2/+0'],76:['+5/+0','+0/+5'],80:['获得风怒','+8/+0']}
+const choicesById={76:['+5/+0','+0/+5'],80:['获得风怒','+8/+0']}
 const targeted=[72,75,76,79,80,81,86,87]
 function neutralTurn(p){
  const teachers=withSkill(p.b,74)
@@ -35,7 +35,12 @@ function setKey(v,k,on=true){
 function neutralTarget(p,id,v,mode,b=p.b,put=x=>give(p,x),grow=buff){
  if(!b.includes(v))return
  switch(id){
- case 72:setKey(v,'guard',!mode);grow(v,mode?2:0,mode?0:2);break
+ case 72:{
+  const hadGuard=!!v.guard
+  setKey(v,'guard',!hadGuard)
+  grow(v,hadGuard?2:0,hadGuard?0:2)
+  break
+ }
  case 75:setKey(v,'shield');break
  case 76:grow(v,mode?0:5,mode?5:0);break
  case 79:{
@@ -60,7 +65,7 @@ function neutralCry(p,u,id,b,put,grow){
   if(!valid.length){say(p,names[id]+' 没有可用目标。');return}
   if(!cpu(p)&&b===p.b){p.prompts.push({source:id,valid});return}
   const v=b!==p.b?pick(valid):sortBy(valid,x=>id===79?-score(x):id===86?Math.abs(x.a-x.h):score(x))[0]
-  const mode=id===80?v.wind||v.a<5:id===76?v.a>=v.h:id===72&&v.h<v.a
+  const mode=id===80?v.wind||v.a<5:id===76&&v.a>=v.h
   neutralTarget(p,id,v,mode,b,put,grow)
   return
  }

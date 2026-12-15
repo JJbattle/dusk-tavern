@@ -16,8 +16,13 @@ with sync_playwright() as w:
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth && !app.innerText.includes('NaN')")
   if width>620: assert p.evaluate('()=>{const s=app.querySelector(".shop");return s.scrollWidth<=s.clientWidth+1}')
   p.evaluate('()=>{m.b=[unit(1)];arrange(m.b);give(m,unit(72));act("deploy",0)}')
-  p.locator('dialog .cta').last.click()
-  assert p.evaluate('m.b[0].a===5&&!m.b[0].guard')
+  assert p.locator('dialog .cta').count()==1
+  p.locator('dialog .cta').click()
+  assert p.evaluate('!info.open&&m.b[0].h===5&&m.b[0].guard')
+  p.evaluate('()=>{give(m,unit(72));act("deploy",0)}')
+  assert p.locator('dialog .cta').count()==2
+  p.locator('dialog .cta').filter(has_text='移除嘲讽').click()
+  assert p.evaluate('!info.open&&m.b[0].a===5&&!m.b[0].guard&&m.b[0].h===5')
   p.evaluate('()=>{start(9);m.b=[unit(55)];arrange(m.b);repeat(3,()=>give(m,unit(79)));act("deploy",0)}')
   assert '三连' in p.locator('dialog h2').inner_text()
   p.locator('dialog .cta').first.click()

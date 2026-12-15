@@ -20,7 +20,7 @@ function playTool(id,left=1,right=55){
 }
 let [a,b]=playTool(72)
 assert(a.guard&&a.h===5)
-neutralTarget(m,72,a,1)
+neutralTarget(m,72,a)
 assert(!a.guard&&a.a===5)
 playTool(73);sell(m,1);prep();prep();assert(!m.reserve.length)
 prep();assert.equal(m.reserve[0].l,3)
