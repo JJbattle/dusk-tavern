@@ -178,6 +178,7 @@ function draw(){
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还需 '+(d.when-round)+' 轮':'手牌满，下轮再领')+'</div>').join('')}
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
+ ${diver(m)?'<div class="undeadRule"><b>巨兽潜伏</b> 本轮下次手动刷新吞噬剩余商品 · 预计 +'+mealStats(m,diver(m)).join('/+')+'</div>':''}
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
  <section class=line><strong>阵容 ${m.b.length}/7</strong><button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>全货架 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
@@ -226,10 +227,9 @@ function boneMenu(i){
 function ability(id){
  const u=m.b[sel]
  if(id===69){
-  return options('吞噬后巨兽移至该商品格，买回需 3 金。刷新会失去它',targets(m,u,id),v=>
-   '第 '+(m.shop.indexOf(v)+1)+' 格 · 吞噬后 '+(u.a+v.a*u.z)+'/'+(u.h+v.h*u.z)+entry(v,false),1,list=>{
-    activate(m,u,id,list);sel=null;draw()
-   })
+  if(handFull(m))return popup('<p>手牌已满，巨兽无法回手。</p>')
+  if(diver(m))return popup('<p>已有巨兽潜伏，请先刷新。</p>')
+  activate(m,u,id,[u]);sel=null;draw();return
  }
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')

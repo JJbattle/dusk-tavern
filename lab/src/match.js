@@ -65,9 +65,9 @@ function useSkills(p){
    list=[bounceTarget(p,candidates)].filter(Boolean)
   }
   if(id===69){
-   if(p.g>=3&&!handFull(p)&&list.length){
-    activate(p,u,id,[sortBy(list,v=>v.a+v.h)[0]])
-    if(p.shop.includes(u))buy(p,u)
+   if(list.length&&p.g>=cost(p,id)+(p.free?0:1)&&p.shop.length>=3){
+    activate(p,u,id,[u])
+    if(u.diving)refresh(p)
    }
    continue
   }

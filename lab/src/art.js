@@ -379,6 +379,120 @@ const tavernPortrait = (() => {
    if(hero&&i===5||!hero&&i===1){ball(9,32,6,6,gold);rect(8,29,3,7,gold[1]);rect(7,31,5,2,gold[4])}
    if(hero&&i===8){oval(11,32,7,7,gold[2]);oval(14,30,6,6,grape[1]);glint(15,29,white)}
   }
+  // Each recipe is keyed by card name, independent of tier and pool order.
+  function wild(name){
+   const classic={'松果鼠':2,'啸月狼':6,'寻食狐':4,'群鸣鸟':1,'裂牙虎':9,'唤魂鸮':7,'百兽之王':10}
+   if(name in classic){beasts(classic[name]);return}
+   if(name==='双首奇美拉'){
+    body(grape,gold);horns(gold)
+    for(const s of sides){
+     const x=22+9*s,p=s<0?fire:sky
+     poly(p[0],x-7,17,x-5,3,x,10,x+6,4,x+8,18)
+     ball(x,21,9,10,p);oval(x,26,6,3,bone[4])
+     for(const t of sides){oval(x+4*t,20,2,2,ink);rect(x+4*t,19,1,2,white)}
+     oval(x,24,2,1,ink);rect(x-4,27,2,4,white)
+    }
+    return
+   }
+   if(name==='狩猎首领'){
+    people(3,false);ear(wood,bone,13,15)
+    mirror(wood[0],0,5,12,9,15,21,7,14,0,17)
+    mirror(wood[3],0,7,11,10,13,17,7,12,0,15)
+    gem(22,11,moss,4);return
+   }
+   if(name==='猎隼'||name==='拟声鹦鹉'){
+    const hawk=name==='猎隼',p=hawk?snow:fire
+    body(hawk?coal:mint,gold)
+    mirror(hawk?coal[1]:sky[2],7,24,20,16,17,31,11,38)
+    if(!hawk)poly(fire[2],12,13,13,3,20,8,26,2,31,14)
+    ball(22,19,13,12,p)
+    mirror(hawk?coal[2]:bone[4],2,21,13,14,11,26,6,29)
+    eyes(20,6,hawk?'angry':'sweet',gold)
+    poly(ink,16,25,22,22,29,25,27,31,21,35)
+    poly(gold[2],17,25,22,23,28,25,26,30,22,32)
+    rect(20,25,5,2,gold[4]);return
+   }
+   if(name==='巨岩象'||name==='铁背犀'){
+    const elephant=name==='巨岩象',p=elephant?snow:coal
+    body(coal,gold)
+    for(const s of sides){
+     ball(22+14*s,19,7,elephant?13:7,p)
+     if(elephant)oval(22+15*s,19,4,8,grape[3])
+    }
+    ball(22,20,13,14,p);eyes(21,7,'angry',sky)
+    if(elephant){
+     mirror(white,4,27,9,30,13,27,10,35,5,35)
+     ball(22,31,4,10,p);ball(25,38,5,3,p);rect(20,31,5,1,coal[2])
+     gem(22,12,coal,6)
+    }else{
+     ball(22,30,10,6,coal)
+     poly(bone[0],16,29,22,8,28,29)
+     poly(bone[4],18,28,22,11,26,28)
+     for(let x of [16,26])rect(x,30,3,2,ink)
+    }
+    return
+   }
+   const pup=name==='护幼犬',bear=name==='岩甲熊',lynx=name==='雪原猞猁',lion=name==='领群狮'
+   const p=pup?bone:bear?wood:lynx?snow:gold
+   body(bear?coal:p,bear?sky:gold)
+   if(lion)for(let a=0;a<12;a++)ball(22+Math.round(13*Math.cos(a*.524)),22+Math.round(13*Math.sin(a*.524)),6,7,fire)
+   if(lynx){ear(snow,coal,14,14);mirror(coal[1],9,12,16,1,14,16)}
+   else for(const s of sides)ball(22+12*s,pup?20:12,5,pup?11:5,pup?wood:p)
+   ball(22,22,14,12,p)
+   if(pup)oval(16,21,5,6,wood[3])
+   if(bear){mirror(coal[1],0,5,11,10,13,19,0,16);gem(22,12,snow,5)}
+   if(!pup&&!bear&&!lion){
+    mirror(lynx?coal[2]:ink,7,22,10,30,5,25)
+    for(const s of sides)for(const [x,y] of [[3,15],[7,17],[10,14],[12,24],[2,12]])rect(21+s*x,y,2,2,coal[1])
+   }
+   for(const s of sides)oval(22+4*s,28,5,4,bone[4])
+   eyes(21,6,pup?'sweet':'angry',lynx?sky:mint)
+   oval(22,26,3,2,ink);rect(21,25,2,1,coal[3])
+   if(pup)smile(30)
+   else mirror(white,4,30,7,30,5,35)
+  }
+  function faction(name){
+   if(id>=36&&id<54)return wild(name)
+   if(name==='旋流之眼'){
+    for(let k=0;k<42;k++){
+     const a=k*.15
+     ball(22+Math.round(16*Math.cos(a)),22+Math.round(15*Math.sin(a)),4,4,k%7<3?sky:mint)
+    }
+    oval(22,22,13,9,sky[4]);ball(22,22,8,8,grape);oval(22,22,3,7,ink);rect(19,18,3,3,white);return
+   }
+   if(name==='奔雷兽'){beasts(11);return}
+   if(name==='深海巨兽'){
+    fins(sky);horns(mint);ball(22,21,15,15,sky);eyes(16,7,'angry',mint)
+    oval(22,29,14,11,ink);oval(22,31,8,5,grape[1])
+    for(let x=12;x<=32;x+=4){
+     const d=Math.round(Math.abs(x-22)*.35)
+     poly(white,x-2,19+d,x+2,19+d,x,26+d)
+     poly(sky[4],x-2,38-d,x+2,38-d,x,33-d)
+    }
+    gem(22,10,mint,4);return
+   }
+   if(id<18){
+    elements([0,1,2,8,5,6,0,7,0,10,7,3,8,5,10,4,11,11][id])
+    if(id===10)fins(snow)
+    if(id===12)gem(22,12,mint,6)
+    if(id===13)horns(sky)
+    if(id===14)flame(22,12,fire)
+    if(id===17)crown(10,sky,snow)
+   }else if(id<36){
+    undead([1,3,4,7,9,0,6,7,8,4,6,2,3,5,9,2,10,11][id-18])
+    if([20,27,31].includes(id))for(let x=12;x<33;x+=4)rect(x,13,2,5,coal[0])
+    if(id===27)horns(mint)
+    if([21,28,30,32,33].includes(id))gem(22,12,[fire,sky,mint,rose,gold][[21,28,30,32,33].indexOf(id)],5)
+   }else{
+    fish([0,1,2,4,7,6,9,3,5,8,7,0,3,2,10,0,11,5][id-54])
+    if(id===54)ball(26,27,4,3,gold)
+    if(id===64)horns(snow)
+    if(id===65){ball(22,34,10,6,wood);oval(22,31,10,3,bone[4])}
+    if(id===66)poly(wood[2],4,16,22,3,40,16)
+    if(id===67)fins(fire)
+    if(id===71)crown(10,grape,sky)
+   }
+  }
   if(!isHero&&id>=72){
    const n=id-72
    if(n===18){
@@ -397,30 +511,8 @@ const tavernPortrait = (() => {
    }
   }
   else if(isHero)people(id,true)
-  else if(id<12)elements(id)
-  else if(id<24)undead(id-12)
-  else if(id<36)beasts(id-24)
-  else if(id<48)fish(id-36)
-  else if(id<60)people(id-48,false)
-  else{
-   switch((id-60)%5){
-    case 0: if(id===65)flame(22,24,mint);else{ball(22,23,10,10,id===60?snow:grape);eyes(23,4,'skull',mint);rect(19,29,7,2,ink)}break
-    case 1:
-     if(id===66)beasts(1)
-     else {
-      ear(wood,rose,7,12)
-      ball(22,23,11,9,id===61?wood:moss)
-      oval(22,27,7,4,bone[4]);eyes(22,5,'sweet')
-      rect(20,26,5,2,ink);rect(22,27,1,2,ink)
-      for(let x of [13,31]){ball(x,32,4,4,bone);for(let j of [-2,0,2])rect(x+j,33,1,2,wood[1])}
-     }
-     break
-    case 2: fins(mint);ball(22,22,10,9,sky);eyes(22,5);smile(26);break
-    case 3: flame(22,22,fire);eyes(22,3,'happy');glint(29,12,gold[4],2);glint(12,24,gold[4],1);break
-    default: gem(22,23,gold,9);glint(19,21,white,3)
-   }
-  }
-  if(isHero||id<60&&id%12>7){
+  else faction(names[id])
+  if(isHero||defs[id].l===5){
    glint(6,8,gold[4]);glint(37,6,snow[4],1);glint(37,35,gold[3])
   }
   // Four-neighbor silhouette border.
@@ -435,5 +527,5 @@ const tavernPortrait = (() => {
  }
  return portrait
 })()
-function cardArt(id){return tavernPortrait(id>=72?id:Math.floor(id/18)*12+id%12,false)}
+function cardArt(id){return tavernPortrait(id,false)}
 function heroArt(i){return tavernPortrait(i%9,true)}

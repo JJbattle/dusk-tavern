@@ -43,7 +43,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve,...p.shop])if(!u.core){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -125,6 +125,10 @@ function rest(p){
  p.bank=p.g;p.g=0
  return true
 }
+const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
+function mealStats(p,u){
+ return p.shop.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
+}
 function refresh(p){
  if(p.free){
   p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
@@ -132,6 +136,13 @@ function refresh(p){
  }
  else if(p.g)spend(p,1)
  else return
+ const beast=diver(p)
+ if(beast){
+  const [a,h]=mealStats(p,beast)
+  buff(beast,a,h)
+  delete beast.diving
+  say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
+ }
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
@@ -241,6 +252,7 @@ function gild(p,u,t,place){
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
+   if(v.diving)u.diving=true
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
   if(!cpu(p))p.triples.push('金色'+names[u.id]+' · '+place)
@@ -431,10 +443,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:0,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
- if(id===69)return p.shop.slice()
+ if(id===69)return handFull(p)||diver(p)?[]:[u]
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -450,13 +462,13 @@ function activate(p,u,id,list,opts=[]){
  const z=u.z,v=list[0]
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
-  const slot=p.shop.indexOf(v)
-  buff(u,v.a*z,v.h*z)
   p.b.splice(p.b.indexOf(u),1)
   delete u.slot
-  delete u.acquired
-  p.shop[slot]=u
-  say(p,names[u.id]+' 已进入酒馆第 '+(slot+1)+' 格，花 3 金买回或冻结保留。')
+  delete u.handSlot
+  u.diving=true
+  p.reserve.push(u)
+  fishArrival(u,p.b,p.reserve)
+  say(p,'深海巨兽已回手，本轮下次手动刷新时吞噬全部剩余商品。')
   return
  }
  if(id===63){returnFriend(p,u,v,63);return}
