@@ -4,6 +4,7 @@ const sigils={
  guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
  wind:['风怒','#70fff2','M3 9H14C21 9 17 1 13 5M3 13H18C23 13 22 7 20 7M6 17H13C18 17 15 23 12 20'],
  reborn:['复生','#73ffba','M5 12A7 7 0 1 1 8 18M2 9 5 13 9 10M12 8V15M9 12H15'],
+ venom:['烈毒','#adff76','M12 2Q7 10 5 13A7 7 0 1 0 19 13Q17 9 12 2ZM9 15L11 17'],
  fragile:['脆弱','#ff8298','M9 4H4L7 12 4 16 10 21M15 4H20L17 12 20 16 14 21M14 3 9 12H14L11 19'],
  tough:['坚韧','#ffc68c','M12 3 20 8V16L12 21 4 16V8ZM12 8 16 11 12 16 8 11Z'],
  cleave:['顺劈','#ffa879','M3 17Q5 9 11 5L6 17ZM10 19Q12 11 18 7L13 19ZM17 19 21 12'],
@@ -43,6 +44,7 @@ function animateKeywords(el,at){
  if(el.querySelector('.crack')){
   for(const n of el.querySelectorAll('.aura-shield,.s-shield'))motion(n,[{opacity:1},{opacity:1,transform:'scale(1.09)',filter:'brightness(2)'},{opacity:0,transform:'scale(1.28)'}],265,at)
  }else pulseKeyword(el,'tough',at)
+ if(el.querySelector('.impact')?.textContent.includes('烈毒'))spark(el,'#adff76',at,16)
  if(el.dataset.cover)pulseKeyword(el,'cover',at)
  if(el.classList.contains('fallen')){
   pulseKeyword(el,'death',800)

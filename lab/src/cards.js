@@ -4,7 +4,7 @@ accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
 paths.push('吹哨鱼人自带鱼苗，亡语可召唤任意星级的手牌鱼人。战斗中真身上场，战后还原原位置。')
 paths.push('中立随从不占四族商品位。战吼改造永久保留，出售后仍能领取延迟收益。原初融合怪同时属于四族。')
-const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱'}
+const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
  if([5,21,24,32,33,34,41,90].includes(id))tag='主动'
@@ -15,7 +15,7 @@ const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
 const names=defs.map(d=>d.name)
 function unit(id){
  const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
- for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31]}))if(ids.includes(id))u[k]=true
+ for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
  return u
 }
 const has=(u,id)=>u.skills.includes(id)

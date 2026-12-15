@@ -9,6 +9,28 @@ function desc(f){
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　反击 '+a.text
 }
+function battlePanel(result){
+ const {report,win,frames}=result
+ if(!report)return ''
+ const title=r=>(r.z===2?'金·':'')+names[r.id]
+ function side({rows,hero,skill},i){
+  const sum=k=>rows.reduce((n,r)=>n+r[k],0)
+  const best=(k,label)=>{
+   const v=sortBy(rows,r=>r[k])[0]
+   return `<div class="leader ${k}">${v?.[k]?cardArt(v.id):'<i>—</i>'}<div><small>${label}</small><b>${v?.[k]?title(v):'暂无'}</b></div><strong>${v?.[k]||0}</strong></div>`
+  }
+  return `<div class="recap side${i}"><h3>${i?'敌方':'我方'} · ${heroes[hero]}</h3>
+   ${best('dealt','最高伤害')}${best('taken','最多承伤')}
+   <div class=gains>永久成长 <b>+${sum('attack')} / +${sum('health')}</b></div>
+   <div class=skillGain><small>英雄技能</small>${skill}</div>
+   ${sum('kills')?'<b class=toxic>烈毒消灭 '+sum('kills')+' 次</b>':''}</div>`
+ }
+ const pts=win<0||ghostMatch&&win===0?'':`<div class=contributors><b>${win?'敌方':'我方'}合击</b><span>酒馆 ★${[m,foe][win].l}</span>${frames.at(-1)[win].map(u=>`<span>${cardArt(u.id)}${title(u)} ★${u.l}</span>`).join('')}</div>`
+ return `${pts}<div class=recaps>${report.map(side).join('')}</div>
+ <details class=breakdown><summary>逐卡数据 · 伤害、承伤与成长</summary>
+ <p>只计实际伤害，不含破盾、溢出和烈毒消灭的剩余生命。永久成长统计战斗期间带回阵容或手牌的增益，不含粉碎的随从。</p>
+ ${report.map(({rows},i)=>`<table><thead><tr><th>${i?'敌方':'我方'}</th><th>伤害</th><th>承伤</th><th>永久攻/血</th></tr></thead><tbody>${sortBy(rows,r=>r.dealt).map(r=>`<tr><td>${title(r)}${r.kills?' ☠':''}</td><td>${r.dealt}</td><td>${r.taken}</td><td>+${r.attack}/+${r.health}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`
+}
 function show(n,auto=false){
 hideTip()
 clearTimeout(timer)
@@ -16,16 +38,16 @@ let {frames,before,win,damage,out}=replay,total=frames.length-1
 pos=Math.max(0,Math.min(total,n))
 let finale=pos===total&&auto&&(win>=0||round>18),done=pos===total&&!finale,f=frames[pos],end=m.h<=0||rank===1
 playing=auto&&!done
-let hp=p=>Math.max(0,done?p.h:before[p.i])
+let hp=p=>ghostMatch&&p===foe?0:Math.max(0,done?p.h:before[p.i])
 let side=(p,k)=>`<section>${heroArt(p.hero)} ${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${hp(p)}</span><i></i>★ ${p.l}　存活 ${f[k].filter(x=>x.h>0).length}</section>`
 let row=k=>`<div class="row team">${cards(f[k])}</div>`
 let survivors=frames[total][win],winner=[m,foe][win]
-let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>15?'（已封顶）':''}`
+let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>replay.cap?'（本轮上限 '+replay.cap+'）':''}`
 if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['本轮胜利','本轮落败'][win]||'本轮平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
-<p>${detail}</p>${win<0?'':'<b>幸存 · '+survivors.map(x=>names[x.id]+' ★'+x.l).join('、')+'</b>'}
+<p>${detail}</p>${battlePanel(replay)}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
@@ -91,7 +113,7 @@ function heroHit(detail){
  const face=(p,k)=>{
   let hurt=(draw||k!==win)&&!(k===1&&ghostMatch)
   return `<div class="duelist ${hurt?'wounded':''}"><div class=face>${heroArt(p.hero)}${hurt?'<strong>−'+(draw?5:damage)+'</strong>':''}</div>
-  <b>${p.n}${k&&ghostMatch?'的镜像':''}</b><div class=life><span style="width:${before[p.i]/32*100}%" data-left="${Math.max(0,p.h)/32*100}%"></span></div>
+  <b>${p.n}${k&&ghostMatch?'的镜像':''}</b><div class=life><span style="width:${before[p.i]/startingHealth*100}%" data-left="${Math.max(0,p.h)/startingHealth*100}%"></span></div>
   <span class=hp>♥ ${before[p.i]}${hurt?'<b class=after> → '+Math.max(0,p.h)+'</b>':''}</span></div>`
  }
  app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · 英雄结算</header>

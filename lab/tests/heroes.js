@@ -16,7 +16,7 @@ finishPlay=(p,u)=>{if(u.z===2)p.gold++;play(p,u)}
 for(let rep=0;rep<(capped?4:10);rep++)for(let a=0;a<10;a++)for(let b=a+1;b<10;b++){
  const ids=sample(heroes.map((_,i)=>i).filter(i=>i!==a&&i!==b),8)
  players=ids.map((id,i)=>{
-  let p={n:heroes[id],i,h:32,l:1,c:5,b:[],gold:0}
+  let p={n:heroes[id],i,h:startingHealth,l:1,c:5,b:[],gold:0}
   initHero(p,id);return p
  })
  game++;round=0;old=null;freeze=false

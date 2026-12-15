@@ -14,6 +14,7 @@ const gloss={
  坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
  冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
  解冻:'移除战斗冻结，可触发解冻相关技能。',
+ 烈毒:'每场战斗首次对随从造成正伤害时，消灭实际承伤者。反击也触发，破盾不消耗。顺劈只杀首个受伤目标，复生或回手不会重置。',
  脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
@@ -209,7 +210,7 @@ function showCard(el,priority){
   const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
   if(u.frozen)flags.push('冻结')
   const list=[...new Set([priority,...flags,...(abilities.replace(/<[^>]+>/g,'').match(terms)||[])].filter(Boolean))]
-  const primaries=['战吼','亡语','风怒','脆弱','圣盾','复生','嘲讽','坚韧','顺劈']
+  const primaries=['战吼','亡语','风怒','脆弱','烈毒','圣盾','复生','嘲讽','坚韧','顺劈']
   list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
   tip.style.setProperty('--edge',accents[u.t])
   tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${d.name}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>

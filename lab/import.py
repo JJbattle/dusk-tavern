@@ -36,6 +36,7 @@ for section in ('6.1','5.3','6.2','6.3','8.2'):
       68:('其他友方鱼人登场时，场上和手牌中的所有友方鱼人永久+2/+2。','改为+4/+4')
     }.get(i,(f,g))
     if i>=72:g='自身-2/-2，其他友方+2/+2，最低仍为1/1。' if i==74 else '效果不变'
+    if i in (25,31,47,67) and '烈毒' not in f:f='烈毒。'+f
     cards.append([int(l),n,*map(int,stats.split('/')),f,g])
 Path('src/data.js').write_text('const rows='+json.dumps(cards,ensure_ascii=False,indent=None).replace('], [','],\n['))
 book='# 四族试验场 · 金色栏仅列变化\n'

@@ -1,11 +1,29 @@
 // Battle copies carry damage and spent keywords. Only grow writes through to the permanent unit.
+function heroYield(p,loot){
+ switch(p.hero){
+  case 0:return p.steps.map((n,t)=>n?tribes[t]+' +'+runeBonus(n)+' ('+n%3+'/3)':'').filter(Boolean).join(' · ')||'尚未上阵种族牌'
+  case 1:return p.rewound?'回溯 1 次 · 花费 1 金':'未回溯'
+  case 2:return p.used?'分配 '+p.charges+' 次 +1/+1':'未强化'
+  case 3:return p.potReward?'出锅 '+p.potReward.join('/'):'食材 '+p.pot.length+'/3'
+  case 4:return tribes[p.mark]+' · 获得 '+loot+' 张复制'
+  case 5:return '购入加成 +'+p.invested+'/+'+p.invested+' · 下轮投资 '+(p.invest.map((n,t)=>n?tribes[t]+' +'+n:'').filter(Boolean).join('、')||'无')
+  case 6:return '减费 '+p.discount+' 金 · 触发发现 '+p.snowEarned+' 次'
+  case 7:return p.changed||'未换形'
+  case 8:return round<3?'沉睡中':(round===3?'三星发现 ×2 · ':'')+'存下 '+p.bank+' 金'
+  default:return '无技能'
+ }
+}
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
- const make=src=>({...src,src,counts:{}})
+ const stats=[new Map(),new Map()],loot=[0,0]
+ const make=(src,s)=>{
+  if(record)stats[s].set(src,{id:src.id,z:src.z,a:src.a,h:src.h,dealt:0,taken:0,kills:0})
+  return {...src,src,counts:{}}
+ }
  for(let p of seats)arrange(p.b)
- const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.filter(v=>!v.core).map(make))
+ const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
@@ -14,7 +32,7 @@ function duel(p,q,ghost=false){
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
  function produce(s,v){
   if(handFull(seats[s]))return
-  give(seats[s],v,true);hands[s].push(make(v));note(s,'获得'+name(v))
+  give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
   const b=teams[s]
@@ -118,7 +136,10 @@ function duel(p,q,ghost=false){
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
-  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
+  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
+   if(!handFull(a)){loot[1-s]++;note(1-s,'影猎手获得'+name(u))}
+   give(a,unit(u.id),true)
+  }
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
@@ -195,10 +216,24 @@ function duel(p,q,ghost=false){
    if(guard){cooperate(side,guard,x);note(side,name(guard)+' 援护'+name(x))}
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
-   if(dest.tough)dmg=Math.max(1,dmg-2)
-   if(shield)dest.shield=false
-   else{dest.h-=dmg;hurt.push([dest,y])}
-   let hit=shield?'破盾':'−'+dmg
+   if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
+   const actual=shield?0:Math.max(0,Math.min(before,dmg))
+   const poisoned=actual>0&&y.venom
+   if(shield&&dmg>0)dest.shield=false
+   if(actual){
+    dest.h-=dmg;hurt.push([dest,y])
+    if(poisoned){
+     y.venom=false;dest.h=0
+     note(1-side,name(y)+' 烈毒消灭'+name(dest))
+    }
+    if(record){
+     const source=stats[1-side].get(y.src)
+     source.dealt+=actual
+     stats[side].get(dest.src).taken+=actual
+     if(poisoned)source.kills++
+    }
+   }
+   let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
    hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
@@ -242,6 +277,14 @@ function duel(p,q,ghost=false){
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
   turn=1-turn
  }
+ // Snapshot permanent gains before post-combat triples change identities and stats.
+ const report=record?seats.map((seat,s)=>{
+  const kept=new Set([...seat.b,...seat.reserve])
+  const rows=Array.from(stats[s],([src,r])=>({...r,
+   attack:kept.has(src)?Math.max(0,src.a-r.a):0,
+   health:kept.has(src)?Math.max(0,src.h-r.h):0}))
+  return {rows,skill:heroYield(seat,loot[s]),hero:seat.hero}
+ }):null
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
   while(cpu(seat)&&seat.coreOffers.length){
@@ -253,7 +296,7 @@ function duel(p,q,ghost=false){
  frames.push(teams)
  const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
  let damage=0
- if(win>=0){damage=Math.min(15,seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
+ if(win>=0){damage=Math.min(damageCap(round),seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
  else if(round>18){p.h-=5;seats[1].h-=5}
- return {frames,intro,win,damage,msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
+ return {frames,intro,win,damage,report,cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
 }

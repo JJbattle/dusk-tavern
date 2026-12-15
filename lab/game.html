@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797301982612"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797302481365"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -226,6 +226,58 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
 .seal{animation:sealLight 3.4s infinite}.seal:nth-child(even){animation-delay:-1.7s}
 @media(prefers-reduced-motion:reduce){.aura,.seal{animation:none}}
 .panel .board .card.coreTarget{outline:2px solid #94faff;box-shadow:0 0 14px #56dfff,inset 0 0 15px #56dfff60}
+/* Post-combat comparison */
+.recaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;line-height:1.4;margin:12px 0}
+.recap{--accent:#81e6d0;padding:14px;border:1px solid #554667;border-top:3px solid var(--accent);background:linear-gradient(155deg,#322848,#211b35);border-radius:10px}
+.recap.side1{--accent:#ff9aa5}
+.recap h3{color:var(--accent);margin:0 0 8px;font-size:16px}
+.leader{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff17;padding:7px 0}
+.leader img,.leader i{width:42px;flex:none}
+.leader b,.recap small{display:block}
+.leader strong{margin-left:auto;font-size:24px;color:#ffcf7c;font-variant-numeric:tabular-nums}
+.taken strong{color:#92c9ff}
+.gains{padding:7px 0;border-top:1px solid #ffffff17}
+.gains b{color:#8ef5bb;float:right}
+.skillGain{font-size:14px}
+.toxic{color:#adff76;font-size:13px}
+.contributors,.contributors span{display:flex;align-items:center;justify-content:center;gap:6px}
+.contributors{flex-wrap:wrap;font-size:13px;color:#ffc97a}
+.contributors span{border:1px solid #634e5c;border-radius:6px;padding:2px 7px;color:#ffebc7}
+.contributors img{width:25px}
+.breakdown{font-size:14px;text-align:left}
+.breakdown summary{cursor:pointer;text-align:center;color:#ffd587;padding:6px;background:#302640;border-radius:6px}
+.breakdown table{width:100%;text-align:right;border-collapse:collapse;margin:8px 0}
+.breakdown :is(th,td){border-bottom:1px solid #544165;padding:4px}
+.breakdown :is(th,td):first-child{text-align:left}
+.breakdown th{color:#edc37a}
+.s-venom{filter:drop-shadow(0 0 3px #81cc42)}
+@media(max-width:730px){
+ .arena .panel:has(.team){display:flex;flex-direction:column}
+ .arena .event{order:1;margin:8px 0;min-height:86px}
+ .arena footer{order:2}
+ .panel .board,.arena .panel .team{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ .panel :is(.board,.team) :is(.card,.slot){min-height:124px;height:124px;aspect-ratio:auto;max-height:none;padding:0;border-width:1px;border-radius:6px;box-shadow:none}
+ .panel :is(.board,.team) .card{justify-content:flex-start;padding-top:15px}
+ .panel :is(.board,.team) .card img{width:94%;max-width:46px;height:38px;object-fit:contain;margin:0}
+ .panel :is(.board,.team) .card small{display:none}
+ .panel :is(.board,.team) .card strong{font-size:10px;white-space:normal;line-height:1.12;margin:auto 1px}
+ .panel :is(.board,.team) .card b{font-size:8px;letter-spacing:-1px;max-width:100%;overflow:hidden}
+ .panel :is(.board,.team) .card .stats{display:grid;justify-content:center;text-align:center;font-size:12px;line-height:1.15;margin:2px 0 4px;width:100%}
+ .panel :is(.board,.team) .seal{width:12px}
+ .panel :is(.board,.team) .seals{height:38px;top:12%}
+ .panel .team :is(.impact,.graveMark){font-size:11px;padding:2px;white-space:normal;line-height:1.1}
+ .panel .team .graveMark{top:42%}
+ .arena .summary{padding:7px;line-height:1.45;font-size:13px}
+ .arena .summary section{font-size:14px;flex-wrap:wrap}
+ .recaps{gap:6px}
+ .recap{padding:7px;font-size:12px}
+ .recap h3,.skillGain,.breakdown{font-size:12px}
+ .leader{gap:4px;flex-wrap:wrap}
+ .leader img,.leader i{width:23px}
+ .leader strong{font-size:16px}
+ .gains b{display:block;float:none;font-size:15px}
+ .contributors{font-size:11px}
+}
 
 </style>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
@@ -263,13 +315,13 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [2, "腐朽骑士", 6, 5, "脆弱、圣盾", "12/10"],
 [3, "拾骨者", 4, 5, "每获得一份残骸，使两个随机友方亡灵永久+2/+2", "+4/+4"],
 [3, "尸体商人", 3, 5, "触发（1费）：使一个其他友方随从获得脆弱。", "该目标同时永久获得复生"],
-[3, "无头狂战士", 8, 6, "脆弱、风怒", "16/12"],
+[3, "无头狂战士", 8, 6, "脆弱、风怒、烈毒", "16/12"],
 [3, "招魂师", 4, 4, "开战时，使左侧相邻亡灵获得复生", "改为左右相邻亡灵"],
 [4, "巨型缝合怪", 5, 8, "与右侧三个随从组成巨型缝合怪", "开战时四个部件额外永久+3/+3"],
 [4, "缝合博士", 5, 6, "每贴附一份残骸，目标额外永久+4/+4", "+8/+8"],
 [4, "碎魂使者", 6, 5, "脆弱随从粉碎时额外保留一个不同项目", "额外两个，不超过有效项目数"],
 [4, "亡骨祭司", 4, 7, "友方亡灵的种族死亡被动额外触发一次", "额外两次"],
-[4, "暴走憎恶", 10, 12, "脆弱、顺劈。受到伤害后永久+2攻击", "20/24，永久+4攻击"],
+[4, "暴走憎恶", 10, 12, "脆弱、烈毒、顺劈。受到伤害后永久+2攻击", "20/24，永久+4攻击"],
 [5, "血肉之主", 8, 8, "触发（1费）：消灭一个其他友方随从，将其攻血总量随机分配给其余友方随从，额外分配一次", "共分配三次"],
 [5, "灵魂雕刻师", 6, 8, "触发（1费）：粉碎一个其他友方亡灵（可无脆弱），自选一个保留项目，其余随机", "自选两项"],
 [5, "永夜巫妖", 7, 9, "触发（1费）：恢复一个其他友方亡灵已消耗的触发次数，排除同类恢复能力", "恢复两个不同亡灵"],
@@ -285,7 +337,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [3, "唤魂鸮", 3, 6, "战斗开始时，使一个友方亡语随从获得复生", "两个"],
 [4, "领群狮", 6, 6, "协击。每次攻击后，令右邻攻击，随后冻结右邻。", "效果不变"],
 [4, "铁背犀", 4, 9, "坚韧。援护。每当左邻将受伤时，替它承伤。", "效果不变"],
-[4, "拟声鹦鹉", 5, 5, "亡语：令右邻立即攻击一次。", "触发两次"],
+[4, "拟声鹦鹉", 5, 5, "烈毒。亡语：令右邻立即攻击一次。", "触发两次"],
 [4, "猎隼", 5, 4, "其他友军攻击不高于自身时，本场加上自身攻击", "加上自身双倍攻击"],
 [4, "雪原猞猁", 6, 7, "其他友军解冻时，使其获得本场圣盾", "效果不变"],
 [5, "百兽之王", 9, 9, "每次协同作战时，所有场上友军永久+4/+4。", "+8/+8"],
@@ -305,7 +357,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [4, "深海护卫", 5, 8, "嘲讽。受到攻击时，与更低星的手牌随从替换，等待回归", "替补本场获得圣盾和嘲讽"],
 [4, "鱼群鼓手", 4, 7, "其他友方鱼人回归时，场上和手牌中的所有友方鱼人永久+4/+4。", "改为+8/+8"],
 [4, "捕鱼大师", 5, 5, "亡语：随机获得两个三星及以下鱼人", "四个"],
-[4, "逆流勇士", 6, 6, "登场立即攻击一次，结束后存活则返回手牌，本场不再自动回归", "立即攻击两次"],
+[4, "逆流勇士", 6, 6, "烈毒。登场立即攻击一次，结束后存活则返回手牌，本场不再自动回归", "立即攻击两次"],
 [5, "鱼人帝王", 7, 8, "其他友方鱼人登场时，场上和手牌中的所有友方鱼人永久+2/+2。", "改为+4/+4"],
 [5, "深海巨兽", 8, 8, "在手牌时，每有友方鱼人登场，永久获得等同其星级的攻血", "两倍"],
 [5, "万潮召集者", 6, 7, "亡语：召唤三个不同手牌随从，空位不足时等待空位", "五个"],
@@ -336,7 +388,7 @@ accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
 paths.push('吹哨鱼人自带鱼苗，亡语可召唤任意星级的手牌鱼人。战斗中真身上场，战后还原原位置。')
 paths.push('中立随从不占四族商品位。战吼改造永久保留，出售后仍能领取延迟收益。原初融合怪同时属于四族。')
-const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱'}
+const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
  if([5,21,24,32,33,34,41,90].includes(id))tag='主动'
@@ -347,7 +399,7 @@ const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
 const names=defs.map(d=>d.name)
 function unit(id){
  const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
- for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31]}))if(ids.includes(id))u[k]=true
+ for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
@@ -423,15 +475,22 @@ function offerRound(p){
 ;
 let R=Math.random,pick=a=>a[Math.floor(R()*a.length)],players,m,round,foe,freeze,sel,busy,timer,last,rank,old
 let ghostMatch=false,difficulty=0,autoSim=false,handMode=false,hint='',pending=[],pendingGold=null
+const startingHealth=40
+const damageCap=t=>t<=3?4:t<=6?7:t<=9?10:t<=12?15:Infinity
+const stageRule='第 1–3、4–6、7–9、10–12 轮伤害上限依次为 4、7、10、15，第 13 轮起不限'
+function runeBonus(n){
+ const k=Math.floor(n/3)
+ return k*(k+1)/2
+}
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
 const powers=[
- '每个种族独立计数。每从手牌上阵 3 次，本局该族随从永久 +1/+1，可叠加。',
+ '每个种族独立计数。每从手牌上阵 3 次，该族永久加成依次增加 +1/+1、+2/+2、+3/+3，依此类推。',
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
  '数字为招募开始时敌方各族数量。指定种族，仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
- '每卖出一只有种族的随从，下轮商店同族随从额外 +2/+2，分族叠加。',
- '每买入 3 只元素，当前升星费用降低 3 金币。只按购买计数。',
+ '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
+ '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
  '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
  '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后，本轮未花过金币才能休整，立即结束招募并存钱到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
@@ -452,12 +511,12 @@ function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
-  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
+  snowDue:0,bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
  arrange(p.b)
- p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0
+ p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
@@ -480,7 +539,7 @@ function imprint(p,u,owned=true){
  if(p.hero!==0||u.core)return u
  const levels=u.levels??=[0,0,0,0]
  for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
-  const n=Math.floor(p.steps[t]/3)
+  const n=runeBonus(p.steps[t])
   if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
  }
  return u
@@ -497,12 +556,23 @@ function newOffer(p,neutral=false){
  buff(u,p.market+(nativeType(u,0)?p.heat:0))
  return imprint(p,u,false)
 }
-function stock(p,keep=false){
+function stock(p,keep=false,opening=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
  const missing=!p.pure&&!p.shop.some(u=>u.t===4)
  while(p.shop.length<count(p)-Number(missing))p.shop.push(newOffer(p))
  if(missing)p.shop.push(newOffer(p,true))
+ if(opening&&p.hero===5){
+  const invested=[0,1,2,3].filter(t=>p.bonus[t])
+  if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
+   const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
+   const v=unit(pick(poolTo(p.l).filter(d=>d.t===t)).id)
+   buff(v,p.market+(t===0?p.heat:0))
+   // A completely frozen shop keeps every card and gets a temporary extra offer.
+   if(i<0)p.shop.push(v)
+   else p.shop[i]=v
+  }
+ }
  for(let u of p.shop)for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
@@ -569,7 +639,7 @@ function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=2
+ if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
  if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
 }
 function cast(p,u){
@@ -691,17 +761,28 @@ function takeDiscovery(j){
  }
  return true
 }
+function snowDiscover(p){
+ while(p.snowDue&&!handFull(p)){
+  p.snowDue--
+  neutralDiscover(p,'snow',poolTo(5).filter(d=>d.t===0),v=>give(p,v))
+ }
+}
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
  spend(p,3);p.shop.splice(p.shop.indexOf(u),1)
  if(nativeType(u,0)){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
-  if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
+  if(p.hero===6&&++p.bought%3===0){
+   if(p.l===5){p.snowDue++;p.snowEarned++}
+   else{p.discount+=Math.min(3,p.c);p.c=Math.max(0,p.c-3)}
+  }
   for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
  }
  if(firstPrize(p,608))p.g++
- say(p,names[u.id]+' 已购买，拖到空位上阵。');give(p,u)
+ say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
+ give(p,u);snowDiscover(p)
  return true
 }
 function deploy(p,i,slot){
@@ -718,6 +799,7 @@ function cook(p,i){
   const choices=sample(poolTo(p.l),3).map(d=>unit(d.id))
   for(let k of ['a','h'])for(let u of choices)u[k]=p.pot.reduce((s,v)=>s+v[k],0)
   p.pot=[]
+  p.potReward=[choices[0].a,choices[0].h]
   if(cpu(p))give(p,difficulty?pick(choices):sortBy(choices,v=>value(p,v))[0])
   else pending=choices
  }
@@ -726,7 +808,7 @@ function change(p,i,keep){
  let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
  let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
  if(keep){u.a=v.a;u.h=v.h}
- p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
+ p.changed=names[v.id]+' → '+names[u.id];p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
@@ -955,13 +1037,31 @@ function neutralCry(p,u,id,b,put,grow){
 
 ;
 // Battle copies carry damage and spent keywords. Only grow writes through to the permanent unit.
+function heroYield(p,loot){
+ switch(p.hero){
+  case 0:return p.steps.map((n,t)=>n?tribes[t]+' +'+runeBonus(n)+' ('+n%3+'/3)':'').filter(Boolean).join(' · ')||'尚未上阵种族牌'
+  case 1:return p.rewound?'回溯 1 次 · 花费 1 金':'未回溯'
+  case 2:return p.used?'分配 '+p.charges+' 次 +1/+1':'未强化'
+  case 3:return p.potReward?'出锅 '+p.potReward.join('/'):'食材 '+p.pot.length+'/3'
+  case 4:return tribes[p.mark]+' · 获得 '+loot+' 张复制'
+  case 5:return '购入加成 +'+p.invested+'/+'+p.invested+' · 下轮投资 '+(p.invest.map((n,t)=>n?tribes[t]+' +'+n:'').filter(Boolean).join('、')||'无')
+  case 6:return '减费 '+p.discount+' 金 · 触发发现 '+p.snowEarned+' 次'
+  case 7:return p.changed||'未换形'
+  case 8:return round<3?'沉睡中':(round===3?'三星发现 ×2 · ':'')+'存下 '+p.bank+' 金'
+  default:return '无技能'
+ }
+}
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
- const make=src=>({...src,src,counts:{}})
+ const stats=[new Map(),new Map()],loot=[0,0]
+ const make=(src,s)=>{
+  if(record)stats[s].set(src,{id:src.id,z:src.z,a:src.a,h:src.h,dealt:0,taken:0,kills:0})
+  return {...src,src,counts:{}}
+ }
  for(let p of seats)arrange(p.b)
- const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.filter(v=>!v.core).map(make))
+ const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
@@ -970,7 +1070,7 @@ function duel(p,q,ghost=false){
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
  function produce(s,v){
   if(handFull(seats[s]))return
-  give(seats[s],v,true);hands[s].push(make(v));note(s,'获得'+name(v))
+  give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
   const b=teams[s]
@@ -1074,7 +1174,10 @@ function duel(p,q,ghost=false){
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
-  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
+  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
+   if(!handFull(a)){loot[1-s]++;note(1-s,'影猎手获得'+name(u))}
+   give(a,unit(u.id),true)
+  }
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
@@ -1151,10 +1254,24 @@ function duel(p,q,ghost=false){
    if(guard){cooperate(side,guard,x);note(side,name(guard)+' 援护'+name(x))}
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
-   if(dest.tough)dmg=Math.max(1,dmg-2)
-   if(shield)dest.shield=false
-   else{dest.h-=dmg;hurt.push([dest,y])}
-   let hit=shield?'破盾':'−'+dmg
+   if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
+   const actual=shield?0:Math.max(0,Math.min(before,dmg))
+   const poisoned=actual>0&&y.venom
+   if(shield&&dmg>0)dest.shield=false
+   if(actual){
+    dest.h-=dmg;hurt.push([dest,y])
+    if(poisoned){
+     y.venom=false;dest.h=0
+     note(1-side,name(y)+' 烈毒消灭'+name(dest))
+    }
+    if(record){
+     const source=stats[1-side].get(y.src)
+     source.dealt+=actual
+     stats[side].get(dest.src).taken+=actual
+     if(poisoned)source.kills++
+    }
+   }
+   let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
    hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
@@ -1198,6 +1315,14 @@ function duel(p,q,ghost=false){
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
   turn=1-turn
  }
+ // Snapshot permanent gains before post-combat triples change identities and stats.
+ const report=record?seats.map((seat,s)=>{
+  const kept=new Set([...seat.b,...seat.reserve])
+  const rows=Array.from(stats[s],([src,r])=>({...r,
+   attack:kept.has(src)?Math.max(0,src.a-r.a):0,
+   health:kept.has(src)?Math.max(0,src.h-r.h):0}))
+  return {rows,skill:heroYield(seat,loot[s]),hero:seat.hero}
+ }):null
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
   while(cpu(seat)&&seat.coreOffers.length){
@@ -1209,13 +1334,13 @@ function duel(p,q,ghost=false){
  frames.push(teams)
  const win=teams[0].length&&teams[1].length?-1:teams[0].length?0:teams[1].length?1:-1
  let damage=0
- if(win>=0){damage=Math.min(15,seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
+ if(win>=0){damage=Math.min(damageCap(round),seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
  else if(round>18){p.h-=5;seats[1].h-=5}
- return {frames,intro,win,damage,msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
+ return {frames,intro,win,damage,report,cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
 }
 
 ;
-function score(u){return u.a+u.h+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
+function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
 function value(p,u){
  let same=matches(p,u,p.focus)
  return score(u)+(same?9:0)+copies(p,u).filter(x=>x!==u).length*5+
@@ -1300,6 +1425,7 @@ function bot(p){
      (difficulty||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
  useSkills(p);deployAI()
+ if(p.snowDue){snowDiscover(p);deployAI()}
  if(p.h<=10||handFull(p)){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
@@ -1311,7 +1437,7 @@ function bot(p){
 function start(hero){
  if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
  const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
- players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:32,l:1,c:5,b:[]}))
+ players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:startingHealth,l:1,c:5,b:[]}))
  m=players[0];players.forEach((p,i)=>initHero(p,hero===9?9:i===0?hero:ids[i-1]))
  round=0;freeze=busy=false;last='';old=null;prep()
 }
@@ -1331,7 +1457,7 @@ function pairUp(){
 function prep(){
  round++;sel=null;hint=''
  for(let p of players)if(p.h>0){
-  newTurn(p);stock(p,p===m&&freeze);offerRound(p)
+  newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
  }
  freeze=false;pairUp()
  for(const [a,b,ghost] of [[m,foe,ghostMatch],...pairs]){
@@ -1806,6 +1932,7 @@ const sigils={
  guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
  wind:['风怒','#70fff2','M3 9H14C21 9 17 1 13 5M3 13H18C23 13 22 7 20 7M6 17H13C18 17 15 23 12 20'],
  reborn:['复生','#73ffba','M5 12A7 7 0 1 1 8 18M2 9 5 13 9 10M12 8V15M9 12H15'],
+ venom:['烈毒','#adff76','M12 2Q7 10 5 13A7 7 0 1 0 19 13Q17 9 12 2ZM9 15L11 17'],
  fragile:['脆弱','#ff8298','M9 4H4L7 12 4 16 10 21M15 4H20L17 12 20 16 14 21M14 3 9 12H14L11 19'],
  tough:['坚韧','#ffc68c','M12 3 20 8V16L12 21 4 16V8ZM12 8 16 11 12 16 8 11Z'],
  cleave:['顺劈','#ffa879','M3 17Q5 9 11 5L6 17ZM10 19Q12 11 18 7L13 19ZM17 19 21 12'],
@@ -1845,6 +1972,7 @@ function animateKeywords(el,at){
  if(el.querySelector('.crack')){
   for(const n of el.querySelectorAll('.aura-shield,.s-shield'))motion(n,[{opacity:1},{opacity:1,transform:'scale(1.09)',filter:'brightness(2)'},{opacity:0,transform:'scale(1.28)'}],265,at)
  }else pulseKeyword(el,'tough',at)
+ if(el.querySelector('.impact')?.textContent.includes('烈毒'))spark(el,'#adff76',at,16)
  if(el.dataset.cover)pulseKeyword(el,'cover',at)
  if(el.classList.contains('fallen')){
   pulseKeyword(el,'death',800)
@@ -1876,17 +2004,17 @@ function choose(){
  <div class=lobby><section><div><small class=over>暮星酒馆　/　四族试验场</small><h2>选择你的英雄</h2></div><i></i>
  <div class=level><small>7 名 AI</small>${['标准','轻松'].map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};choose()">${s}</button>`).join('')}</div></section>
  <div class=heroes>${heroes.slice(0,9).map((h,i)=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${h}</b><small>${['四族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
- <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · 72 张</button></small></section></div>`
+ <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · ${defs.length} 张</button></small></section></div>`
 }
 function help(){
  popup(`<h2>酒馆指南</h2>
- <p>与 7 名 AI 对战，32 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
+ <p>与 7 名 AI 对战，${startingHealth} 点生命，最后存活获胜。每轮基础金币增加 1，最多 10，普通余钱不结转。</p>
  <p>悬停或按住卡牌可查详情。开始移动即可拖拽。</p><p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色边框为中立随从。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>拖动商品头像到手牌，支付 3 金。再把手牌拖到阵容空位，战吼此时触发。拖动场上随从换位，拖回酒馆出售。点击也能查看详情和操作。战斗按七格站位，空格不压缩。</p>
  <p>场上最多 7 只。手牌与场上一起计算，按入手先后，每三张同名普通随从自动合成一张金卡回手。换位不改变顺序。战斗中凑齐的在战后合成。金卡保留三张的属性加成，首次从手牌上阵时从三张比当前酒馆高一星的不同随从中发现一张（最高五星），然后触发战吼。</p>
  <p>手牌最多10张，晶核也占位，单枚可拖到场上友方元素永久增加攻血。三枚自动发现不高于酒馆星级的元素，攻血取三枚总和，选中后加入手牌。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱随从在最后一次战死或被友方处决时永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>一至五星分别提供 3、4、4、5、5 个四族商品位，另有一个中立位。中立无固有种族，原初融合怪例外。金色中立基础身材翻倍，技能变化见图鉴。升二星和四星时立即上架一个新随从，保留原商品。已买走的空位等刷新或下轮补齐。</p><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
  <h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先攻击有嘲讽的随从，双方同时造成伤害。圣盾抵挡一次伤害。先结算亡语，再结算复生。召唤和复生最多补到 7 只。</p>
- <p>败者扣除胜者酒馆星级与剩余随从星级之和，封顶 15。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
- <h3>常用关键词</h3>${keywordRows(["战吼","亡语","风怒","脆弱","复生","圣盾","嘲讽"])}<button class=cta onclick="book()">浏览随从图鉴</button>`)
+ <p>败者扣除胜者酒馆星级与剩余随从星级之和，${stageRule}。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
+ <h3>常用关键词</h3>${keywordRows(["战吼","亡语","风怒","脆弱","烈毒","复生","圣盾","嘲讽"])}<button class=cta onclick="book()">浏览随从图鉴</button>`)
 }
 function entry(u,detail){
  const d=defs[u.id]
@@ -1948,13 +2076,13 @@ function heroBar(){
  const p=m,h=p.hero,u=p.b[sel],lock=p.used
  const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
  const extra=[
- tribes.slice(0,4).map((name,t)=>`<span style="color:${accents[t]}">${name} ${p.steps[t]%3}/3　+${Math.floor(p.steps[t]/3)}</span>`).join(''),
+ tribes.slice(0,4).map((name,t)=>`<span style="color:${accents[t]}">${name} ${p.steps[t]%3}/3　+${runeBonus(p.steps[t])}</span>`).join(''),
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
  tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',false,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
- '元素 '+p.bought%3+'/3',
+ (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
  btn(p.spent?'本轮已消费，无法休整':'休整 · 存 '+p.g+' 金','rest',!canRest(p)),''
  ][h]
@@ -2005,7 +2133,7 @@ function draw(){
  <div class=panel>
  ${m.rewards.length?'<section class=line>'+m.rewards.map(k=>'<button onclick="showPrize('+k+')">✦ '+prizeInfo(k)[0]+'</button>').join('')+'</section>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还需 '+(d.when-round)+' 轮':'手牌满，下轮再领')+'</div>').join('')}
- <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${count(m)}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
+ <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
  <section class=line><strong>阵容 ${m.b.length}/7</strong><button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>全货架 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}${m.grave?'<small>亡灵 +'+m.grave+' 攻</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
@@ -2014,6 +2142,7 @@ function draw(){
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
  <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+ snowDiscover(m)
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
@@ -2021,7 +2150,7 @@ function draw(){
  }
  if(!pending.length&&!m.offer.length&&m.coreOffers.length)pending=m.coreOffers[0]
  if(pending.length){
-  const title=pending===job?.cards?names[job.source]+' · 发现':pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  const title=pending===job?.cards?(job.source==='snow'?'雪芯 · 发现元素':names[job.source]+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
   popup('<h2>'+title+'</h2><p>选择一张加入手牌</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${names[u.id]}</button></div>`).join(''),true)
   return
  }
@@ -2122,6 +2251,7 @@ const gloss={
  坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
  冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
  解冻:'移除战斗冻结，可触发解冻相关技能。',
+ 烈毒:'每场战斗首次对随从造成正伤害时，消灭实际承伤者。反击也触发，破盾不消耗。顺劈只杀首个受伤目标，复生或回手不会重置。',
  脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
@@ -2317,7 +2447,7 @@ function showCard(el,priority){
   const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
   if(u.frozen)flags.push('冻结')
   const list=[...new Set([priority,...flags,...(abilities.replace(/<[^>]+>/g,'').match(terms)||[])].filter(Boolean))]
-  const primaries=['战吼','亡语','风怒','脆弱','圣盾','复生','嘲讽','坚韧','顺劈']
+  const primaries=['战吼','亡语','风怒','脆弱','烈毒','圣盾','复生','嘲讽','坚韧','顺劈']
   list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
   tip.style.setProperty('--edge',accents[u.t])
   tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${d.name}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>
@@ -2389,6 +2519,28 @@ function desc(f){
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　反击 '+a.text
 }
+function battlePanel(result){
+ const {report,win,frames}=result
+ if(!report)return ''
+ const title=r=>(r.z===2?'金·':'')+names[r.id]
+ function side({rows,hero,skill},i){
+  const sum=k=>rows.reduce((n,r)=>n+r[k],0)
+  const best=(k,label)=>{
+   const v=sortBy(rows,r=>r[k])[0]
+   return `<div class="leader ${k}">${v?.[k]?cardArt(v.id):'<i>—</i>'}<div><small>${label}</small><b>${v?.[k]?title(v):'暂无'}</b></div><strong>${v?.[k]||0}</strong></div>`
+  }
+  return `<div class="recap side${i}"><h3>${i?'敌方':'我方'} · ${heroes[hero]}</h3>
+   ${best('dealt','最高伤害')}${best('taken','最多承伤')}
+   <div class=gains>永久成长 <b>+${sum('attack')} / +${sum('health')}</b></div>
+   <div class=skillGain><small>英雄技能</small>${skill}</div>
+   ${sum('kills')?'<b class=toxic>烈毒消灭 '+sum('kills')+' 次</b>':''}</div>`
+ }
+ const pts=win<0||ghostMatch&&win===0?'':`<div class=contributors><b>${win?'敌方':'我方'}合击</b><span>酒馆 ★${[m,foe][win].l}</span>${frames.at(-1)[win].map(u=>`<span>${cardArt(u.id)}${title(u)} ★${u.l}</span>`).join('')}</div>`
+ return `${pts}<div class=recaps>${report.map(side).join('')}</div>
+ <details class=breakdown><summary>逐卡数据 · 伤害、承伤与成长</summary>
+ <p>只计实际伤害，不含破盾、溢出和烈毒消灭的剩余生命。永久成长统计战斗期间带回阵容或手牌的增益，不含粉碎的随从。</p>
+ ${report.map(({rows},i)=>`<table><thead><tr><th>${i?'敌方':'我方'}</th><th>伤害</th><th>承伤</th><th>永久攻/血</th></tr></thead><tbody>${sortBy(rows,r=>r.dealt).map(r=>`<tr><td>${title(r)}${r.kills?' ☠':''}</td><td>${r.dealt}</td><td>${r.taken}</td><td>+${r.attack}/+${r.health}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`
+}
 function show(n,auto=false){
 hideTip()
 clearTimeout(timer)
@@ -2396,16 +2548,16 @@ let {frames,before,win,damage,out}=replay,total=frames.length-1
 pos=Math.max(0,Math.min(total,n))
 let finale=pos===total&&auto&&(win>=0||round>18),done=pos===total&&!finale,f=frames[pos],end=m.h<=0||rank===1
 playing=auto&&!done
-let hp=p=>Math.max(0,done?p.h:before[p.i])
+let hp=p=>ghostMatch&&p===foe?0:Math.max(0,done?p.h:before[p.i])
 let side=(p,k)=>`<section>${heroArt(p.hero)} ${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${hp(p)}</span><i></i>★ ${p.l}　存活 ${f[k].filter(x=>x.h>0).length}</section>`
 let row=k=>`<div class="row team">${cards(f[k])}</div>`
 let survivors=frames[total][win],winner=[m,foe][win]
-let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>15?'（已封顶）':''}`
+let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>replay.cap?'（本轮上限 '+replay.cap+'）':''}`
 if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['本轮胜利','本轮落败'][win]||'本轮平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
-<p>${detail}</p>${win<0?'':'<b>幸存 · '+survivors.map(x=>names[x.id]+' ★'+x.l).join('、')+'</b>'}
+<p>${detail}</p>${battlePanel(replay)}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
@@ -2471,7 +2623,7 @@ function heroHit(detail){
  const face=(p,k)=>{
   let hurt=(draw||k!==win)&&!(k===1&&ghostMatch)
   return `<div class="duelist ${hurt?'wounded':''}"><div class=face>${heroArt(p.hero)}${hurt?'<strong>−'+(draw?5:damage)+'</strong>':''}</div>
-  <b>${p.n}${k&&ghostMatch?'的镜像':''}</b><div class=life><span style="width:${before[p.i]/32*100}%" data-left="${Math.max(0,p.h)/32*100}%"></span></div>
+  <b>${p.n}${k&&ghostMatch?'的镜像':''}</b><div class=life><span style="width:${before[p.i]/startingHealth*100}%" data-left="${Math.max(0,p.h)/startingHealth*100}%"></span></div>
   <span class=hp>♥ ${before[p.i]}${hurt?'<b class=after> → '+Math.max(0,p.h)+'</b>':''}</span></div>`
  }
  app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · 英雄结算</header>

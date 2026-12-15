@@ -1,14 +1,21 @@
 let R=Math.random,pick=a=>a[Math.floor(R()*a.length)],players,m,round,foe,freeze,sel,busy,timer,last,rank,old
 let ghostMatch=false,difficulty=0,autoSim=false,handMode=false,hint='',pending=[],pendingGold=null
+const startingHealth=40
+const damageCap=t=>t<=3?4:t<=6?7:t<=9?10:t<=12?15:Infinity
+const stageRule='第 1–3、4–6、7–9、10–12 轮伤害上限依次为 4、7、10、15，第 13 轮起不限'
+function runeBonus(n){
+ const k=Math.floor(n/3)
+ return k*(k+1)/2
+}
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
 const powers=[
- '每个种族独立计数。每从手牌上阵 3 次，本局该族随从永久 +1/+1，可叠加。',
+ '每个种族独立计数。每从手牌上阵 3 次，该族永久加成依次增加 +1/+1、+2/+2、+3/+3，依此类推。',
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
  '数字为招募开始时敌方各族数量。指定种族，仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
- '每卖出一只有种族的随从，下轮商店同族随从额外 +2/+2，分族叠加。',
- '每买入 3 只元素，当前升星费用降低 3 金币。只按购买计数。',
+ '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
+ '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
  '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
  '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后，本轮未花过金币才能休整，立即结束招募并存钱到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
@@ -29,12 +36,12 @@ function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
-  bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
+  snowDue:0,bought:0,elementCount:0,free:0,grave:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
  arrange(p.b)
- p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0
+ p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
@@ -57,7 +64,7 @@ function imprint(p,u,owned=true){
  if(p.hero!==0||u.core)return u
  const levels=u.levels??=[0,0,0,0]
  for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
-  const n=Math.floor(p.steps[t]/3)
+  const n=runeBonus(p.steps[t])
   if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
  }
  return u
@@ -74,12 +81,23 @@ function newOffer(p,neutral=false){
  buff(u,p.market+(nativeType(u,0)?p.heat:0))
  return imprint(p,u,false)
 }
-function stock(p,keep=false){
+function stock(p,keep=false,opening=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
  const missing=!p.pure&&!p.shop.some(u=>u.t===4)
  while(p.shop.length<count(p)-Number(missing))p.shop.push(newOffer(p))
  if(missing)p.shop.push(newOffer(p,true))
+ if(opening&&p.hero===5){
+  const invested=[0,1,2,3].filter(t=>p.bonus[t])
+  if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
+   const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
+   const v=unit(pick(poolTo(p.l).filter(d=>d.t===t)).id)
+   buff(v,p.market+(t===0?p.heat:0))
+   // A completely frozen shop keeps every card and gets a temporary extra offer.
+   if(i<0)p.shop.push(v)
+   else p.shop[i]=v
+  }
+ }
  for(let u of p.shop)for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
@@ -146,7 +164,7 @@ function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=2
+ if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
  if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
 }
 function cast(p,u){
@@ -268,17 +286,28 @@ function takeDiscovery(j){
  }
  return true
 }
+function snowDiscover(p){
+ while(p.snowDue&&!handFull(p)){
+  p.snowDue--
+  neutralDiscover(p,'snow',poolTo(5).filter(d=>d.t===0),v=>give(p,v))
+ }
+}
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
  spend(p,3);p.shop.splice(p.shop.indexOf(u),1)
  if(nativeType(u,0)){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
-  if(p.hero===6&&++p.bought%3===0)p.c=Math.max(0,p.c-3)
+  if(p.hero===6&&++p.bought%3===0){
+   if(p.l===5){p.snowDue++;p.snowEarned++}
+   else{p.discount+=Math.min(3,p.c);p.c=Math.max(0,p.c-3)}
+  }
   for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
  }
  if(firstPrize(p,608))p.g++
- say(p,names[u.id]+' 已购买，拖到空位上阵。');give(p,u)
+ say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
+ give(p,u);snowDiscover(p)
  return true
 }
 function deploy(p,i,slot){
@@ -295,6 +324,7 @@ function cook(p,i){
   const choices=sample(poolTo(p.l),3).map(d=>unit(d.id))
   for(let k of ['a','h'])for(let u of choices)u[k]=p.pot.reduce((s,v)=>s+v[k],0)
   p.pot=[]
+  p.potReward=[choices[0].a,choices[0].h]
   if(cpu(p))give(p,difficulty?pick(choices):sortBy(choices,v=>value(p,v))[0])
   else pending=choices
  }
@@ -303,7 +333,7 @@ function change(p,i,keep){
  let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
  let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
  if(keep){u.a=v.a;u.h=v.h}
- p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
+ p.changed=names[v.id]+' → '+names[u.id];p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))

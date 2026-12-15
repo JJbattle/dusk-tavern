@@ -1,4 +1,4 @@
-function score(u){return u.a+u.h+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
+function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
 function value(p,u){
  let same=matches(p,u,p.focus)
  return score(u)+(same?9:0)+copies(p,u).filter(x=>x!==u).length*5+
@@ -83,6 +83,7 @@ function bot(p){
      (difficulty||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
  useSkills(p);deployAI()
+ if(p.snowDue){snowDiscover(p);deployAI()}
  if(p.h<=10||handFull(p)){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
@@ -94,7 +95,7 @@ function bot(p){
 function start(hero){
  if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
  const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
- players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:32,l:1,c:5,b:[]}))
+ players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:startingHealth,l:1,c:5,b:[]}))
  m=players[0];players.forEach((p,i)=>initHero(p,hero===9?9:i===0?hero:ids[i-1]))
  round=0;freeze=busy=false;last='';old=null;prep()
 }
@@ -114,7 +115,7 @@ function pairUp(){
 function prep(){
  round++;sel=null;hint=''
  for(let p of players)if(p.h>0){
-  newTurn(p);stock(p,p===m&&freeze);offerRound(p)
+  newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
  }
  freeze=false;pairUp()
  for(const [a,b,ghost] of [[m,foe,ghostMatch],...pairs]){
