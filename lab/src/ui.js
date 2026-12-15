@@ -239,7 +239,7 @@ function targetDialog(job){
 function resolveTarget(i,mode){
  const job=m.prompts.shift()
  info.close()
- if(job.source===61)returnFriend(m,job.actor,job.valid[i])
+ if(job.source===61)returnFriend(m,job.actor,job.valid[i],61)
  else neutralTarget(m,job.source,job.valid[i],mode)
  sel=null;draw()
 }

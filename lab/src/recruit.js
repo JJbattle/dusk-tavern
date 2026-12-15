@@ -149,9 +149,9 @@ function stars(p){
  p.used=true;p.g-=2
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
-const canReturn=(u,v)=>v!==u&&v?.z===1
-function returnFriend(p,u,v){
- if(!canReturn(u,v)||!p.b.includes(v)||handFull(p))return false
+const canReturn=(u,v,skill=u.id)=>v!==u&&v?.z===1&&(skill!==61||nativeType(v,3))
+function returnFriend(p,u,v,skill=u.id){
+ if(!canReturn(u,v,skill)||!p.b.includes(v)||handFull(p))return false
  p.b.splice(p.b.indexOf(v),1)
  delete v.slot
  delete v.handSlot
@@ -163,12 +163,12 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
  if(has(u,61)){
-  const valid=b.filter(v=>canReturn(u,v))
+  const valid=b.filter(v=>canReturn(u,v,61))
   if(combatReturn){if(valid.length)combatReturn(pick(valid))}
   else if(valid.length&&!handFull(p)){
-   if(cpu(p))returnFriend(p,u,returnPriority(valid)[0])
+   if(cpu(p))returnFriend(p,u,returnPriority(valid)[0],61)
    else p.prompts.push({source:61,actor:u,valid})
-  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他非金色友军可回手。')
+  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他非金色友方鱼人可回手。')
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
@@ -374,7 +374,7 @@ const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
- if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v))
+ if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
@@ -387,7 +387,7 @@ function activate(p,u,id,list,opts=[]){
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  p.g-=cost(p,id);u.used.push(id)
- if(id===63){returnFriend(p,u,v);return}
+ if(id===63){returnFriend(p,u,v,63);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b
   zone.splice(zone.indexOf(v),1);buff(u,v.a,v.h)
