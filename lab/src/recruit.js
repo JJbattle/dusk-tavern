@@ -42,7 +42,7 @@ function signal(p,u,label,meal){
 const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -270,6 +270,10 @@ function arrange(b,reset=false){
  b.sort((x,y)=>x.slot-y.slot)
 }
 function gild(p,u,t,place){
+  if(!cpu(p)){
+   p.triples.push('金色'+names[u.id]+' · '+place)
+   ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
+  }
   u.z=2;u.tripleReward=true
   for(let k of ['a','h'])u[k]=Math.max(1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
@@ -278,7 +282,6 @@ function gild(p,u,t,place){
    if(v.diving)u.diving=true
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
-  if(!cpu(p))p.triples.push('金色'+names[u.id]+' · '+place)
 }
 function acquire(p,u){
  u.acquired??=++p.serial
