@@ -3,6 +3,32 @@ const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" a
 const levels=['标准','轻松','挑战']
 const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
 function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(window.parent!==window||location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
+let tripleAnimating=false,tripleTimer=0
+function finishTripleAnimation(){
+ if(!tripleAnimating)return
+ clearTimeout(tripleTimer)
+ document.querySelector('.tripleStage')?.remove()
+ tripleAnimating=false
+ draw()
+}
+function playTripleAnimation(event){
+ tripleAnimating=true
+ const cards=(event.cards||[]).slice(0,3)
+ const stage=document.createElement('div')
+ stage.className='tripleStage'
+ stage.setAttribute('role','dialog')
+ stage.setAttribute('aria-label',event.name+'三连合成动画')
+ stage.innerHTML=`<div class='tripleScene'>
+  <div class='tripleHeading'>三连合成</div>
+  <div class='tripleSub'>三张普通随从正在汇聚</div>
+  <div class='tripleSources'>${cards.map((v,i)=>`<div class='tripleSource' style='--source-index:${i}'><span>${'★'.repeat(v.tier||event.tier||1)}</span>${cardArt(v.id)}<b>${v.name||names[v.id]}</b></div>`).join('')}</div>
+  <div class='tripleBurst' aria-hidden='true'>✦</div>
+  <div class='tripleGoldCard'><span class='tripleGoldLabel'>GOLDEN · 金色</span>${cardArt(event.id)}<strong>${event.name||names[event.id]}</strong><small>三连完成</small></div>
+  <button class='tripleSkip' onclick='finishTripleAnimation()'>跳过动画</button>
+ </div>`
+ document.body.append(stage)
+ tripleTimer=setTimeout(finishTripleAnimation,1550)
+}
 function popup(s,force=false,wide=false){
  info.className=wide?'wide':''
  info.innerHTML=(force?'':'<button class="close" aria-label="关闭" onclick="info.close()">×</button>')+s
@@ -133,7 +159,8 @@ function cards(a,shop=false){
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ const giantProgress=!shop&&a===m.b&&u.id===12?`<span class="giantProgress" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6"><small>元素买卖 ${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':'阵亡')+"</span>":""}<strong>${d.name}</strong><small>${tribes[u.t]}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -175,6 +202,7 @@ function chooseShape(j,keep){
  info.close();draw()
 }
 function draw(){
+ if(tripleAnimating)return
  if(m.shape){
   const {v,choices}=m.shape
   return popup('<h2>换形 · '+choices[0].l+'星三选一</h2><p>替换'+names[v.id]+'，不触发战吼</p>'+choices.map((w,j)=>'<div class=entry>'+entry(w,false)+'<button onclick="chooseShape('+j+',true)">保留 '+v.a+'/'+v.h+'</button><button class=cta onclick="chooseShape('+j+',false)">使用 '+w.a+'/'+w.h+'</button></div>').join(''),true)
@@ -214,6 +242,10 @@ function draw(){
  previewStitch(m.b)
  showSignals(pendingSignals.get(m)||[])
  pendingSignals.delete(m)
+ if(m.tripleFx?.length){
+  if(reduced())m.tripleFx.length=0
+  else{playTripleAnimation(m.tripleFx.shift());return}
+ }
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
