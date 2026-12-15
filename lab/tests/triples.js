@@ -68,3 +68,15 @@ assert(deploy(m,0,1))
 assert.equal(m.reserve.length,10)
 assert.equal(m.reserve.at(-1).l,2)
 console.log('triple rewards ok')
+
+// Human-facing merge events carry the three source cards for the UI animation.
+autoSim=false
+m={triples:[],tripleFx:[]}
+const mergeCards=[unit(55),unit(55),unit(55)]
+gild(m,mergeCards[2],mergeCards.slice(0,2),'已入手')
+assert.equal(m.tripleFx.length,1)
+assert.deepEqual(m.tripleFx[0].cards.map(v=>v.id),[55,55,55])
+assert.equal(m.tripleFx[0].name,names[55])
+assert.equal(m.tripleFx[0].place,'已入手')
+assert.equal(mergeCards[2].z,2)
+console.log('triple animation event ok')
