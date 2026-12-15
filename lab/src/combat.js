@@ -68,7 +68,13 @@ function duel(p,q,ghost=false){
     if(has(v,58))grow(u,v.z)
     if(has(v,62))for(let w of hand)if(nativeType(w,3))grow(w,v.z)
     if(has(v,68))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
-    if(back&&has(v,65))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,4*v.z)
+    if(has(v,65)){
+     const pool=['shield','wind','tough','guard','cleave','venom'].filter(k=>!u[k]&&!(k==='venom'&&u.venomSpent))
+     for(const k of sample(pool,v.z)){
+      u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
+     }
+     if(back)for(let w of [...b,...hand])if(nativeType(w,3))grow(w,4*v.z)
+    }
    }
   }
   let reps=1+skill(s,71).reduce((n,v)=>n+(u===v?0:v.z),0)
@@ -223,7 +229,7 @@ function duel(p,q,ghost=false){
    if(actual){
     dest.h-=dmg;hurt.push([dest,y])
     if(poisoned){
-     y.venom=false;dest.h=0
+     y.venom=false;y.venomSpent=true;dest.h=0
      note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(record){

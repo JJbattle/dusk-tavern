@@ -52,7 +52,7 @@ function newTurn(p){
   while(p.wakeLeft){
    const choices=wakeChoices()
    if(!cpu(p)){pending=choices;break}
-   give(p,sortBy(choices,v=>value(p,v))[0])
+   give(p,sortBy(choices,v=>wakeValue(p,v))[0])
    p.wakeLeft--
   }
  }
@@ -75,9 +75,19 @@ function tribePlay(p,u){
  for(let x of [...p.b,...p.reserve])imprint(p,x)
  for(let x of p.shop)imprint(p,x,false)
 }
+// Relative supply per card. Purchases do not deplete other players' shops.
+const supply=[0,15,15,13,11,9]
+function shopUnit(level,eligible){
+ const pool=poolTo(level).filter(eligible).sort((a,b)=>b.l-a.l)
+ let ticket=R()*pool.reduce((n,d)=>n+supply[d.l],0)
+ for(const d of pool){
+  ticket-=supply[d.l]
+  if(ticket<0)return unit(d.id)
+ }
+ return unit(pool[0].id)
+}
 function newOffer(p,neutral=false){
- const tier=R()<.38?p.l:1+Math.floor(R()*p.l)
- const u=unit(pick(tierPool(tier).filter(d=>p.pure?d.t===p.focus:(d.t===4)===neutral)).id)
+ const u=shopUnit(p.l,d=>p.pure?d.t===p.focus:(d.t===4)===neutral)
  buff(u,p.market+(nativeType(u,0)?p.heat:0))
  return imprint(p,u,false)
 }
@@ -91,7 +101,7 @@ function stock(p,keep=false,opening=false){
   const invested=[0,1,2,3].filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
-   const v=unit(pick(poolTo(p.l).filter(d=>d.t===t)).id)
+   const v=shopUnit(p.l,d=>d.t===t)
    buff(v,p.market+(t===0?p.heat:0))
    // A completely frozen shop keeps every card and gets a temporary extra offer.
    if(i<0)p.shop.push(v)
@@ -193,7 +203,7 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
   const valid=b.filter(v=>canReturn(u,v,61))
   if(combatReturn){if(valid.length)combatReturn(pick(valid))}
   else if(valid.length&&!handFull(p)){
-   if(cpu(p))returnFriend(p,u,returnPriority(valid)[0],61)
+   if(cpu(p))returnFriend(p,u,bounceTarget(p,valid),61)
    else p.prompts.push({source:61,actor:u,valid})
   }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他非金色友方鱼人可回手。')
  }
@@ -338,7 +348,7 @@ function change(p,i,keep){
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
 const isElement=(p,u)=>matches(p,u,0)
-const element=(l,shop=false)=>unit(pick(poolTo(l).filter(d=>shop?!d.t:nativeType(d,0))).id)
+const element=(l,shop=false)=>shop?shopUnit(l,d=>d.t===0):unit(pick(poolTo(l).filter(d=>nativeType(d,0))).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
