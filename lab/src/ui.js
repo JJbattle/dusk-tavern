@@ -225,6 +225,12 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
+ if(id===69){
+  return options('吞噬后巨兽移至该商品格，买回需 3 金。刷新会失去它',targets(m,u,id),v=>
+   '第 '+(m.shop.indexOf(v)+1)+' 格 · 吞噬后 '+(u.a+v.a*u.z)+'/'+(u.h+v.h*u.z)+entry(v,false),1,list=>{
+    activate(m,u,id,list);sel=null;draw()
+   })
+ }
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
   return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{

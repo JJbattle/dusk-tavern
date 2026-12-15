@@ -43,7 +43,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve,...p.shop])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -431,9 +431,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:0,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
+ if(id===69)return p.shop.slice()
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -448,6 +449,16 @@ function activate(p,u,id,list,opts=[]){
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  spend(p,cost(p,id));u.used.push(id)
+ if(id===69){
+  const slot=p.shop.indexOf(v)
+  buff(u,v.a*z,v.h*z)
+  p.b.splice(p.b.indexOf(u),1)
+  delete u.slot
+  delete u.acquired
+  p.shop[slot]=u
+  say(p,names[u.id]+' 已进入酒馆第 '+(slot+1)+' 格，花 3 金买回或冻结保留。')
+  return
+ }
  if(id===63){returnFriend(p,u,v,63);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b

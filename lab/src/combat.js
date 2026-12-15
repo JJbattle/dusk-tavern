@@ -110,7 +110,6 @@ function duel(p,q,ghost=false){
    if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
    for(let v of hand){
     if(has(v,55))grow(v,v.z)
-    if(has(v,69))grow(v,u.l*v.z)
    }
    for(let v of b)if(v!==u){
     if(has(v,58))grow(u,v.z)
@@ -183,13 +182,12 @@ function duel(p,q,ghost=false){
     if(teams[s].length<7)play(s,v,u.reborn?positions.find(k=>k!==u.slot&&!atSlot(teams[s],k)):u.slot)
    }
   }
-  if(has(u,47)){
-   const right=live(s).at(-1)
-   if(right!==u&&alive(s,right))repeat(u.z,()=>actions.push(()=>{
-    if(!alive(s,right)||right.frozen||!live(1-s).length)return
-    cooperate(s,u,right);attack(s,right,false,'鹦鹉')
-   }))
-  }
+  if(has(u,47))repeat(u.z,()=>actions.push(()=>{
+   if(!live(1-s).length)return
+   const ally=pick(live(s).filter(v=>v!==u&&!v.frozen))
+   if(!ally)return
+   cooperate(s,u,ally);attack(s,ally,false,'鹦鹉')
+  }))
  }
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
@@ -265,7 +263,13 @@ function duel(p,q,ghost=false){
   if(natural&&has(u,38)&&a.at(-1)!==u){
    depth++;assist(s,u,a.at(-1),u.z);depth--
   }
+  const lion=natural&&has(u,45)
+  if(lion&&alive(s,u)&&b.length){
+   depth++;assist(s,u,adjacent(a,u,-1),1);depth--
+  }
   if((!fromHand&&!alive(s,u))||!b.length)return
+  const defender=lion&&adjacent(a,u,1)
+  if(defender)freezeUnit(s,defender)
   if(!fromHand&&has(u,8)){
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
@@ -286,13 +290,13 @@ function duel(p,q,ghost=false){
    // Route each packet once. A shared head cannot trigger cooperation for each segment.
    const chain=groups.get(x)
    const tail=chain?.findLast(w=>alive(side,w))
-   const guard=chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
+   const guard=x===u&&defender?defender:chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const dest=guard||x
    if(guard&&y.a>0){
     cooperate(side,guard,x)
-    note(side,chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+    note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
    }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
@@ -346,9 +350,6 @@ function duel(p,q,ghost=false){
   }
   if(record)notes=[]
   resolveFreezes()
-  if(natural&&has(u,45)&&alive(s,u)&&b.length&&a.at(-1)!==u){
-   depth++;assist(s,u,a.at(-1),1);depth--
-  }
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)

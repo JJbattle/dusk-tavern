@@ -31,9 +31,9 @@ for(const z of [1,2]){
  assert.equal(d.frames[0].hits[0].name,names[53])
  assert.equal(m.b[0].a,defs[13].a+8*z)
 }
-let d=duelWith([unit(45),unit(1),unit(43)],[],[foeCard(1,11)])
-assert.deepEqual(d.frames.slice(0,2).map(f=>f.hits[0].name),[45,43].map(i=>names[i]))
-assert(d.frames.at(-1)[0][2].frozen)
+let d=duelWith([unit(45),unit(1),unit(43)],[],[foeCard(3,6)])
+assert.equal(d.frames[0][0][1].h,unit(1).h-2)
+assert(d.frames[0][0][1].frozen&&!d.frames[0][0][2].frozen)
 d=duelWith([unit(38)],[],[foeCard(1,3)],.75)
 assert.equal(d.frames.length,2)
 assert(!d.frames.at(-1)[0][0].frozen)

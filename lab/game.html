@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797320417751"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797322674842"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -355,9 +355,9 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [3, "群鸣鸟", 4, 4, "每次协同作战时，双方永久+2/+2。", "+4/+4"],
 [3, "裂牙虎", 5, 4, "主动攻击后永久+2/+1", "+4/+2"],
 [3, "唤魂鸮", 3, 6, "战斗开始时，使一个友方亡语随从获得复生", "两个"],
-[4, "领群狮", 6, 6, "协击。攻击后，让队列最右侧友军攻击一次，随后冻结它。", "效果不变"],
+[4, "领群狮", 6, 6, "协击。主动攻击时，左邻先攻击并冻结，右邻冻结并协防，替自身承受本次反击。", "效果不变"],
 [4, "铁背犀", 4, 9, "坚韧。援护。每当左邻将受伤时，替它承伤。", "效果不变"],
-[4, "拟声鹦鹉", 5, 5, "烈毒。亡语：令队列最右侧友军立即攻击一次。", "触发两次"],
+[4, "拟声鹦鹉", 5, 5, "烈毒。亡语：令随机一个未冻结的其他友军立即攻击一次。", "触发两次，每次重新随机"],
 [4, "猎隼", 5, 4, "其他友军攻击不高于自身时，本场加上自身攻击", "加上自身双倍攻击"],
 [4, "雪原猞猁", 6, 7, "其他友军解冻时，使其获得本场圣盾", "效果不变"],
 [5, "百兽之王", 9, 9, "每次协同作战时，所有场上友军永久+4/+4。", "+8/+8"],
@@ -379,7 +379,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [4, "捕鱼大师", 5, 5, "亡语：随机获得一个不高于当前酒馆等级的鱼人。", "获得两个"],
 [4, "逆流勇士", 6, 6, "烈毒。登场立即攻击一次，结束后存活则返回手牌，本场不再自动回归", "立即攻击两次"],
 [5, "鱼人帝王", 7, 8, "其他友方鱼人登场时，场上和手牌中的所有友方鱼人永久+2/+2。", "改为+4/+4"],
-[5, "深海巨兽", 8, 8, "在手牌时，每有友方鱼人登场，永久获得等同其星级的攻血", "两倍"],
+[5, "深海巨兽", 8, 8, "触发（0费）：吞噬一个酒馆随从，永久获得其攻血，自己移到该商品格。买回需3金。", "获得双倍攻血"],
 [5, "万潮召集者", 6, 7, "亡语：手牌随从从左到右各攻击一次，不登场，不受反击。", "攻击两轮"],
 [5, "洄游先知", 5, 9, "每当一张鱼人牌进入你的手牌，场上和手牌中的所有友方鱼人永久+4/+4。", "改为永久+8/+8"],
 [1, "矛盾大师", 2, 2, "战吼：选择一个其他友方随从。已有嘲讽则移除嘲讽并获得+2/+0，否则获得嘲讽和+0/+2。", "效果不变"],
@@ -412,7 +412,7 @@ paths.push('中立随从不占四族商品位。战吼改造永久保留，出�
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
- if([5,21,24,32,33,34,41,90].includes(id))tag='主动'
+ if([5,21,24,32,33,34,41,69,90].includes(id))tag='主动'
  if(id===63)tag="主动"
  if(id===54||id===61)tag="战吼·亡语"
  return {id,l,name,a,h,normal,gold,t:Math.min(4,Math.floor(id/18)),tag}
@@ -539,7 +539,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve,...p.shop])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
  if(p.hero===2)p.charges+=p.l
@@ -927,9 +927,10 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28))buff(u,4*v.z)
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:0,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
+ if(id===69)return p.shop.slice()
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -944,6 +945,16 @@ function activate(p,u,id,list,opts=[]){
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  spend(p,cost(p,id));u.used.push(id)
+ if(id===69){
+  const slot=p.shop.indexOf(v)
+  buff(u,v.a*z,v.h*z)
+  p.b.splice(p.b.indexOf(u),1)
+  delete u.slot
+  delete u.acquired
+  p.shop[slot]=u
+  say(p,names[u.id]+' 已进入酒馆第 '+(slot+1)+' 格，花 3 金买回或冻结保留。')
+  return
+ }
  if(id===63){returnFriend(p,u,v,63);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b
@@ -1196,7 +1207,6 @@ function duel(p,q,ghost=false){
    if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
    for(let v of hand){
     if(has(v,55))grow(v,v.z)
-    if(has(v,69))grow(v,u.l*v.z)
    }
    for(let v of b)if(v!==u){
     if(has(v,58))grow(u,v.z)
@@ -1269,13 +1279,12 @@ function duel(p,q,ghost=false){
     if(teams[s].length<7)play(s,v,u.reborn?positions.find(k=>k!==u.slot&&!atSlot(teams[s],k)):u.slot)
    }
   }
-  if(has(u,47)){
-   const right=live(s).at(-1)
-   if(right!==u&&alive(s,right))repeat(u.z,()=>actions.push(()=>{
-    if(!alive(s,right)||right.frozen||!live(1-s).length)return
-    cooperate(s,u,right);attack(s,right,false,'鹦鹉')
-   }))
-  }
+  if(has(u,47))repeat(u.z,()=>actions.push(()=>{
+   if(!live(1-s).length)return
+   const ally=pick(live(s).filter(v=>v!==u&&!v.frozen))
+   if(!ally)return
+   cooperate(s,u,ally);attack(s,ally,false,'鹦鹉')
+  }))
  }
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
@@ -1351,7 +1360,13 @@ function duel(p,q,ghost=false){
   if(natural&&has(u,38)&&a.at(-1)!==u){
    depth++;assist(s,u,a.at(-1),u.z);depth--
   }
+  const lion=natural&&has(u,45)
+  if(lion&&alive(s,u)&&b.length){
+   depth++;assist(s,u,adjacent(a,u,-1),1);depth--
+  }
   if((!fromHand&&!alive(s,u))||!b.length)return
+  const defender=lion&&adjacent(a,u,1)
+  if(defender)freezeUnit(s,defender)
   if(!fromHand&&has(u,8)){
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
@@ -1372,13 +1387,13 @@ function duel(p,q,ghost=false){
    // Route each packet once. A shared head cannot trigger cooperation for each segment.
    const chain=groups.get(x)
    const tail=chain?.findLast(w=>alive(side,w))
-   const guard=chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
+   const guard=x===u&&defender?defender:chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const dest=guard||x
    if(guard&&y.a>0){
     cooperate(side,guard,x)
-    note(side,chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+    note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
    }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
@@ -1432,9 +1447,6 @@ function duel(p,q,ghost=false){
   }
   if(record)notes=[]
   resolveFreezes()
-  if(natural&&has(u,45)&&alive(s,u)&&b.length&&a.at(-1)!==u){
-   depth++;assist(s,u,a.at(-1),1);depth--
-  }
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
@@ -1496,7 +1508,7 @@ function planValue(p,u){
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
-  if([60,67,69].includes(u.id)&&p.b.some(caller))n+=9
+  if([60,67].includes(u.id)&&p.b.some(caller))n+=9
  }
  if(p.hero===5&&p.shop.includes(u)&&nativeType(u,p.focus)){
   if(p.bonus[p.focus])n+=5
@@ -1515,7 +1527,7 @@ const returnPriority=list=>sortBy(list,v=>(reusableCry(v)?1000:0)+(has(v,60)||ha
 function bounceTarget(p,list){
  if(!fishPlan(p))return returnPriority(list)[0]
  // Replay a useful battlecry or load a combat entry effect without bouncing an engine.
- return sortBy(list,v=>(reusableCry(v)?100:0)+([60,67,69].includes(v.id)?50:0)
+ return sortBy(list,v=>(reusableCry(v)?100:0)+([60,67].includes(v.id)?50:0)
    -(engine(v)?200:0)-score(v)*.05)[0]
 }
 function wakeValue(p,u){
@@ -1537,8 +1549,15 @@ function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
   if(id===63){
-   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&[60,67,69].includes(v.id))
+   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&[60,67].includes(v.id))
    list=[bounceTarget(p,candidates)].filter(Boolean)
+  }
+  if(id===69){
+   if(p.g>=3&&!handFull(p)&&list.length){
+    activate(p,u,id,[sortBy(list,v=>v.a+v.h)[0]])
+    if(p.shop.includes(u))buy(p,u)
+   }
+   continue
   }
   if(id===90)list=sortBy(p.shop,score)
   if(![41,24,34,63,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
@@ -1590,6 +1609,7 @@ function bot(p){
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
+  if(u.id===69)return false
   if(u.id===64&&p.b.some(v=>v.l>u.l))return true
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){
@@ -1597,9 +1617,9 @@ function bot(p){
    const calls=p.b.filter(caller)
    if(!calls.length)return false
    const capacity=Math.min(p.b.length<5?1:3,calls.length+(calls.some(v=>v.id===70)?2:0))
-   if(p.b.length<6&&![55,60,67,69].includes(u.id))return false
+   if(p.b.length<6&&![55,60,67].includes(u.id))return false
    const candidates=[...new Set([...fish(p),u])].filter(v=>!engine(v)&&!caller(v)&&!reusableCry(v)&&!v.tripleReward)
-   const priority=sortBy(candidates,v=>score(v)+([60,67,69].includes(v.id)?30:0))
+   const priority=sortBy(candidates,v=>score(v)+([60,67].includes(v.id)?30:0))
    return priority.slice(0,capacity).includes(u)
   }
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
@@ -1682,10 +1702,19 @@ function bot(p){
     has(v,36)||has(v,46)||has(v,51)?2:has(v,50)||has(v,30)?0:3
   p.b=sortBy(p.b,rank)
  }
- if(p.focus===2&&difficulty!==1&&p.b.some(v=>[38,45,47].includes(v.id))){
+ if(p.focus===2&&difficulty!==1&&p.b.some(v=>v.id===38)){
   const candidates=p.b.filter(v=>![38,45,47,53,42,50,49,36,46,51].includes(v.id))
   const striker=sortBy(candidates,v=>v.a*(v.cleave?2:1)+(v.shield?5:0))[0]
   if(striker){p.b.splice(p.b.indexOf(striker),1);p.b.push(striker)}
+ }
+ if(p.focus===2&&difficulty!==1&&p.b.length>=3){
+  const lion=p.b.find(v=>v.id===45)
+  if(lion){
+   const others=p.b.filter(v=>v!==lion)
+   const left=sortBy(others,v=>v.a*(v.cleave?2:1))[0]
+   const right=sortBy(others.filter(v=>v!==left),v=>v.h+(v.tough?5:0)+(v.shield?8:0))[0]
+   p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
+  }
  }
  arrange(p.b,true)
 }
@@ -2469,6 +2498,12 @@ function boneMenu(i){
 }
 function ability(id){
  const u=m.b[sel]
+ if(id===69){
+  return options('吞噬后巨兽移至该商品格，买回需 3 金。刷新会失去它',targets(m,u,id),v=>
+   '第 '+(m.shop.indexOf(v)+1)+' 格 · 吞噬后 '+(u.a+v.a*u.z)+'/'+(u.h+v.h*u.z)+entry(v,false),1,list=>{
+    activate(m,u,id,list);sel=null;draw()
+   })
+ }
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
   return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
@@ -2559,7 +2594,8 @@ const gloss={
  替换:'防守换人时由替补承受攻击。',
  换位:'斥候攻击结算后换人，缩头鱼人在受击前换人。换下者在手牌等待空位。',
  触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
- 协击:'让场上最右侧友军额外攻击，随后冻结它。最右侧是自己或已冻结时跳过。额外攻击不再发动协击。',
+ 协击:'啸月狼指定最右侧友军，领群狮指定左邻。该友军额外攻击后冻结。不能指定自己或已冻结者，额外攻击不再发动协击。',
+ 协防:'领群狮主动攻击时，右邻先冻结，再替它承受本次反击。只保护这一击，算一次援护。',
  援护:'默认保护左邻。金色护幼犬和巨岩象保护两侧。一次伤害只转移一次，不限次数。',
  协同作战:'每次协击、鹦鹉驱使攻击或援护触发。协击双方是发动者和攻击者，援护双方是保护者和被保护者。',
  免费刷新:'手动刷新时优先消耗一次，未用完的次数可跨轮保留。',

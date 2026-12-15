@@ -20,7 +20,7 @@ function planValue(p,u){
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
-  if([60,67,69].includes(u.id)&&p.b.some(caller))n+=9
+  if([60,67].includes(u.id)&&p.b.some(caller))n+=9
  }
  if(p.hero===5&&p.shop.includes(u)&&nativeType(u,p.focus)){
   if(p.bonus[p.focus])n+=5
@@ -39,7 +39,7 @@ const returnPriority=list=>sortBy(list,v=>(reusableCry(v)?1000:0)+(has(v,60)||ha
 function bounceTarget(p,list){
  if(!fishPlan(p))return returnPriority(list)[0]
  // Replay a useful battlecry or load a combat entry effect without bouncing an engine.
- return sortBy(list,v=>(reusableCry(v)?100:0)+([60,67,69].includes(v.id)?50:0)
+ return sortBy(list,v=>(reusableCry(v)?100:0)+([60,67].includes(v.id)?50:0)
    -(engine(v)?200:0)-score(v)*.05)[0]
 }
 function wakeValue(p,u){
@@ -61,8 +61,15 @@ function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
   if(id===63){
-   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&[60,67,69].includes(v.id))
+   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&[60,67].includes(v.id))
    list=[bounceTarget(p,candidates)].filter(Boolean)
+  }
+  if(id===69){
+   if(p.g>=3&&!handFull(p)&&list.length){
+    activate(p,u,id,[sortBy(list,v=>v.a+v.h)[0]])
+    if(p.shop.includes(u))buy(p,u)
+   }
+   continue
   }
   if(id===90)list=sortBy(p.shop,score)
   if(![41,24,34,63,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
@@ -114,6 +121,7 @@ function bot(p){
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
+  if(u.id===69)return false
   if(u.id===64&&p.b.some(v=>v.l>u.l))return true
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){
@@ -121,9 +129,9 @@ function bot(p){
    const calls=p.b.filter(caller)
    if(!calls.length)return false
    const capacity=Math.min(p.b.length<5?1:3,calls.length+(calls.some(v=>v.id===70)?2:0))
-   if(p.b.length<6&&![55,60,67,69].includes(u.id))return false
+   if(p.b.length<6&&![55,60,67].includes(u.id))return false
    const candidates=[...new Set([...fish(p),u])].filter(v=>!engine(v)&&!caller(v)&&!reusableCry(v)&&!v.tripleReward)
-   const priority=sortBy(candidates,v=>score(v)+([60,67,69].includes(v.id)?30:0))
+   const priority=sortBy(candidates,v=>score(v)+([60,67].includes(v.id)?30:0))
    return priority.slice(0,capacity).includes(u)
   }
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
@@ -206,10 +214,19 @@ function bot(p){
     has(v,36)||has(v,46)||has(v,51)?2:has(v,50)||has(v,30)?0:3
   p.b=sortBy(p.b,rank)
  }
- if(p.focus===2&&difficulty!==1&&p.b.some(v=>[38,45,47].includes(v.id))){
+ if(p.focus===2&&difficulty!==1&&p.b.some(v=>v.id===38)){
   const candidates=p.b.filter(v=>![38,45,47,53,42,50,49,36,46,51].includes(v.id))
   const striker=sortBy(candidates,v=>v.a*(v.cleave?2:1)+(v.shield?5:0))[0]
   if(striker){p.b.splice(p.b.indexOf(striker),1);p.b.push(striker)}
+ }
+ if(p.focus===2&&difficulty!==1&&p.b.length>=3){
+  const lion=p.b.find(v=>v.id===45)
+  if(lion){
+   const others=p.b.filter(v=>v!==lion)
+   const left=sortBy(others,v=>v.a*(v.cleave?2:1))[0]
+   const right=sortBy(others.filter(v=>v!==left),v=>v.h+(v.tough?5:0)+(v.shield?8:0))[0]
+   p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
+  }
  }
  arrange(p.b,true)
 }
