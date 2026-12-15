@@ -25,4 +25,19 @@ with sync_playwright() as w:
         p.evaluate("moveBoard(m.b[0],6);draw()")
         assert '越界' in row.inner_text()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.evaluate("""()=>{
+          m.b=[20,20,27,42,50,3].map(unit);draw()
+          foe.b=[{...unit(1),a:100,h:1000}]
+        }""")
+        assert row.locator('.linked').count()==6
+        assert row.inner_text().count('接点')==2
+        assert row.inner_text().count('先承伤')==1
+        assert '先承伤' in row.locator('[data-slot="5"]').inner_text()
+        p.evaluate("""()=>{
+          const before=players.map(v=>v.h)
+          busy=true;rank=5;begin(duel(m,foe),before);show(0)
+        }""")
+        assert '缝合协同' in p.locator('.event').inner_text()
+        assert p.locator('.team [data-slot="5"][data-cover]').count()==1
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         print(width,'ok')

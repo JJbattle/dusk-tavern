@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797307234394"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797307367326"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -1059,20 +1059,24 @@ function neutralCry(p,u,id,b,put,grow){
 }
 
 ;
-// A partial group never reserves slots. The next complete group can still form.
+// Complete segments sharing a member form one chain, in opening slot order.
 const stitchRoles=[['头部',null],['躯干','wind'],['手臂','cleave'],['腿部','tough']]
 function stitchPlan(board){
- const plans=[],taken=new Set()
+ const plans=[]
+ let chain=[]
  for(const slot of positions){
   const head=atSlot(board,slot)
-  if(!head||taken.has(slot))continue
+  if(!head)continue
   const size=has(head,27)?4:has(head,20)?2:0
   if(!size)continue
   const roles=size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
   const parts=roles.map((_,j)=>atSlot(board,slot+j))
   const ready=parts.every(Boolean)
-  if(ready)parts.forEach(v=>taken.add(v.slot))
-  plans.push({slot,roles,parts,ready,bonus:head.z===2?(size===4?3:2):0})
+  if(ready){
+   if(!chain.includes(head))chain=[]
+   for(const part of parts)if(!chain.includes(part))chain.push(part)
+  }
+  plans.push({slot,roles,parts,ready,chain:ready?chain:null,bonus:head.z===2?(size===4?3:2):0})
  }
  return plans
 }
@@ -1113,11 +1117,11 @@ function duel(p,q,ghost=false){
   give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
-  for(const {roles,parts,ready,bonus} of stitchPlan(teams[s])){
+  for(const {roles,parts,ready,chain,bonus} of stitchPlan(teams[s])){
    if(!ready)continue
    const u=parts[0]
    parts.forEach((w,j)=>{
-    groups.set(w,parts)
+    groups.set(w,chain)
     if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
     if(bonus)grow(w,bonus)
    })
@@ -1253,7 +1257,7 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
-  for(let w of skill(s,42)){grow(u,2*w.z);grow(v,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(let w of skill(s,42)){grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
   for(let w of skill(s,50)){
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
@@ -1287,7 +1291,6 @@ function duel(p,q,ghost=false){
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
-  v=groups.get(v)?.findLast(w=>alive(1-s,w))||v
   if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||nativeType(w,3)),false,true)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
@@ -1296,11 +1299,17 @@ function duel(p,q,ghost=false){
   for(let [side,x,y] of packets){
    // Only the original packet can be redirected. A protector cannot pass it on.
    const line=teams[side],direct=side!==s&&x===v
-   const guard=[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
+   // Route each packet once. A shared head cannot trigger cooperation for each segment.
+   const chain=groups.get(x)
+   const tail=chain?.findLast(w=>alive(side,w))
+   const guard=chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const dest=guard||x
-   if(guard){cooperate(side,guard,x);note(side,name(guard)+' 援护'+name(x))}
+   if(guard&&y.a>0){
+    cooperate(side,guard,x)
+    note(side,chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+   }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
    if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
@@ -1321,7 +1330,7 @@ function duel(p,q,ghost=false){
     }
    }
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
-   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y] of hurt){
@@ -2251,18 +2260,28 @@ function cards(a,shop=false){
   }).join('')
 }
 function previewStitch(board){
- const labels=[]
- for(const {slot,roles,ready,bonus} of stitchPlan(board)){
-  const short=slot+roles.length>7
-  roles.forEach(([part,key],j)=>{
-   if(slot+j>6||short&&j)return
-   const effect=key?keys[key]:short?'越界':ready?'成型':'待补'
-   const extra=bonus&&!short?' +'+bonus+'/+'+bonus:''
-   const state=short?'右侧空间不足，请向左移动':ready?'开战生效':'补齐连续空位才生效'
-   const tip=state+(key?'，永久追加亡灵，本场获得'+effect:'')+(bonus&&!short?'，全组永久'+extra:'')
-   labels[slot+j]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${part}<span class="stitchEffect">${effect}</span></span><span>${short?'左移':j===roles.length-1?'先承伤':j?'亡灵':'缝合'}${extra?'<span class=stitchBonus>'+extra+'</span>':''}</span></span>`
+ const labels=[],cells=positions.map(()=>[])
+ for(const plan of stitchPlan(board)){
+  plan.roles.forEach(([part,key],j)=>{
+   const k=plan.slot+j
+   if(k<=6&&(!j||plan.slot+plan.roles.length<=7))cells[k].push({...plan,part,key})
   })
  }
+ cells.forEach((entries,k)=>{
+  if(!entries.length)return
+  const active=entries.filter(e=>e.ready),ready=active.length>0
+  const parts=ready?active:entries
+  const short=entries.some(e=>e.slot+e.roles.length>7)
+  const tail=ready&&active[0].chain.at(-1).slot===k
+  const bonus=parts.reduce((n,e)=>n+e.bonus,0)
+  const join=entries.length>1
+  const role=join?'接点':parts[0].part
+  const effects=[...new Set(parts.filter(e=>e.key).map(e=>keys[e.key]))]
+  const effect=effects.join('·')||(short?'越界':ready?'成型':'待补')
+  const status=short?'左移':entries.length>active.length&&join?'待补':tail?'先承伤':join?'连缝':effects.length?'亡灵':'缝合'
+  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.slot+e.roles.length>7?'右侧空间不足':'待补齐')+(e.key?'，永久追加亡灵，本场获得'+keys[e.key]:'')+(e.bonus?'，永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
+  labels[k]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${role}<span class="stitchEffect">${effect}</span></span><span>${status}${bonus&&!short?'<span class=stitchBonus> +'+bonus+'/+'+bonus+'</span>':''}</span></span>`
+ })
  const row=app.querySelector('.board')
  if(!row)return
  row.classList.toggle('stitching',labels.length>0)
@@ -2413,7 +2432,7 @@ const gloss={
  脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
- 缝合:'开战要求右侧连续部件齐全。部件永久追加亡灵，受击从最右开始。',
+ 缝合:'开战要求右侧连续部件齐全。部件永久追加亡灵，可兼任下一段头部。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
  晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
  进击:'主动攻击时触发，反击不触发。',
  随机关键词:'从圣盾、风怒、坚韧、嘲讽、顺劈、烈毒中随机获得当前没有的效果，仅本场有效。烈毒消耗后不能再次获得。',
@@ -2441,8 +2460,8 @@ function shopRules(u,compact=true){
   3:'战吼：将两枚 1/1 晶核加入手牌，单枚可贴给元素，三枚发现元素。',
   5:'触发（0费）熔炼其他友军，生成保留其50%攻血的晶核，向上取整。',
   12:'战吼：随机一个其他友方元素获得酒馆累计元素增益的50%，向上取整。',
-  20:'开战与右邻缝合。右邻成为腿，获得坚韧并优先受击。',
-  27:'开战与右侧三格缝合。躯干、手、腿依次获得风怒、顺劈、坚韧。',
+  20:'开战与右邻缝合。右邻成为腿，获得坚韧。可连缝，最右存活部件代受伤害并触发协同。',
+  27:'开战与右侧三格缝合。躯干、手、腿依次获得风怒、顺劈、坚韧。可连缝，最右存活部件代受伤害并触发协同。',
   32:'触发（1费）处决其他友军，把其攻血分给其余友军，共分配两次。',
   41:'触发（1费）捕猎。最左侧友方随从吃掉一件指定酒馆商品，永久获得其攻血。',
   44:'开战时，使随机一个尚无复生的友方亡语随从获得复生。',

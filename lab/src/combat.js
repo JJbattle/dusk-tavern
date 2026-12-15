@@ -1,17 +1,21 @@
-// A partial group never reserves slots. The next complete group can still form.
+// Complete segments sharing a member form one chain, in opening slot order.
 const stitchRoles=[['头部',null],['躯干','wind'],['手臂','cleave'],['腿部','tough']]
 function stitchPlan(board){
- const plans=[],taken=new Set()
+ const plans=[]
+ let chain=[]
  for(const slot of positions){
   const head=atSlot(board,slot)
-  if(!head||taken.has(slot))continue
+  if(!head)continue
   const size=has(head,27)?4:has(head,20)?2:0
   if(!size)continue
   const roles=size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
   const parts=roles.map((_,j)=>atSlot(board,slot+j))
   const ready=parts.every(Boolean)
-  if(ready)parts.forEach(v=>taken.add(v.slot))
-  plans.push({slot,roles,parts,ready,bonus:head.z===2?(size===4?3:2):0})
+  if(ready){
+   if(!chain.includes(head))chain=[]
+   for(const part of parts)if(!chain.includes(part))chain.push(part)
+  }
+  plans.push({slot,roles,parts,ready,chain:ready?chain:null,bonus:head.z===2?(size===4?3:2):0})
  }
  return plans
 }
@@ -52,11 +56,11 @@ function duel(p,q,ghost=false){
   give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  function stitch(s){
-  for(const {roles,parts,ready,bonus} of stitchPlan(teams[s])){
+  for(const {roles,parts,ready,chain,bonus} of stitchPlan(teams[s])){
    if(!ready)continue
    const u=parts[0]
    parts.forEach((w,j)=>{
-    groups.set(w,parts)
+    groups.set(w,chain)
     if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
     if(bonus)grow(w,bonus)
    })
@@ -192,7 +196,7 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
-  for(let w of skill(s,42)){grow(u,2*w.z);grow(v,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(let w of skill(s,42)){grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
   for(let w of skill(s,50)){
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
@@ -226,7 +230,6 @@ function duel(p,q,ghost=false){
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
-  v=groups.get(v)?.findLast(w=>alive(1-s,w))||v
   if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||nativeType(w,3)),false,true)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
@@ -235,11 +238,17 @@ function duel(p,q,ghost=false){
   for(let [side,x,y] of packets){
    // Only the original packet can be redirected. A protector cannot pass it on.
    const line=teams[side],direct=side!==s&&x===v
-   const guard=[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
+   // Route each packet once. A shared head cannot trigger cooperation for each segment.
+   const chain=groups.get(x)
+   const tail=chain?.findLast(w=>alive(side,w))
+   const guard=chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const dest=guard||x
-   if(guard){cooperate(side,guard,x);note(side,name(guard)+' 援护'+name(x))}
+   if(guard&&y.a>0){
+    cooperate(side,guard,x)
+    note(side,chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+   }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
    if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
@@ -260,7 +269,7 @@ function duel(p,q,ghost=false){
     }
    }
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
-   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y] of hurt){

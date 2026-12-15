@@ -126,18 +126,28 @@ function cards(a,shop=false){
   }).join('')
 }
 function previewStitch(board){
- const labels=[]
- for(const {slot,roles,ready,bonus} of stitchPlan(board)){
-  const short=slot+roles.length>7
-  roles.forEach(([part,key],j)=>{
-   if(slot+j>6||short&&j)return
-   const effect=key?keys[key]:short?'越界':ready?'成型':'待补'
-   const extra=bonus&&!short?' +'+bonus+'/+'+bonus:''
-   const state=short?'右侧空间不足，请向左移动':ready?'开战生效':'补齐连续空位才生效'
-   const tip=state+(key?'，永久追加亡灵，本场获得'+effect:'')+(bonus&&!short?'，全组永久'+extra:'')
-   labels[slot+j]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${part}<span class="stitchEffect">${effect}</span></span><span>${short?'左移':j===roles.length-1?'先承伤':j?'亡灵':'缝合'}${extra?'<span class=stitchBonus>'+extra+'</span>':''}</span></span>`
+ const labels=[],cells=positions.map(()=>[])
+ for(const plan of stitchPlan(board)){
+  plan.roles.forEach(([part,key],j)=>{
+   const k=plan.slot+j
+   if(k<=6&&(!j||plan.slot+plan.roles.length<=7))cells[k].push({...plan,part,key})
   })
  }
+ cells.forEach((entries,k)=>{
+  if(!entries.length)return
+  const active=entries.filter(e=>e.ready),ready=active.length>0
+  const parts=ready?active:entries
+  const short=entries.some(e=>e.slot+e.roles.length>7)
+  const tail=ready&&active[0].chain.at(-1).slot===k
+  const bonus=parts.reduce((n,e)=>n+e.bonus,0)
+  const join=entries.length>1
+  const role=join?'接点':parts[0].part
+  const effects=[...new Set(parts.filter(e=>e.key).map(e=>keys[e.key]))]
+  const effect=effects.join('·')||(short?'越界':ready?'成型':'待补')
+  const status=short?'左移':entries.length>active.length&&join?'待补':tail?'先承伤':join?'连缝':effects.length?'亡灵':'缝合'
+  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.slot+e.roles.length>7?'右侧空间不足':'待补齐')+(e.key?'，永久追加亡灵，本场获得'+keys[e.key]:'')+(e.bonus?'，永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
+  labels[k]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${role}<span class="stitchEffect">${effect}</span></span><span>${status}${bonus&&!short?'<span class=stitchBonus> +'+bonus+'/+'+bonus+'</span>':''}</span></span>`
+ })
  const row=app.querySelector('.board')
  if(!row)return
  row.classList.toggle('stitching',labels.length>0)
