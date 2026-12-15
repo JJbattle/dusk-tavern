@@ -304,7 +304,17 @@ function duel(p,q,ghost=false){
    })
   }
  }
+ const coopCount=[0,0]
  function cooperate(s,u,v){
+  const n=++coopCount[s]
+  if(n===1&&prize(seats[s],604)){
+   for(const partner of [u,v])if(partner.h>0)grow(partner,2);else buff(partner.src,2)
+   note(s,'默契搭档 · '+name(u)+'、'+name(v)+' 永久 +2/+2')
+  }
+  if(n<=2&&prize(seats[s],905)){
+   for(const ally of live(s))grow(ally,2)
+   note(s,'万兽齐心 '+n+'/2 · 全体永久 +2/+2')
+  }
   for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
   for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
@@ -345,11 +355,18 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
   if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  for(let w of skill(s,48))if(w!==u&&u.a<=w.a){flash(w,'助攻');buff(u,w.a*w.z,0)}
+  // Evaluate all supporters before any support or cooperation buffs.
+  const support=skill(s,48).filter(w=>w!==u&&u.a<=w.a).map(w=>[w,w.a*w.z])
+  for(const [w,bonus] of support){
+   flash(w,'应援');buff(u,bonus,0)
+   note(s,name(w)+' 应援 · '+name(u)+' 本场攻击 +'+bonus)
+   cooperate(s,w,u)
+  }
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
+  let killedTarget=false
   const hits=[],hurt=[]
   if(reason)note(s,reason)
   for(let [side,x,y] of packets){
@@ -378,6 +395,7 @@ function duel(p,q,ghost=false){
      y.venom=false;y.venomSpent=true;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
+    if(direct&&dest===v&&dest.h<=0)killedTarget=true
     if(record){
      const source=stats[1-side].get(y.src)
      source.dealt+=actual
@@ -395,7 +413,13 @@ function duel(p,q,ghost=false){
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(has(u,43)){flash(u,'追猎');buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(has(u,43)){
+   const gain=u.z*(killedTarget?2:1)
+   flash(u,killedTarget?'击杀翻倍':'追猎')
+   buff(u.src,2*gain,gain)
+   if(u.h>0)buff(u,2*gain,gain)
+   note(s,name(u)+(killedTarget?' 击杀目标':' 攻击后')+' · 永久 +'+2*gain+'/+'+gain)
+  }
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)

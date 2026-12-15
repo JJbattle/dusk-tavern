@@ -249,7 +249,10 @@ function pairUp(){
  const mirror=ghostSeat?pick(players.filter(p=>p.h<=0)):null
  ghostMatch=ghostSeat===m
  const pool=live.filter(p=>p!==m&&p!==ghostSeat)
- foe=ghostMatch?mirror:pick(pool.filter(p=>p!==old))||pool[0]
+ const recent=m.recentFoes||[]
+ const fresh=pool.filter(p=>!recent.includes(p.i))
+ foe=ghostMatch?mirror:pick(fresh.length?fresh:pool.filter(p=>p!==old))||pool[0]
+ m.recentFoes=[foe.i,...recent.slice(0,1)]
  old=foe;pairs=[]
  if(ghostSeat&&!ghostMatch)pairs.push([ghostSeat,mirror,true])
  const others=sample(pool.filter(p=>p!==foe),pool.length)

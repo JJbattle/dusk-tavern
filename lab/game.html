@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797335759091"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797338846865"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -378,12 +378,12 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [2, "寻食狐", 3, 4, "战吼：其他友方野兽永久+2/+2", "+4/+4"],
 [3, "狩猎首领", 4, 5, "触发（1费）：最左侧友方随从捕猎一个指定酒馆随从，永久获得其攻血。", "攻击两个"],
 [3, "群鸣鸟", 4, 4, "每次协同作战时，双方永久+2/+2。", "+4/+4"],
-[3, "裂牙虎", 5, 4, "主动攻击后永久+2/+1", "+4/+2"],
+[3, "裂牙虎", 5, 4, "主动攻击后永久+2/+1。若击杀主目标，改为+4/+2。", "+4/+2，击杀改为+8/+4"],
 [3, "唤魂鸮", 3, 6, "战斗开始时，使一个友方亡语随从获得复生", "两个"],
 [4, "领群狮", 6, 6, "协击。主动攻击时，左邻先攻击并冻结，右邻冻结并协防，替自身承受本次反击。", "效果不变"],
 [4, "铁背犀", 4, 9, "坚韧。援护。每当左邻将受伤时，替它承伤。", "效果不变"],
 [4, "拟声鹦鹉", 5, 5, "烈毒。亡语：令随机一个未冻结的其他友军立即攻击一次。", "触发两次，每次重新随机"],
-[4, "猎隼", 5, 4, "其他友军攻击不高于自身时，本场加上自身攻击", "加上自身双倍攻击"],
+[4, "猎隼", 5, 4, "应援：其他友方随从攻击时，若其攻击力不高于猎隼，本场获得等同猎隼攻击力的攻击力。计为协同作战。", "获得猎隼攻击力的两倍"],
 [4, "雪原猞猁", 6, 7, "其他友军解冻时，使其获得本场圣盾", "效果不变"],
 [5, "百兽之王", 9, 9, "每次协同作战时，所有场上友军永久+4/+4。", "+8/+8"],
 [5, "巨岩象", 5, 7, "坚韧。战吼：获得相邻随从的生命值。援护左右两邻。亡语：自身永久+8/+8。", "战吼双倍生命，亡语自身永久+16/+16"],
@@ -429,7 +429,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 
 ;
 const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
-const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者最终死亡会永久离场，留下可贴附残骸。','用捕猎养大猎隼。狼让最右侧先攻后冻结，猎豹解冻，猞猁补盾。']
+const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者最终死亡会永久离场，留下可贴附残骸。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，猎豹解冻，猞猁补盾。']
 accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
 paths.push('吹哨鱼人自带鱼苗，亡语可召唤任意星级的手牌鱼人。战斗中真身上场，战后还原原位置。')
@@ -464,7 +464,7 @@ const prizes={
  ['迎风货架','每轮首次手动刷新后，本局酒馆元素 +2/+2。'],
  ['拾遗','每轮首次获得残骸后，获得两次免费刷新。'],
  ['守墓契约','招募结束时，生命最低的友方亡灵永久 +2/+4。'],
- ['追猎令','每轮首次捕猎免费。'],
+ ['默契搭档','每场首次协同作战时，双方永久 +2/+2。'],
  ['群鸣','每场首次协击时，发动者与协击者永久 +3/+3。'],
  ['预备队','招募结束时，若手牌没有鱼人，获得随机二星鱼人。'],
  ['育苗池','每轮首次打出鱼人后，手牌鱼人永久 +2/+2。'],
@@ -478,7 +478,7 @@ const prizes={
  ['骨甲','每场第一个死亡的友方亡灵使其余存活友方亡灵永久 +5 生命。'],
  ['缝合线','每轮首次贴附残骸后，目标永久 +8/+8 并获得圣盾。'],
  ['轮番上阵','每场前两次协击结束后，存活的协击者立即解冻并永久 +3/+3。'],
- ['饱餐','每轮首次捕猎时，猎手额外获得首件商品的攻血。'],
+ ['万兽齐心','每场前两次协同作战时，场上所有存活友军永久 +2/+2。'],
  ['回潮','每场前两次鱼人回归时，手牌鱼人永久增加等同回归者星级的攻血。'],
  ['破浪','每场前三次鱼人登场时，登场者本场获得圣盾。'],
  ['破冰旗','每场前两次友军解冻时，左邻本场获得其一半攻击，向上取整，最多 15。'],
@@ -1002,7 +1002,7 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
-const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
+const cost=(p,id)=>costs[id]
 function targets(p,u,id){
  if(id===69)return handFull(p)||diver(p)?[]:[u]
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
@@ -1037,8 +1037,6 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  if(id===41){
-  firstPrize(p,604)
-  if(opts[0]&&firstPrize(p,905))buff(v,opts[0].a,opts[0].h)
   for(let w of opts.slice(0,z))if(p.shop.includes(w)){buff(v,w.a,w.h);p.shop.splice(p.shop.indexOf(w),1)}
   return
  }
@@ -1478,7 +1476,17 @@ function duel(p,q,ghost=false){
    })
   }
  }
+ const coopCount=[0,0]
  function cooperate(s,u,v){
+  const n=++coopCount[s]
+  if(n===1&&prize(seats[s],604)){
+   for(const partner of [u,v])if(partner.h>0)grow(partner,2);else buff(partner.src,2)
+   note(s,'默契搭档 · '+name(u)+'、'+name(v)+' 永久 +2/+2')
+  }
+  if(n<=2&&prize(seats[s],905)){
+   for(const ally of live(s))grow(ally,2)
+   note(s,'万兽齐心 '+n+'/2 · 全体永久 +2/+2')
+  }
   for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
   for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
@@ -1519,11 +1527,18 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
   if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  for(let w of skill(s,48))if(w!==u&&u.a<=w.a){flash(w,'助攻');buff(u,w.a*w.z,0)}
+  // Evaluate all supporters before any support or cooperation buffs.
+  const support=skill(s,48).filter(w=>w!==u&&u.a<=w.a).map(w=>[w,w.a*w.z])
+  for(const [w,bonus] of support){
+   flash(w,'应援');buff(u,bonus,0)
+   note(s,name(w)+' 应援 · '+name(u)+' 本场攻击 +'+bonus)
+   cooperate(s,w,u)
+  }
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
+  let killedTarget=false
   const hits=[],hurt=[]
   if(reason)note(s,reason)
   for(let [side,x,y] of packets){
@@ -1552,6 +1567,7 @@ function duel(p,q,ghost=false){
      y.venom=false;y.venomSpent=true;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
+    if(direct&&dest===v&&dest.h<=0)killedTarget=true
     if(record){
      const source=stats[1-side].get(y.src)
      source.dealt+=actual
@@ -1569,7 +1585,13 @@ function duel(p,q,ghost=false){
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(has(u,43)){flash(u,'追猎');buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(has(u,43)){
+   const gain=u.z*(killedTarget?2:1)
+   flash(u,killedTarget?'击杀翻倍':'追猎')
+   buff(u.src,2*gain,gain)
+   if(u.h>0)buff(u,2*gain,gain)
+   note(s,name(u)+(killedTarget?' 击杀目标':' 攻击后')+' · 永久 +'+2*gain+'/+'+gain)
+  }
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
@@ -1886,7 +1908,10 @@ function pairUp(){
  const mirror=ghostSeat?pick(players.filter(p=>p.h<=0)):null
  ghostMatch=ghostSeat===m
  const pool=live.filter(p=>p!==m&&p!==ghostSeat)
- foe=ghostMatch?mirror:pick(pool.filter(p=>p!==old))||pool[0]
+ const recent=m.recentFoes||[]
+ const fresh=pool.filter(p=>!recent.includes(p.i))
+ foe=ghostMatch?mirror:pick(fresh.length?fresh:pool.filter(p=>p!==old))||pool[0]
+ m.recentFoes=[foe.i,...recent.slice(0,1)]
  old=foe;pairs=[]
  if(ghostSeat&&!ghostMatch)pairs.push([ghostSeat,mirror,true])
  const others=sample(pool.filter(p=>p!==foe),pool.length)
@@ -2968,7 +2993,8 @@ const gloss={
  协击:'啸月狼指定最右侧友军，领群狮指定左邻。该友军额外攻击后冻结。不能指定自己或已冻结者，额外攻击不再发动协击。',
  协防:'领群狮主动攻击时，右邻先冻结，再替它承受本次反击。只保护这一击，算一次援护。',
  援护:'默认保护左邻。金色护幼犬和巨岩象保护两侧。一次伤害只转移一次，不限次数。',
- 协同作战:'每次协击、鹦鹉驱使攻击或援护触发。协击双方是发动者和攻击者，援护双方是保护者和被保护者。',
+ 应援:'其他友军发起攻击时，若攻击力不高于猎隼，本场增加猎隼的攻击力。每只符合条件的猎隼各触发一次协同，反击不触发。',
+ 协同作战:'每次应援、协击、鹦鹉驱使攻击或援护触发。应援双方是猎隼和攻击者。协击双方是发动者和攻击者，援护双方是保护者和被保护者。',
  免费刷新:'手动刷新时优先消耗一次，未用完的次数可跨轮保留。',
  开战:'战斗开始、首次正常攻击前触发。',
  回合结束:'招募结束、进入战斗前按左到右的顺序结算。',

@@ -89,7 +89,9 @@ round=5;prep();assert(players.every(p=>p.rewards.length===1))
 round=8;prep();assert(players.every(p=>p.rewards.length===2))
 start(9);m.rewards=[604,905];m.b=[unit(41)];m.shop=[unit(1)];m.g=0
 activate(m,m.b[0],41,m.b,m.shop.slice())
-assert.equal(m.b[0].a,10);assert.equal(cost(m,41),1)
+assert.equal(m.b[0].a,4);assert.equal(cost(m,41),1)
+m.g=1;activate(m,m.b[0],41,m.b,m.shop.slice())
+assert.equal(m.b[0].a,7);assert.equal(m.g,0)
 start(9);m.rewards=[607,907];add(m,unit(54))
 assert.equal(m.reserve[0].a,3)
 foe.b=[unit(37)]

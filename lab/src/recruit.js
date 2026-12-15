@@ -481,7 +481,7 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
-const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
+const cost=(p,id)=>costs[id]
 function targets(p,u,id){
  if(id===69)return handFull(p)||diver(p)?[]:[u]
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
@@ -516,8 +516,6 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  if(id===41){
-  firstPrize(p,604)
-  if(opts[0]&&firstPrize(p,905))buff(v,opts[0].a,opts[0].h)
   for(let w of opts.slice(0,z))if(p.shop.includes(w)){buff(v,w.a,w.h);p.shop.splice(p.shop.indexOf(w),1)}
   return
  }
