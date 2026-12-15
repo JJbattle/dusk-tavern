@@ -46,7 +46,7 @@ function duel(p,q,ghost=false){
  for(let p of seats)arrange(p.b)
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
- const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
+ const cursor=[0,0],queue=[[],[]],actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
@@ -61,16 +61,44 @@ function duel(p,q,ghost=false){
   if(handFull(seats[s]))return
   give(seats[s],v,true);hands[s].push(make(v,s));arrival(s,hands[s].at(-1));note(s,'获得'+name(v))
  }
- function stitch(s){
-  for(const {roles,parts,ready,chain,bonus} of stitchPlan(teams[s])){
-   if(!ready)continue
-   const u=parts[0]
-   parts.forEach((w,j)=>{
-    groups.set(w,chain)
-    if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
-    if(bonus)grow(w,bonus)
+ // A completed segment owns its slots for the fight, even after a member dies.
+ const segments=teams.map(board=>stitchPlan(board).filter(p=>p.slot+p.roles.length<=7))
+ const groups=[[],[]],borrowed=new Map()
+ function leavePart(u){
+  for(const key of borrowed.get(u)||[])delete u[key]
+  borrowed.delete(u)
+ }
+ function fitPart(s,w,role,announce){
+  const [part,key]=role
+  if(!key)return
+  w.undead=w.src.undead=true
+  if(!w[key]){
+   if(!borrowed.has(w))borrowed.set(w,[])
+   borrowed.get(w).push(key)
+   w[key]=true
+  }
+  if(announce)note(s,name(w)+' 接替第'+(w.slot+1)+'格'+part+' · '+keys[key])
+ }
+ function stitch(s,guest=null){
+  for(const plan of segments[s]){
+   const {slot,roles,bonus}=plan
+   if(plan.active){
+    const role=roles[guest.slot-slot]
+    if(role)fitPart(s,guest,role,true)
+    continue
+   }
+   const members=roles.map((_,j)=>atSlot(teams[s],slot+j))
+   if(members[0]!==plan.parts[0]||!members.every(w=>w&&w.h>0))continue
+   plan.active=true
+   // A newly filled gap may join two already active chains.
+   const chain=new Set()
+   for(const w of members)for(const k of groups[s][w.slot]||[w.slot])chain.add(k)
+   for(const k of chain)groups[s][k]=chain
+   members.forEach((w,j)=>{
+    fitPart(s,w,roles[j],false)
+    if(!guest&&bonus)grow(w,bonus)
    })
-   note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
+   note(s,name(members[0])+(guest?' 补齐缝合 ':' 缝合 ')+members.map(name).join(' → '))
   }
  }
  // React only to a new freeze. Finish the current damage packet before a counterattack.
@@ -103,6 +131,7 @@ function duel(p,q,ghost=false){
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
+  stitch(s,u)
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
@@ -132,7 +161,7 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0)teams[s].splice(i,1)
+  if(i>=0){leavePart(u);teams[s].splice(i,1)}
   return i
  }
  function play(s,u,preferred=u.slot){
@@ -153,6 +182,7 @@ function duel(p,q,ghost=false){
   const hand=available(s)
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
+  leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
   if(kind===56)grow(v,2*u.z)
@@ -288,8 +318,8 @@ function duel(p,q,ghost=false){
    // Only the original packet can be redirected. A protector cannot pass it on.
    const line=teams[side],direct=side!==s&&x===v
    // Route each packet once. A shared head cannot trigger cooperation for each segment.
-   const chain=groups.get(x)
-   const tail=chain?.findLast(w=>alive(side,w))
+   const chain=groups[side][x.slot]
+   const tail=chain&&line.findLast(w=>w.h>0&&chain.has(w.slot))
    const guard=x===u&&defender?defender:chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))

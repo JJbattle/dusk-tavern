@@ -1,0 +1,53 @@
+function battle(board,hand,enemy){
+ autoSim=true;start(9);autoSim=false;R=()=>0
+ m.b=board;m.reserve=hand;foe.b=enemy
+ return duel(m,foe)
+}
+const striker=(a=5,h=10)=>({...unit(1),a,h})
+// Target the replacement immediately, before fill and before the next natural attack.
+for(const [slot,key] of [[1,'wind'],[2,'cleave'],[3,'tough']]){
+ const board=[27,1,1,1].map(unit)
+ board[slot]={...unit(57),guard:true}
+ board[0].z=2
+ const guest=unit(58)
+ const r=battle(board,[guest],Array.from({length:4},()=>striker()))
+ const f=r.frames[0],v=atSlot(f[0],slot)
+ assert.equal(v.id,58)
+ assert(v[key]&&v.undead&&guest.undead&&!guest[key])
+ assert.equal(v.a,defs[58].a)
+ assert.equal(f.hits[1].index,3)
+ assert.equal(f.hits[1].label,'−3')
+ assert(f.notes.some(x=>x.includes('接替')&&x.includes(keys[key])))
+ const returned=atSlot(r.frames[1][0],4)
+ assert.equal(returned.id,57)
+ assert(returned.undead&&!returned[key])
+}
+// Deathrattle summons a replacement in the same leg. It must take the next hit.
+let r=battle([unit(20),unit(54)],[unit(60)],[striker(5,90)])
+assert.equal(r.frames[1][0][1].id,60)
+assert(r.frames[1][0][1].tough&&r.frames[1][0][1].covered)
+assert.equal(r.frames[1].hits[1].label,'−3')
+// A previously incomplete segment can activate when a fry fills the gap.
+r=battle([{...unit(27),z:2,slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[unit(55)],[])
+const line=r.frames.at(-1)[0]
+assert(line[1].wind&&line[2].cleave&&line[3].tough)
+assert.equal(line[0].a,5)
+assert(r.intro.some(x=>x.includes('补齐缝合')))
+// The scout reappears outside the stitched area. Keep native wind, remove borrowed cleave.
+r=battle([unit(27),unit(1),{...unit(56),wind:true},striker(1,90)],[unit(60)],[striker(1,60)])
+const f=r.frames.find(f=>atSlot(f[0],2)?.id===60)
+assert(f&&atSlot(f[0],2).cleave)
+const movedScout=atSlot(f[0],4)
+assert(movedScout.wind&&!movedScout.cleave)
+// Rebirth in a linked segment preserves the role without a second gold payment.
+const leg={...unit(1),reborn:true}
+r=battle([{...unit(20),z:2},leg],[],[striker(10,60)])
+assert(r.frames[1][0][1].tough)
+assert.equal(leg.a,defs[1].a+2)
+console.log('replacement, deathrattle, delayed stitch, scout and rebirth passed')
+// Stitch the missing middle of two chains, then route damage across the join.
+r=battle([20,27,null,1,20,1].flatMap((id,slot)=>id==null?[]:[{...unit(id),slot}]),[unit(55)],[striker()])
+assert(r.intro.some(x=>x.includes('补齐缝合')))
+assert(r.frames[0][0][2].wind&&r.frames[0][0][4].tough)
+assert.equal(r.frames[0].hits[0].index,5)
+assert.equal(r.frames[0].notes.filter(x=>x.includes('缝合协同')).length,1)

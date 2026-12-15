@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797329103036"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797331530205"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -330,14 +330,14 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [5, "极寒领主", 7, 8, "开战冻结攻击最高的一个敌方随从", "两个目标"],
 [1, "碎骨骷髅", 5, 5, "脆弱", "10/10"],
 [1, "守墓人", 2, 3, "其他友方亡灵死亡时，自身永久+1/+1", "+2/+2"],
-[2, "小型缝合怪", 3, 4, "与右侧随从组成小型缝合怪", "开战时两个部件额外永久+2/+2"],
+[2, "小型缝合怪", 3, 4, "与右邻缝合，战中补位也生效。右邻成为腿，获得坚韧。可连缝，最右存活部件代受伤害并触发协同。", "开战时两个部件额外永久+2/+2"],
 [2, "断头刽子手", 4, 3, "触发（0费）：消灭一个其他友方随从，自身永久+2/+2", "+4/+4"],
 [2, "腐朽骑士", 6, 5, "脆弱、圣盾", "12/10"],
 [3, "拾骨者", 4, 5, "每获得一份残骸，使两个随机友方亡灵永久+2/+2", "+4/+4"],
 [3, "尸体商人", 3, 5, "触发（1费）：使一个其他友方随从获得脆弱。", "该目标同时永久获得复生"],
 [3, "无头狂战士", 8, 6, "脆弱、风怒、烈毒", "16/12"],
 [3, "招魂师", 4, 4, "开战时，使左侧相邻亡灵获得复生", "改为左右相邻亡灵"],
-[4, "巨型缝合怪", 5, 8, "与右侧三个随从组成巨型缝合怪", "开战时四个部件额外永久+3/+3"],
+[4, "巨型缝合怪", 5, 8, "与右侧三格缝合，战中补位也生效。躯干、手、腿依次获得风怒、顺劈、坚韧。可连缝，最右存活部件代受伤害并触发协同。", "开战时四个部件额外永久+3/+3"],
 [4, "缝合博士", 5, 6, "每贴附一份残骸，目标额外永久+4/+4", "+8/+8"],
 [4, "碎魂使者", 6, 5, "脆弱随从粉碎时额外保留一个不同项目", "额外两个，不超过有效项目数"],
 [4, "亡骨祭司", 4, 7, "友方亡灵的种族死亡被动额外触发一次", "额外两次"],
@@ -1178,7 +1178,7 @@ function duel(p,q,ghost=false){
  for(let p of seats)arrange(p.b)
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
- const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
+ const cursor=[0,0],queue=[[],[]],actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
@@ -1193,16 +1193,44 @@ function duel(p,q,ghost=false){
   if(handFull(seats[s]))return
   give(seats[s],v,true);hands[s].push(make(v,s));arrival(s,hands[s].at(-1));note(s,'获得'+name(v))
  }
- function stitch(s){
-  for(const {roles,parts,ready,chain,bonus} of stitchPlan(teams[s])){
-   if(!ready)continue
-   const u=parts[0]
-   parts.forEach((w,j)=>{
-    groups.set(w,chain)
-    if(j){w.undead=w.src.undead=true;w[roles[j][1]]=true}
-    if(bonus)grow(w,bonus)
+ // A completed segment owns its slots for the fight, even after a member dies.
+ const segments=teams.map(board=>stitchPlan(board).filter(p=>p.slot+p.roles.length<=7))
+ const groups=[[],[]],borrowed=new Map()
+ function leavePart(u){
+  for(const key of borrowed.get(u)||[])delete u[key]
+  borrowed.delete(u)
+ }
+ function fitPart(s,w,role,announce){
+  const [part,key]=role
+  if(!key)return
+  w.undead=w.src.undead=true
+  if(!w[key]){
+   if(!borrowed.has(w))borrowed.set(w,[])
+   borrowed.get(w).push(key)
+   w[key]=true
+  }
+  if(announce)note(s,name(w)+' 接替第'+(w.slot+1)+'格'+part+' · '+keys[key])
+ }
+ function stitch(s,guest=null){
+  for(const plan of segments[s]){
+   const {slot,roles,bonus}=plan
+   if(plan.active){
+    const role=roles[guest.slot-slot]
+    if(role)fitPart(s,guest,role,true)
+    continue
+   }
+   const members=roles.map((_,j)=>atSlot(teams[s],slot+j))
+   if(members[0]!==plan.parts[0]||!members.every(w=>w&&w.h>0))continue
+   plan.active=true
+   // A newly filled gap may join two already active chains.
+   const chain=new Set()
+   for(const w of members)for(const k of groups[s][w.slot]||[w.slot])chain.add(k)
+   for(const k of chain)groups[s][k]=chain
+   members.forEach((w,j)=>{
+    fitPart(s,w,roles[j],false)
+    if(!guest&&bonus)grow(w,bonus)
    })
-   note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
+   note(s,name(members[0])+(guest?' 补齐缝合 ':' 缝合 ')+members.map(name).join(' → '))
   }
  }
  // React only to a new freeze. Finish the current damage packet before a counterattack.
@@ -1235,6 +1263,7 @@ function duel(p,q,ghost=false){
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
+  stitch(s,u)
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
@@ -1264,7 +1293,7 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0)teams[s].splice(i,1)
+  if(i>=0){leavePart(u);teams[s].splice(i,1)}
   return i
  }
  function play(s,u,preferred=u.slot){
@@ -1285,6 +1314,7 @@ function duel(p,q,ghost=false){
   const hand=available(s)
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
+  leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
   if(kind===56)grow(v,2*u.z)
@@ -1420,8 +1450,8 @@ function duel(p,q,ghost=false){
    // Only the original packet can be redirected. A protector cannot pass it on.
    const line=teams[side],direct=side!==s&&x===v
    // Route each packet once. A shared head cannot trigger cooperation for each segment.
-   const chain=groups.get(x)
-   const tail=chain?.findLast(w=>alive(side,w))
+   const chain=groups[side][x.slot]
+   const tail=chain&&line.findLast(w=>w.h>0&&chain.has(w.slot))
    const guard=x===u&&defender?defender:chain?(tail!==x?tail:null):[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
     w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
@@ -2551,7 +2581,7 @@ function previewStitch(board){
   const effects=[...new Set(parts.filter(e=>e.key).map(e=>keys[e.key]))]
   const effect=effects.join('·')||(short?'越界':ready?'成型':'待补')
   const status=short?'左移':entries.length>active.length&&join?'待补':tail?'先承伤':join?'连缝':effects.length?'亡灵':'缝合'
-  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.slot+e.roles.length>7?'右侧空间不足':'待补齐')+(e.key?'，永久追加亡灵，本场获得'+keys[e.key]:'')+(e.bonus?'，永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
+  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.slot+e.roles.length>7?'右侧空间不足':'战中补齐也生效')+(e.key?'，永久追加亡灵，在格时获得'+keys[e.key]:'')+(e.bonus?'，开战齐全时永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
   labels[k]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${role}<span class="stitchEffect">${effect}</span></span><span>${status}${bonus&&!short?'<span class=stitchBonus> +'+bonus+'/+'+bonus+'</span>':''}</span></span>`
  })
  const row=app.querySelector('.board')
@@ -2727,7 +2757,7 @@ const gloss={
  脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
- 缝合:'开战要求右侧连续部件齐全。部件永久追加亡灵，可兼任下一段头部。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
+ 缝合:'开战或战中补齐连续格时成型。换位、召唤和复生均继承所在格的部位，离格失去部位提供的关键词。金色攻血仅开战时结算。部件永久追加亡灵，可兼任下一段头部。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
  晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
  进击:'主动攻击时触发，反击不触发。',
  随机关键词:'从圣盾、风怒、坚韧、嘲讽、顺劈、烈毒中随机获得当前没有的效果，仅本场有效。烈毒消耗后不能再次获得。',
@@ -2757,8 +2787,6 @@ function shopRules(u,compact=true){
   3:'战吼：将两枚 1/1 晶核加入手牌，单枚可贴给元素，三枚发现元素。',
   5:'触发（0费）熔炼其他友军，生成保留其50%攻血的晶核，向上取整。',
   12:'战吼：随机一个其他友方元素获得酒馆累计元素增益的50%，向上取整。',
-  20:'开战与右邻缝合。右邻成为腿，获得坚韧。可连缝，最右存活部件代受伤害并触发协同。',
-  27:'开战与右侧三格缝合。躯干、手、腿依次获得风怒、顺劈、坚韧。可连缝，最右存活部件代受伤害并触发协同。',
   32:'触发（1费）处决其他友军，把其攻血分给其余友军，共分配两次。',
   41:'触发（1费）捕猎。最左侧友方随从吃掉一件指定酒馆商品，永久获得其攻血。',
   44:'开战时，使随机一个尚无复生的友方亡语随从获得复生。',
