@@ -47,6 +47,7 @@ function duel(p,q,ghost=false){
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
+ const tide=new Map(),charging=[false,false],charges=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
@@ -153,11 +154,25 @@ function duel(p,q,ghost=false){
    }
   }
   if(has(u,60))grow(u,3*u.z)
-  if(has(u,67))actions.push(()=>{
+  const call=tide.get(u)
+  if(call){
+   tide.delete(u)
+   // Finish this entrant's attacks before letting the next fish occupy a slot.
+   charging[s]=true
+   charges.push(()=>{
+    for(let i=0;i<call.count&&alive(s,u)&&!u.frozen&&live(1-s).length;i++){
+     attack(s,u,false,'万潮召集者 · 登场突击')
+    }
+    if(has(u,67)&&alive(s,u))upstream(s,u)
+    charging[s]=false
+    fill(s)
+   })
+  }else if(has(u,67))actions.push(()=>upstream(s,u))
+ }
+ function upstream(s,u){
    if(!live(1-s).length)return
    repeat(u.z,()=>attack(s,u,false,'逆流'))
    if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);arrival(s,u);note(s,name(u)+' 回手');fill(s)}
-  })
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
@@ -171,13 +186,18 @@ function duel(p,q,ghost=false){
   teams[s].push(u);arrange(teams[s]);enter(s,u,!!u.back);u.back=false
  }
  function fill(s){
-  while(queue[s].length&&teams[s].length<7)play(s,queue[s].shift())
+  if(charging[s])return
+  while(queue[s].length&&teams[s].length<7){
+   const card=queue[s].shift()
+   play(s,card,card.back?card.slot:tide.get(card)?.slot)
+   if(charging[s])return
+  }
   for(let v of available(s).filter(v=>has(v,55))){
    if(teams[s].length>=7)break
    play(s,v)
   }
  }
- const available=s=>hands[s].filter(v=>!v.back)
+ const available=s=>hands[s].filter(v=>!v.back&&!tide.has(v))
  function swap(s,u,kind){
   const hand=available(s)
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
@@ -199,10 +219,14 @@ function duel(p,q,ghost=false){
   }
   if(has(u,66))repeat(u.z,()=>produce(s,randomFish(seats[s].l)))
   if(has(u,70)){
-   const line=hands[s].slice()
-   repeat(u.z,()=>{for(const card of line)actions.push(()=>{
-    if(hands[s].includes(card))attack(s,card,false,'万潮召集者 · 手牌出击',true)
-   })})
+   const fish=hands[s].filter(v=>nativeType(v,3))
+   for(const card of fish){
+    const call=tide.get(card)
+    if(call){call.count+=u.z;continue}
+    tide.set(card,{count:u.z,slot:u.slot})
+    if(!card.back)queue[s].push(card)
+   }
+   if(fish.length)note(s,'万潮召集者 · '+fish.map(name).join(' → ')+' 等待登场')
   }
   for(let id of [54,61])if(has(u,id)){
    let list=available(s)
@@ -286,8 +310,8 @@ function duel(p,q,ghost=false){
    if(alive(s,v)&&firstPrize(seats[s],904,2)){thaw(s,v);grow(v,3)}
   }
  }
- function attack(s,u,natural=true,reason='',fromHand=false){
-  if((!fromHand&&!alive(s,u))||!live(1-s).length||steps++>=240||depth>12)return
+ function attack(s,u,natural=true,reason=''){
+  if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
   if(natural&&has(u,38)&&a.at(-1)!==u){
@@ -297,22 +321,20 @@ function duel(p,q,ghost=false){
   if(lion&&alive(s,u)&&b.length){
    depth++;assist(s,u,adjacent(a,u,-1),1);depth--
   }
-  if((!fromHand&&!alive(s,u))||!b.length)return
+  if(!alive(s,u)||!b.length)return
   const defender=lion&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
-  if(!fromHand&&has(u,8)){
+  if(has(u,8)){
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
-  if(!fromHand&&has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  if(!fromHand)for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
+  if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
+  for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
-  const j=b.indexOf(v),packets=[[1-s,v,u]]
-  if(!fromHand)packets.unshift([s,u,v])
+  const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   const hits=[],hurt=[]
-  if(fromHand)hits.push({name:"手牌·"+name(u),text:"无反击"})
   if(reason)note(s,reason)
   for(let [side,x,y] of packets){
    // Only the original packet can be redirected. A protector cannot pass it on.
@@ -356,15 +378,13 @@ function duel(p,q,ghost=false){
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(!fromHand&&has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
-   if(fromHand)f.handStrike={id:u.id,a:u.a}
-   else Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
+   Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
-    if(h.index==null)continue
     const w=f[h.side][h.index]
     if(h.covered)w.covered=true
     if(w.before==null){w.before=h.before;w.hit=h.label}
@@ -383,12 +403,17 @@ function duel(p,q,ghost=false){
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
- while((actions.length||teams.every(b=>b.length))&&steps<240){
+ function resolveCharges(){
+  while(charges.length&&steps<240)charges.shift()()
+ }
+ while((charges.length||actions.length||teams.every(b=>b.length))&&steps<240){
+  if(charges.length){resolveCharges();continue}
   if(actions.length){actions.shift()();continue}
   const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
   const twice=u.wind&&!u.frozen
   attack(turn,u)
+  resolveCharges()
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
   turn=1-turn
  }

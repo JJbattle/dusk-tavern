@@ -38,15 +38,40 @@ d=duelWith([unit(38)],[],[foeCard(1,3)],.75)
 assert.equal(d.frames.length,2)
 assert(!d.frames.at(-1)[0][0].frozen)
 console.log('hand protection, fishing, right flank, freeze reactions ok')
+const rushes=d=>d.frames.flatMap(f=>f[0].filter(v=>v.reason==='万潮召集者 · 登场突击'))
 for(const z of [1,2]){
- const left={...unit(60),handSlot:1},right={...unit(69),handSlot:7}
- d=duelWith([{...unit(70),z}],[right,{core:true},left],[foeCard(99,100)])
- const shots=d.frames.filter(f=>f.handStrike)
- assert.deepEqual(shots.map(f=>f.handStrike.id),z===1?[60,69]:[60,69,60,69])
- assert(shots.every(f=>f[0].length===0))
- assert.equal(d.report[0].rows.find(v=>v.id===69).dealt,8*z)
- assert.equal(left.a,4);assert.equal(right.a,8)
+ const first={...unit(60),handSlot:1,h:60},last={...unit(69),handSlot:7,h:60}
+ d=duelWith([{...unit(70),z}],[last,unit(1),{core:true},first],[foeCard(7,100)])
+ assert.deepEqual(rushes(d).map(v=>v.id),z===1?[60,69]:[60,60,69,69])
+ assert.equal(d.frames[1][0].length,1)
+ assert.equal(d.frames[1][0][0].h,60+3-7)
+ assert.equal(first.a,7)
+ assert.equal(m.reserve.length,4)
+ assert.equal(m.b[0].id,70)
 }
-d=duelWith([unit(70)],[unit(69)],[foeCard(99,14)])
-assert.equal(d.win,-1)
-console.log('last defender hand volley, order and damage report ok')
+// A full board opens only one slot. Lethal retaliation makes room for the next fish.
+const full=()=>[unit(70),...Array.from({length:6},()=>unit(1))]
+d=duelWith(full(),[unit(60),unit(69)],[foeCard(99,100)])
+assert.deepEqual(rushes(d).map(v=>[v.id,v.slot]),[[60,0],[69,0]])
+d=duelWith(full(),[{...unit(60),h:30},unit(69)],[foeCard(7,13)])
+assert.deepEqual(rushes(d).map(v=>v.id),[60])
+assert.equal(d.frames.at(-1)[0].length,7)
+// Lethal counter prevents a second gold charge. A non-fish cannot rescue the last defender.
+d=duelWith([{...unit(70),z:2}],[unit(69),unit(1)],[foeCard(99,15)])
+assert.equal(d.win,1);assert.equal(rushes(d).length,1)
+d=duelWith([unit(70)],[unit(1)],[foeCard(99,15)])
+assert.equal(d.win,1);assert.equal(rushes(d).length,0)
+// The vacated leg grants Tough before retaliation.
+d=duelWith([unit(20),unit(70)],[unit(69)],[foeCard(9,10)])
+assert(rushes(d)[0].tough&&rushes(d)[0].undead)
+assert.equal(rushes(d)[0].h,1)
+// Upstream attacks once more, then returns. The next fish can enter.
+d=duelWith([unit(70)],[{...unit(67),h:90},unit(69)],[foeCard(7,90),foeCard(1,90)])
+assert.deepEqual(d.frames.slice(1,4).map(f=>f[0].find(v=>v.role==='strike')?.reason),['万潮召集者 · 登场突击','逆流','万潮召集者 · 登场突击'])
+console.log('fish-only queue, retaliation, golden, stitch and upstream ok')
+// An already waiting scout keeps its place, receives the call once and cannot swap a queued fish out.
+const waiting=[{...unit(56),h:20},{...unit(70),guard:true},...Array.from({length:5},()=>unit(1))]
+d=duelWith(waiting,[unit(60),unit(69)],[foeCard(7,100)])
+assert.equal(rushes(d)[0].id,56)
+assert.equal(rushes(d).filter(v=>v.id===56).length,1)
+assert.equal(d.frames[2][0].length,7)
