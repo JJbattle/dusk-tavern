@@ -57,9 +57,11 @@ for(let v of m.shop.slice())buy(m,v)
 assert.equal(m.heat,11)
 duelCase([unit(68)],[giant(1,50)],[unit(55),unit(60)])
 assert.equal(m.reserve[1].a,6)
-duelCase([unit(56),unit(65)],[unit(1)],[unit(60),unit(69)])
-assert.equal(m.b[1].a,8)
-assert.equal(m.reserve[1].a,8+3+2+4)
+R=()=>0
+duelCase([unit(56),unit(65)],[giant(1,1,3)],[unit(60),unit(69)])
+assert.equal(m.b[1].a,4)
+assert.equal(m.reserve[0].a,4+2+3)
+assert.equal(m.reserve[1].a,8+3+2)
 console.log('growth checks ok')
 
 // Thunder beast grows before each actual strike, including Windfury.

@@ -30,7 +30,7 @@ assert.ok(m.b[1].undead)
 test([54],[17],[60])
 assert.equal(m.reserve[0].a,7)
 test([56,58],[31],[60])
-assert.ok(m.reserve[0].a>=8)
+assert.equal(m.reserve[0].a,unit(60).a) // Lethal retaliation prevents the swap.
 test([38,43],[17,17])
 test([41],[1])
 m.g=1;m.shop=[unit(18)]

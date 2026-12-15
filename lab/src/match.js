@@ -1,7 +1,7 @@
 function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
 const fishPlan=p=>difficulty!==1&&p.focus===3
-const engine=v=>[58,62,65,68,70].includes(v.id)
-const caller=v=>[54,56,57,61,63,64,70].includes(v.id)
+const engine=v=>[58,62,65,68,70,71].includes(v.id)
+const caller=v=>[54,56,57,61,64,70].includes(v.id)
 function planValue(p,u){
  if(difficulty===1)return 0
  let n=0
@@ -18,7 +18,7 @@ function planValue(p,u){
   if(u.id===16)n+=Math.min(45,(p.market+p.heat)*allies(p,0).length)
  }
  if(fishPlan(p)&&nativeType(u,3)){
-  if(engine(u))n+=u.id===68?35:u.id===65?23:8
+  if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
   if([60,67,69].includes(u.id)&&p.b.some(caller))n+=9
  }
@@ -117,7 +117,7 @@ function bot(p){
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){
    if(engine(u)||reusableCry(u)||caller(u)||p.b.length<3)return false
-   const calls=p.b.filter(v=>caller(v)&&(![57,64].includes(v.id)||u.l<v.l))
+   const calls=p.b.filter(v=>caller(v)&&(v.id!==64||u.l<v.l))
    if(!calls.length)return false
    const capacity=Math.min(p.b.length<5?1:3,calls.length+(calls.some(v=>v.id===70)?2:0))
    if(p.b.length<6&&![55,60,67,69].includes(u.id))return false
@@ -127,10 +127,10 @@ function bot(p){
   }
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
   if(p.b.length<2)return false
-  const slots=p.b.filter(v=>[54,56,57,61,63,64,70].includes(v.id))
-  if(!slots.some(v=>v.id===57||v.id===64?u.l<v.l:true))return false
+  const slots=p.b.filter(v=>[54,56,57,61,64,70].includes(v.id))
+  if(!slots.some(v=>v.id===64?u.l<v.l:true))return false
   const cap=Math.min(p.b.length>=5?4:1,slots.length+Number(slots.some(v=>v.id===70))*2)
-  return fish(p).filter(x=>x!==u).length<cap&&(![58,62,68,70].includes(u.id)||p.b.length===7)
+  return fish(p).filter(x=>x!==u).length<cap&&(!engine(u)||p.b.length===7)
  }
  function deployAI(){
   for(let u of p.reserve.slice()){
@@ -195,11 +195,9 @@ function bot(p){
  }else if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
  if(fishPlan(p)){
-  // Put callers before support cards and leave a fish to the right of the commander.
+  // Put callers before support cards.
   const bucket=v=>[54,56,61,70].includes(v.id)?2:engine(v)?0:1
   p.b=sortBy(p.b,bucket)
-  const cmd=p.b.find(v=>v.id===63),right=p.b.find(v=>v!==cmd&&nativeType(v,3)&&!engine(v)&&!caller(v))
-  if(cmd&&right){p.b.splice(p.b.indexOf(right),1);p.b.splice(p.b.indexOf(cmd)+1,0,right)}
  }
  if(expert&&!fishPlan(p)){
   // Link stitchers and order protected attackers before their guards.

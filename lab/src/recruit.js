@@ -186,6 +186,12 @@ function stars(p){
  p.used=true;spend(p,2)
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
+function fishArrival(u,board,hand,grow=buff){
+ if(!nativeType(u,3))return 0
+ const n=withSkill(board,71).reduce((sum,v)=>sum+4*v.z,0)
+ if(n)for(const v of [...board,...hand])if(nativeType(v,3))grow(v,n)
+ return n
+}
 const canReturn=(u,v,skill=u.id)=>v!==u&&v?.z===1&&(skill!==61||nativeType(v,3))
 function returnFriend(p,u,v,skill=u.id){
  if(!canReturn(u,v,skill)||!p.b.includes(v)||handFull(p))return false
@@ -193,6 +199,7 @@ function returnFriend(p,u,v,skill=u.id){
  delete v.slot
  delete v.handSlot
  p.reserve.push(v)
+ fishArrival(v,p.b,p.reserve)
  say(p,names[v.id]+' 已回手，保留属性和关键词。')
  return true
 }
@@ -257,7 +264,7 @@ function mergeOwned(p){
   p.reserve=p.reserve.filter(v=>!trio.includes(v))
   gild(p,u,pair,inHand?'已入手':'已上阵')
   delete u.slot
-  if(inHand){p.reserve.push(u)}
+  if(inHand){p.reserve.push(u);fishArrival(u,p.b,p.reserve)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
   if(p===m)sel=null
  }
@@ -353,7 +360,7 @@ function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
  p.reserve.push(acquire(p,imprint(p,u)))
- if(!inBattle)mergeOwned(p)
+ if(!inBattle){fishArrival(u,p.b,p.reserve);mergeOwned(p)}
 }
 // A pending discovery occupies one hand slot until the choice is made.
 const handFull=p=>p.reserve.length+p.coreOffers.length+p.prompts.filter(j=>j.cards).length>=10

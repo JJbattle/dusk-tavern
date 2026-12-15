@@ -8,7 +8,7 @@ const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
  if([5,21,24,32,33,34,41,90].includes(id))tag='主动'
- if(id===63)tag="主动·进击"
+ if(id===63)tag="主动"
  if(id===54||id===61)tag="战吼·亡语"
  return {id,l,name,a,h,normal,gold,t:Math.min(4,Math.floor(id/18)),tag}
 })

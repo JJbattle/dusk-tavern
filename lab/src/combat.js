@@ -44,16 +44,22 @@ function duel(p,q,ghost=false){
   return {...src,src,counts:{}}
  }
  for(let p of seats)arrange(p.b)
- const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).map(v=>make(v,s)))
+ const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
+ // Stolen cards count as hand arrivals but cannot join this fight.
+ const stolen=[[],[]]
+ function arrival(s,u){
+  const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
+  if(n)note(s,'洄游先知 · '+name(u)+' 入手，友方鱼人 +'+n+'/+'+n)
+ }
  function produce(s,v){
   if(handFull(seats[s]))return
-  give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
+  give(seats[s],v,true);hands[s].push(make(v,s));arrival(s,hands[s].at(-1));note(s,'获得'+name(v))
  }
  function stitch(s){
   for(const {roles,parts,ready,chain,bonus} of stitchPlan(teams[s])){
@@ -93,15 +99,13 @@ function duel(p,q,ghost=false){
      for(const k of sample(pool,v.z)){
       u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
      }
-     if(back)for(let w of [...b,...hand])if(nativeType(w,3))grow(w,4*v.z)
     }
    }
   }
-  let reps=1+skill(s,71).reduce((n,v)=>n+(u===v?0:v.z),0)
-  if(has(u,60))grow(u,3*u.z*reps)
+  if(has(u,60))grow(u,3*u.z)
   if(has(u,67))actions.push(()=>{
-   repeat(u.z*reps,()=>attack(s,u,false,'逆流'))
-   if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);note(s,name(u)+' 回手');fill(s)}
+   repeat(u.z,()=>attack(s,u,false,'逆流'))
+   if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);arrival(s,u);note(s,name(u)+' 回手');fill(s)}
   })
  }
  function remove(s,u){
@@ -124,15 +128,16 @@ function duel(p,q,ghost=false){
   }
  }
  const available=s=>hands[s].filter(v=>!v.back&&!v.queued)
- function swap(s,u,test,best=false,defense=false){
-  const candidates=available(s).filter(test)
-  const v=best?strongest(candidates):pick(candidates)
+ function swap(s,u,kind){
+  const hand=available(s)
+  const v=kind===57?hand[0]:pick(hand.filter(w=>kind===56?nativeType(w,3):w.l<u.l))
   if(!v||!alive(s,u))return u
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
-  if(u.z===2&&defense){v.shield=true;if(has(u,64))v.guard=true}
-  if(best)buff(v,4)
-  note(s,name(u)+' 换下');enter(s,v)
+  if(kind===56)grow(v,2*u.z)
+  if(kind===57&&v.l!==u.l)v[v.l<u.l?'tough':'wind']=true
+  if(u.z===2&&kind!==56){v.shield=true;if(kind===64)v.guard=true}
+  note(s,name(u)+' 换下');arrival(s,u);enter(s,v)
   return v
  }
  function rattle(s,u){
@@ -163,8 +168,13 @@ function duel(p,q,ghost=false){
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
   if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
-   if(!handFull(a)){loot[1-s]++;note(1-s,'影猎手获得'+name(u))}
-   give(a,unit(u.id),true)
+   if(!handFull(a)){
+    loot[1-s]++;note(1-s,'影猎手获得'+name(u))
+    const prize=unit(u.id)
+    give(a,prize,true)
+    const card=make(prize,1-s)
+    stolen[1-s].push(card);arrival(1-s,card)
+   }
   }
   if(undead(u)){
    const survivors=live(s)
@@ -194,7 +204,7 @@ function duel(p,q,ghost=false){
    if(has(u,52))repeat(u.z,()=>{
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
      if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
-     remove(s,v);hands[s].push(v);note(s,name(v)+' 回手')
+     remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
     })
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
    })
@@ -225,17 +235,15 @@ function duel(p,q,ghost=false){
    depth++;assist(s,u,adjacent(a,u,1),u.z);depth--
   }
   if(!alive(s,u)||!b.length)return
-  if(has(u,56))u=swap(s,u,v=>nativeType(v,3),u.z===2)
   if(has(u,8)){
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
-  if(has(u,63))for(let w of [adjacent(a,u,1),u.z===2&&adjacent(a,u,-1)])if(w&&nativeType(w,3))swap(s,w,v=>nativeType(v,3))
   if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
   if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
   for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
-  if(has(v,57)||has(v,64))v=swap(1-s,v,w=>w.l<v.l&&(has(v,64)||nativeType(w,3)),false,true)
+  if(has(v,57)||has(v,64))v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   const hits=[],hurt=[]
@@ -299,6 +307,7 @@ function duel(p,q,ghost=false){
   }
   for(let side of [s,1-s]){
    for(let w of teams[side].slice())if(w.h<=0)die(side,w,record&&frames.at(-1)[side].find(x=>x.slot===w.slot))
+   if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
   if(record)notes=[]
@@ -329,7 +338,8 @@ function duel(p,q,ghost=false){
  for(const seat of seats){
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
-   give(seat,sortBy(options,v=>value(seat,v))[0],true)
+   const choice=sortBy(options,v=>value(seat,v))[0]
+   if(!handFull(seat)){give(seat,choice,true);fishArrival(choice,seat.b,seat.reserve)}
   }
   mergeOwned(seat)
  }
