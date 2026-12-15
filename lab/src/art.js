@@ -381,7 +381,39 @@ const tavernPortrait = (() => {
   }
   // Each recipe is keyed by card name, independent of tier and pool order.
   function wild(name){
-   const classic={'松果鼠':2,'啸月狼':6,'寻食狐':4,'群鸣鸟':1,'裂牙虎':9,'唤魂鸮':7,'百兽之王':10}
+   const classic={'松果鼠':2,'啸月狼':6,'寻食狐':4,'群鸣鸟':1,'裂牙虎':9,'唤魂鸮':7}
+   if(name==='百兽之王'){
+    // 墩布 yawning, in a cream ruff and a seal-point mask.
+    const fur=pal('211923 392b30 59413c 82665b ad9080 d4bc9f eedcca fff9ea')
+    mirror(fur[0],5,13,17,3,16,19)
+    mirror(fur[2],7,14,16,6,15,19)
+    mirror(fur[4],9,14,14,9,13,18)
+    oval(22,28,18,13,fur[5])
+    mirror(fur[5],7,16,20,22,17,24,21,29,16,29,18,35,9,34)
+    mirror(fur[7],0,24,12,22,18,27,14,27,18,32,12,31,14,37,8,36,9,40,0,42)
+    oval(22,19,15,11,fur[4])
+    oval(22,18,12,10,fur[3])
+    oval(22,17,9,9,fur[2])
+    mirror(fur[2],0,12,12,17,14,23,7,26,0,22)
+    oval(22,18,6,8,fur[1])
+    for(const s of sides){
+     const x=22+s*7
+     rect(x-3,20,7,2,fur[0]);rect(x+s*3,19,2,2,fur[0])
+     rect(x-2,22,4,1,fur[3])
+    }
+    oval(22,30,7,9,fur[6]);oval(22,29,6,8,fur[0])
+    oval(22,31,4,5,'#832b44');oval(22,34,4,2,'#ea7e86')
+    mirror(white,3,26,6,26,4,31)
+    for(const s of sides){
+     oval(22+s*4,25,5,3,fur[7])
+     rect(22+s*8,25,7*s,1,fur[6]);rect(22+s*9,27,8*s,1,fur[7])
+    }
+    poly(fur[0],18,22,26,22,22,26)
+    poly(gold[1],13,1,18,6,22,0,26,6,31,1,29,11,15,11)
+    poly(gold[3],14,2,18,7,22,1,26,7,30,2,28,9,16,9)
+    rect(16,9,13,1,gold[4]);gem(22,8,rose,3)
+    return
+   }
    if(name in classic){beasts(classic[name]);return}
    if(name==='双首奇美拉'){
     body(grape,gold);horns(gold)

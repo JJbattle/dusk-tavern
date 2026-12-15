@@ -297,3 +297,20 @@ html:has(.power){scroll-padding-top:110px}
 .undeadRule b{color:#d8b3ff;margin-right:6px}
 .undeadRule strong{color:#ffe497;white-space:nowrap}
 @media(max-width:620px){.undeadRule{font-size:12px}.lobby .level{flex-wrap:wrap;justify-content:flex-end}.lobby .level button{padding:6px}}
+.skillFlash,.signalToast{position:absolute;z-index:12;pointer-events:none;top:4%;left:2%;width:96%;background:linear-gradient(90deg,#492043ee,#742951,#492043ee);border:1px solid #ffdc82;border-radius:6px;box-shadow:0 0 10px #ffac4566;color:#fff4b8;font:bold clamp(10px,1.1vw,15px)/1.4 sans-serif;padding:2px 0;text-align:center;white-space:normal}
+.signalToast{top:100%;width:auto;padding:4px 12px}
+.signalLine{color:#ffe99c}
+.abyss{position:relative;pointer-events:none;z-index:15;isolation:isolate;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse,#03071d 8%,#053450eb 40%,#031329eb 80%);box-shadow:inset 0 0 28px #22ddff66}
+.abyss>*{grid-area:1/1}
+.abyss .maw{position:relative;display:grid;place-items:center;width:128px;height:128px;border-radius:50%;background:#070622;box-shadow:0 0 18px #43feff,inset 0 0 22px #3078bb}
+.maw:before,.maw:after{content:'';position:absolute;inset:-12px;border-radius:50%;border:6px solid transparent;border-inline-color:#64fff3;filter:drop-shadow(0 0 6px #00deff);animation:undertow .68s linear infinite}
+.maw:after{inset:-32px;border-width:3px;border-inline-color:#568cff;animation-duration:1.1s;animation-direction:reverse}
+@keyframes undertow{to{transform:rotate(360deg)}}
+.abyss img{display:block;width:100%;image-rendering:pixelated}
+.abyss .maw img{width:90px}
+.abyss .prey{z-index:1;background:#181325;border-radius:20%;border:2px solid #86f8ff;box-shadow:0 0 14px #00cee4}
+.abyss strong{position:absolute;bottom:5%;padding:6px 10px;border-radius:9px;border:1px solid #7eeaff;color:#c4ffff;font-size:clamp(12px,1.6vw,19px);background:#081333;z-index:2;text-align:center}
+@media(prefers-reduced-motion:reduce){.maw:before,.maw:after{animation:none}}
+.panel .row.shop{position:relative}
+.shop .abyss{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
+.shop:has(.abyss){overflow:hidden}

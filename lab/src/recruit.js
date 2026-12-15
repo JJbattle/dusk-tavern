@@ -32,6 +32,13 @@ function sample(arr,n){
 }
 function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
+const pendingSignals=new WeakMap()
+function signal(p,u,label,meal){
+ if(cpu(p))return
+ if(!pendingSignals.has(p))pendingSignals.set(p,[])
+ pendingSignals.get(p).push({u,label,meal})
+}
+const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
@@ -148,6 +155,7 @@ function refresh(p){
  const beast=diver(p)
  if(beast){
   const [a,h]=mealStats(p,beast)
+  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
   buff(beast,a,h)
   delete beast.diving
   say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
@@ -155,12 +163,14 @@ function refresh(p){
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
+  const source=withSkill(p.b,10).sort((a,b)=>b.z-a.z)[0]
+  if(n>0&&p.shop.some(v=>v.t&&v.t!==4))signal(p,source,'刷新')
   for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t&&p.shop[i].t!==4){
    const v=imprint(p,element(p.l,true),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
  if(firstPrize(p,601))heatUp(p,2)
- for(let v of withSkill(p.b,6)){p.market+=v.z;all(p.shop,v.z)}
+ for(let v of withSkill(p.b,6)){signal(p,v,'刷新');p.market+=v.z;all(p.shop,v.z)}
  p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
 
@@ -193,9 +203,10 @@ function up(p){
 function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
+ if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
- if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
+ if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2)){signal(p,v,'获得元素');repeat(v.z,()=>give(p,element(5)))}}
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
@@ -208,6 +219,7 @@ function stars(p){
 }
 function fishArrival(u,board,hand,grow=buff){
  if(!nativeType(u,3))return 0
+ if(!autoSim&&board===m?.b)for(const v of withSkill(board,71))signal(m,v,'入手')
  const n=withSkill(board,71).reduce((sum,v)=>sum+4*v.z,0)
  if(n)for(const v of [...board,...hand])if(nativeType(v,3))grow(v,n)
  return n
@@ -306,6 +318,7 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
+ if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
  if(nativeType(u,3)&&firstPrize(p,607))all(fish(p),2)
 }
@@ -340,7 +353,7 @@ function buy(p,u){
    if(p.l===5){p.snowDue++;p.snowEarned++}
    else{p.discount+=Math.min(3,p.c);p.c=Math.max(0,p.c-3)}
   }
-  for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
+  for(let v of withSkill(p.b,14))if(limit(v,14,2)){signal(p,v,'强化');heatUp(p,2*v.z)}
  }
  if(firstPrize(p,608))p.g++
  say(p,names[u.id]+' 已购买，拖到空位上阵。')
@@ -455,6 +468,7 @@ function shatter(p,u,b,chosen=[],grow=buff){
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  if(firstPrize(p,602))freeRolls(p,'拾遗',2)
  p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
+ if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }
 function attach(p,i,u){
@@ -463,7 +477,7 @@ function attach(p,i,u){
  if(firstPrize(p,903)){buff(u,8);u.shield=true}
  buff(u,a,h);u.skills=[...new Set([...u.skills,...s])]
  for(let k of f)u[k]=true
- for(let v of withSkill(p.b,28))buff(u,4*v.z)
+ for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
@@ -483,6 +497,7 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
+ signal(p,u,id===69?'潜伏':'发动')
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
   p.b.splice(p.b.indexOf(u),1)
@@ -515,6 +530,7 @@ function activate(p,u,id,list,opts=[]){
  if(id===5){if(firstPrize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
+ if(has(v,51)||has(v,66))signal(p,v,'亡语')
  if(has(v,51))buff(v,8*v.z)
  if(has(v,66))repeat(v.z,()=>give(p,randomFish(p.l)))
  if(id===21)buff(u,2*z)

@@ -5,6 +5,7 @@ const targeted=[72,75,76,79,80,81,86,87]
 function neutralTurn(p){
  const teachers=withSkill(p.b,74)
  for(const u of teachers){
+  signal(p,u,'回合开始')
   for(const k of ['a','h'])u[k]=Math.max(1,u[k]-u.z)
  }
  for(const u of teachers)all(p.b.filter(v=>v!==u),u.z)

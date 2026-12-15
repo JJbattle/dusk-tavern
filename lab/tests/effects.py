@@ -16,6 +16,7 @@ with sync_playwright() as w:
         assert page.locator('.hand .s-cry').count() == 1
         page.evaluate("act('deploy',0)")
         assert page.locator('.board .s-cry').count() == 1
+        assert page.locator(".board .skillFlash").inner_text()=="战吼"
         page.evaluate('''()=>{
             R=()=>.75; m.b=[unit(0)]; foe.b=[Object.assign(unit(54),{reborn:true,h:1,a:4})]
             busy=true; rank=5; begin(duel(m,foe),players.map(p=>p.h)); clearTimeout(timer)
@@ -23,6 +24,7 @@ with sync_playwright() as w:
         assert page.locator('.strike .aura-shield').count() == 1
         assert page.locator('.strike .crack').count() == 1
         assert '复生' in page.locator('.graveMark').inner_text()
+        assert "亡语" in page.locator(".target .skillFlash").inner_text()
         page.evaluate('()=>{show(1,true); clearTimeout(timer)}')
         assert page.locator('.attackReason').inner_text() == '风怒'
         assert page.locator('.s-reborn,.s-shield').count() == 0
@@ -30,6 +32,8 @@ with sync_playwright() as w:
         page.evaluate('()=>{show(0,true); clearTimeout(timer)}')
         assert page.evaluate('document.querySelector(".s-wind").getAnimations().length') == 0
         assert not errors, errors
+        page.evaluate("""()=>{m.b=[38,50,37].map(unit);foe.b=[unit(1)];busy=true;begin(duel(m,foe),players.map(p=>p.h));clearTimeout(timer)}""")
+        assert "协同" in page.locator(".team").last.locator('[data-slot="1"] .skillFlash').inner_text()
         page.close()
     browser.close()
 print('keyword effects ok')

@@ -57,3 +57,74 @@ function animateKeywords(el,at){
   }else pulseKeyword(el,'fragile',850)
  }
 }
+
+// Keep feedback separate from the card's movement and damage animation.
+function showSignals(events,frame){
+ const groups=new Map(),teams=app.querySelectorAll('.team')
+ for(const {u,label,meal} of events){
+  if(meal){swallow(meal);continue}
+  if(!groups.has(u))groups.set(u,[])
+  groups.get(u).push(label)
+ }
+ for(const [u,labels] of groups){
+  let el
+  if(frame){
+   for(const side of [0,1]){
+    const v=frame[side].find(x=>x.src===u)
+    if(v)el=teams[1-side]?.querySelector('[data-slot="'+v.slot+'"]')
+   }
+  }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
+  else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
+  const text=[...new Set(labels)].map(k=>{
+   const n=labels.filter(l=>l===k).length
+   return n>1?k+'×'+n:k
+  }).join(' · ')
+  if(!el){
+   const target=app.querySelector(frame?'.triggers':'.power')
+   if(!target)continue
+   const line=document.createElement('span')
+   line.className=frame?'signalLine':'signalToast'
+   line.textContent=' ✦ '+names[u.id]+' · '+text
+   target.append(line)
+   if(!frame)setTimeout(()=>line.remove(),1200)
+   continue
+  }
+  const badge=document.createElement('span')
+  badge.className='skillFlash'
+  badge.textContent=text
+  el.append(badge)
+  const duration=frame?1200/speed:1150
+  if(!reduced()){
+   el.animate([{filter:'brightness(1)'},{filter:'brightness(1.45) drop-shadow(0 0 6px #ffcd59)'},{filter:'brightness(1)'}],duration*.55)
+   badge.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,offset:.83},{opacity:0}],duration)
+  }
+  setTimeout(()=>badge.remove(),duration)
+ }
+}
+function swallow({items,a,h}){
+ const shop=app.querySelector('.shop')
+ const fx=document.createElement('div')
+ fx.className='abyss'
+ fx.setAttribute('role','status')
+ fx.innerHTML='<div class=maw>'+cardArt(69)+'</div><strong>深海巨兽 · 吞噬 '+items.length+' 张　永久 +'+a+'/+'+h+'</strong>'
+ shop.append(fx)
+ if(reduced()){setTimeout(()=>fx.remove(),1050);return}
+ const mouth=fx.firstChild
+ mouth.animate([{transform:'scale(.3)'},{transform:'scale(1.1)',offset:.36},{transform:'scale(.9)',offset:.78},{transform:'scale(1.18)'}],960)
+ const width=fx.clientWidth,size=Math.min(65,width/(items.length+1))
+ items.forEach((id,i)=>{
+  const prey=document.createElement('div')
+  prey.className='prey'
+  prey.innerHTML=cardArt(id)
+  prey.style.width=size+'px'
+  fx.append(prey)
+  const x=(i-(items.length-1)/2)*width/items.length,y=i%2?29:-40
+  prey.animate([
+   {transform:'translate('+x+'px,'+y+'px)'},
+   {transform:'translate('+(x*.65-y*.6)+'px,'+(y+x*.08)+'px) rotate(35deg)',offset:.5},
+   {transform:'translate(0,0) scale(.08) rotate(180deg)',opacity:0}
+  ],{duration:570,delay:130+42*i,fill:'both',easing:'ease-in'})
+ })
+ fx.querySelector('strong').animate([{opacity:0},{opacity:1}],{duration:180,delay:590,fill:'both'})
+ fx.animate([{opacity:1},{opacity:1,offset:.77},{opacity:0}],1450).onfinish=()=>fx.remove()
+}

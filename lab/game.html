@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797335261095"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797335759091"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -306,6 +306,23 @@ html:has(.power){scroll-padding-top:110px}
 .undeadRule b{color:#d8b3ff;margin-right:6px}
 .undeadRule strong{color:#ffe497;white-space:nowrap}
 @media(max-width:620px){.undeadRule{font-size:12px}.lobby .level{flex-wrap:wrap;justify-content:flex-end}.lobby .level button{padding:6px}}
+.skillFlash,.signalToast{position:absolute;z-index:12;pointer-events:none;top:4%;left:2%;width:96%;background:linear-gradient(90deg,#492043ee,#742951,#492043ee);border:1px solid #ffdc82;border-radius:6px;box-shadow:0 0 10px #ffac4566;color:#fff4b8;font:bold clamp(10px,1.1vw,15px)/1.4 sans-serif;padding:2px 0;text-align:center;white-space:normal}
+.signalToast{top:100%;width:auto;padding:4px 12px}
+.signalLine{color:#ffe99c}
+.abyss{position:relative;pointer-events:none;z-index:15;isolation:isolate;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse,#03071d 8%,#053450eb 40%,#031329eb 80%);box-shadow:inset 0 0 28px #22ddff66}
+.abyss>*{grid-area:1/1}
+.abyss .maw{position:relative;display:grid;place-items:center;width:128px;height:128px;border-radius:50%;background:#070622;box-shadow:0 0 18px #43feff,inset 0 0 22px #3078bb}
+.maw:before,.maw:after{content:'';position:absolute;inset:-12px;border-radius:50%;border:6px solid transparent;border-inline-color:#64fff3;filter:drop-shadow(0 0 6px #00deff);animation:undertow .68s linear infinite}
+.maw:after{inset:-32px;border-width:3px;border-inline-color:#568cff;animation-duration:1.1s;animation-direction:reverse}
+@keyframes undertow{to{transform:rotate(360deg)}}
+.abyss img{display:block;width:100%;image-rendering:pixelated}
+.abyss .maw img{width:90px}
+.abyss .prey{z-index:1;background:#181325;border-radius:20%;border:2px solid #86f8ff;box-shadow:0 0 14px #00cee4}
+.abyss strong{position:absolute;bottom:5%;padding:6px 10px;border-radius:9px;border:1px solid #7eeaff;color:#c4ffff;font-size:clamp(12px,1.6vw,19px);background:#081333;z-index:2;text-align:center}
+@media(prefers-reduced-motion:reduce){.maw:before,.maw:after{animation:none}}
+.panel .row.shop{position:relative}
+.shop .abyss{position:absolute;inset:0;pointer-events:auto;background:radial-gradient(ellipse,#03071d 8%,#053450 40%,#031329 80%)}
+.shop:has(.abyss){overflow:hidden}
 
 </style>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
@@ -536,6 +553,13 @@ function sample(arr,n){
 }
 function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
+const pendingSignals=new WeakMap()
+function signal(p,u,label,meal){
+ if(cpu(p))return
+ if(!pendingSignals.has(p))pendingSignals.set(p,[])
+ pendingSignals.get(p).push({u,label,meal})
+}
+const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
  Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
@@ -652,6 +676,7 @@ function refresh(p){
  const beast=diver(p)
  if(beast){
   const [a,h]=mealStats(p,beast)
+  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
   buff(beast,a,h)
   delete beast.diving
   say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
@@ -659,12 +684,14 @@ function refresh(p){
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
+  const source=withSkill(p.b,10).sort((a,b)=>b.z-a.z)[0]
+  if(n>0&&p.shop.some(v=>v.t&&v.t!==4))signal(p,source,'刷新')
   for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t&&p.shop[i].t!==4){
    const v=imprint(p,element(p.l,true),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
  if(firstPrize(p,601))heatUp(p,2)
- for(let v of withSkill(p.b,6)){p.market+=v.z;all(p.shop,v.z)}
+ for(let v of withSkill(p.b,6)){signal(p,v,'刷新');p.market+=v.z;all(p.shop,v.z)}
  p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
 
@@ -697,9 +724,10 @@ function up(p){
 function sell(p,i){
  if(!p.b[i])return
  const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
+ if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
- if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2))repeat(v.z,()=>give(p,element(5)))}
+ if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2)){signal(p,v,'获得元素');repeat(v.z,()=>give(p,element(5)))}}
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
@@ -712,6 +740,7 @@ function stars(p){
 }
 function fishArrival(u,board,hand,grow=buff){
  if(!nativeType(u,3))return 0
+ if(!autoSim&&board===m?.b)for(const v of withSkill(board,71))signal(m,v,'入手')
  const n=withSkill(board,71).reduce((sum,v)=>sum+4*v.z,0)
  if(n)for(const v of [...board,...hand])if(nativeType(v,3))grow(v,n)
  return n
@@ -810,6 +839,7 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
+ if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
  if(nativeType(u,3)&&firstPrize(p,607))all(fish(p),2)
 }
@@ -844,7 +874,7 @@ function buy(p,u){
    if(p.l===5){p.snowDue++;p.snowEarned++}
    else{p.discount+=Math.min(3,p.c);p.c=Math.max(0,p.c-3)}
   }
-  for(let v of withSkill(p.b,14))if(limit(v,14,2))heatUp(p,2*v.z)
+  for(let v of withSkill(p.b,14))if(limit(v,14,2)){signal(p,v,'强化');heatUp(p,2*v.z)}
  }
  if(firstPrize(p,608))p.g++
  say(p,names[u.id]+' 已购买，拖到空位上阵。')
@@ -959,6 +989,7 @@ function shatter(p,u,b,chosen=[],grow=buff){
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  if(firstPrize(p,602))freeRolls(p,'拾遗',2)
  p.bones.push(Object.fromEntries(fields.map(k=>[k,options[k]])))
+ if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
 }
 function attach(p,i,u){
@@ -967,7 +998,7 @@ function attach(p,i,u){
  if(firstPrize(p,903)){buff(u,8);u.shield=true}
  buff(u,a,h);u.skills=[...new Set([...u.skills,...s])]
  for(let k of f)u[k]=true
- for(let v of withSkill(p.b,28))buff(u,4*v.z)
+ for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:4,90:2}
@@ -987,6 +1018,7 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
+ signal(p,u,id===69?'潜伏':'发动')
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
   p.b.splice(p.b.indexOf(u),1)
@@ -1019,6 +1051,7 @@ function activate(p,u,id,list,opts=[]){
  if(id===5){if(firstPrize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
+ if(has(v,51)||has(v,66))signal(p,v,'亡语')
  if(has(v,51))buff(v,8*v.z)
  if(has(v,66))repeat(v.z,()=>give(p,randomFish(p.l)))
  if(id===21)buff(u,2*z)
@@ -1040,6 +1073,7 @@ const targeted=[72,75,76,79,80,81,86,87]
 function neutralTurn(p){
  const teachers=withSkill(p.b,74)
  for(const u of teachers){
+  signal(p,u,'回合开始')
   for(const k of ['a','h'])u[k]=Math.max(1,u[k]-u.z)
  }
  for(const u of teachers)all(p.b.filter(v=>v!==u),u.z)
@@ -1176,6 +1210,8 @@ function heroYield(p,loot){
 }
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
+ let signals=[]
+ const flash=(u,label)=>{if(record)signals.push({u:u.src,label})}
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
  const stats=[new Map(),new Map()],loot=[0,0]
@@ -1196,6 +1232,7 @@ function duel(p,q,ghost=false){
  const stolen=[[],[]]
  function arrival(s,u){
   const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
+  if(n)for(const v of skill(s,71))flash(v,'入手')
   if(n)note(s,'洄游先知 · '+name(u)+' 入手，友方鱼人 +'+n+'/+'+n)
  }
  function produce(s,v){
@@ -1268,11 +1305,14 @@ function duel(p,q,ghost=false){
   if(!u.frozen)return
   u.frozen=false
   if(firstPrize(seats[s],908,2))buff(adjacent(teams[s],u,-1),Math.min(15,Math.ceil(u.a/2)),0)
+  if(has(u,13))flash(u,'解冻')
+  for(const w of skill(s,49))if(w!==u)flash(w,'护盾')
   if(has(u,13)||skill(s,49).some(v=>v!==u))u.shield=true
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
   stitch(s,u)
+  flash(u,back?'回归':'登场')
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
@@ -1282,13 +1322,15 @@ function duel(p,q,ghost=false){
     if(has(v,55))grow(v,v.z)
    }
    for(let v of b)if(v!==u){
-    if(has(v,58))grow(u,v.z)
+    if(has(v,58)){flash(v,'登场');grow(u,v.z)}
+    if(has(v,62)&&hand.some(w=>nativeType(w,3)))flash(v,'登场')
+    if(has(v,68))flash(v,'登场')
     if(has(v,62))for(let w of hand)if(nativeType(w,3))grow(w,v.z)
     if(has(v,68))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
     if(has(v,65)){
      const pool=['shield','wind','tough','guard','cleave','venom'].filter(k=>!u[k]&&!(k==='venom'&&u.venomSpent))
      for(const k of sample(pool,v.z)){
-      u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
+      flash(v,'赋予');u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
      }
     }
    }
@@ -1342,6 +1384,7 @@ function duel(p,q,ghost=false){
   const hand=available(s)
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
+  flash(kind===64?v:u,'换位')
   leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
@@ -1352,6 +1395,7 @@ function duel(p,q,ghost=false){
   return v
  }
  function rattle(s,u){
+  if(u.skills.some(k=>[47,51,54,61,66,70].includes(k)))flash(u,'亡语')
   if(has(u,51)){
    const n=8*u.z
    if(alive(s,u))grow(u,n);else buff(u.src,n)
@@ -1398,6 +1442,7 @@ function duel(p,q,ghost=false){
   if(undead(u)){
    const survivors=live(s)
    if(firstPrize(owner,902))for(let w of survivors.filter(undead))grow(w,0,5)
+   for(const w of survivors.filter(undead))if(has(w,19)||has(w,30))flash(w,'亡灵')
    const attackGain=deathAura(survivors,grow)
    if(survivors.some(undead))note(s,'亡灵被动 · 存活亡灵永久 +'+attackGain+' 攻击')
   }
@@ -1406,7 +1451,7 @@ function duel(p,q,ghost=false){
    if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
-   note(s,name(u)+' 复生');enter(s,u)
+   flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
    for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
    shatter(owner,u.src,live(s),[],grow);note(s,name(u)+' 粉碎，获得残骸')
@@ -1416,11 +1461,15 @@ function duel(p,q,ghost=false){
   const b=teams[s]
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
+   if(has(u,11)||has(u,16)&&skill(s,16).sort((a,b)=>b.z-a.z)[0]===u)flash(u,'回合结束')
+   if(has(u,13)||has(u,17)||has(u,52))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
-   if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v))v.reborn=true
-   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
+   if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v)){flash(u,'开战');v.reborn=true}
+   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z)){flash(u,'开战');v.reborn=true}
    if(has(u,52))repeat(u.z,()=>{
+    const left=adjacent(b,u,-1)
+    if(left&&hasCry(left))flash(left,'战吼')
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
      if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
      remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
@@ -1430,8 +1479,8 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
-  for(let w of skill(s,42)){grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
-  for(let w of skill(s,50)){
+  for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
@@ -1441,7 +1490,7 @@ function duel(p,q,ghost=false){
   if(firstPrize(seats[s],605)){grow(u,3);grow(v,3)}
   repeat(n,()=>{
    if(!alive(s,v)||v.frozen||!live(1-s).length)return
-   cooperate(s,u,v)
+   flash(u,'协击');cooperate(s,u,v)
    attack(s,v,false,'协击')
   })
   if(alive(s,v)){
@@ -1464,12 +1513,13 @@ function duel(p,q,ghost=false){
   if(!alive(s,u)||!b.length)return
   const defender=lion&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
-  if(has(u,8)){
+  if(reason)flash(u,reason.includes('突击')?'突击':reason.includes('追击')?'追击':reason)
+  if(has(u,8)){flash(u,'进击')
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
-  if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
+  if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
+  for(let w of skill(s,48))if(w!==u&&u.a<=w.a){flash(w,'助攻');buff(u,w.a*w.z,0)}
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
@@ -1488,7 +1538,7 @@ function duel(p,q,ghost=false){
    const dest=guard||x
    if(guard&&y.a>0){
     cooperate(side,guard,x)
-    note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+    flash(guard,'协防');note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
    }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
@@ -1500,7 +1550,7 @@ function duel(p,q,ghost=false){
     dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
      y.venom=false;y.venomSpent=true;dest.h=0
-     note(1-side,name(y)+' 烈毒消灭'+name(dest))
+     flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(record){
      const source=stats[1-side].get(y.src)
@@ -1514,14 +1564,15 @@ function duel(p,q,ghost=false){
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y,side] of hurt){
+   if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
    if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(has(u,43)){flash(u,'追猎');buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
-   f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
+   f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
@@ -1538,7 +1589,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record)notes=[]
+  if(record){notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
@@ -2255,7 +2306,39 @@ const tavernPortrait = (() => {
   }
   // Each recipe is keyed by card name, independent of tier and pool order.
   function wild(name){
-   const classic={'松果鼠':2,'啸月狼':6,'寻食狐':4,'群鸣鸟':1,'裂牙虎':9,'唤魂鸮':7,'百兽之王':10}
+   const classic={'松果鼠':2,'啸月狼':6,'寻食狐':4,'群鸣鸟':1,'裂牙虎':9,'唤魂鸮':7}
+   if(name==='百兽之王'){
+    // 墩布 yawning, in a cream ruff and a seal-point mask.
+    const fur=pal('211923 392b30 59413c 82665b ad9080 d4bc9f eedcca fff9ea')
+    mirror(fur[0],5,13,17,3,16,19)
+    mirror(fur[2],7,14,16,6,15,19)
+    mirror(fur[4],9,14,14,9,13,18)
+    oval(22,28,18,13,fur[5])
+    mirror(fur[5],7,16,20,22,17,24,21,29,16,29,18,35,9,34)
+    mirror(fur[7],0,24,12,22,18,27,14,27,18,32,12,31,14,37,8,36,9,40,0,42)
+    oval(22,19,15,11,fur[4])
+    oval(22,18,12,10,fur[3])
+    oval(22,17,9,9,fur[2])
+    mirror(fur[2],0,12,12,17,14,23,7,26,0,22)
+    oval(22,18,6,8,fur[1])
+    for(const s of sides){
+     const x=22+s*7
+     rect(x-3,20,7,2,fur[0]);rect(x+s*3,19,2,2,fur[0])
+     rect(x-2,22,4,1,fur[3])
+    }
+    oval(22,30,7,9,fur[6]);oval(22,29,6,8,fur[0])
+    oval(22,31,4,5,'#832b44');oval(22,34,4,2,'#ea7e86')
+    mirror(white,3,26,6,26,4,31)
+    for(const s of sides){
+     oval(22+s*4,25,5,3,fur[7])
+     rect(22+s*8,25,7*s,1,fur[6]);rect(22+s*9,27,8*s,1,fur[7])
+    }
+    poly(fur[0],18,22,26,22,22,26)
+    poly(gold[1],13,1,18,6,22,0,26,6,31,1,29,11,15,11)
+    poly(gold[3],14,2,18,7,22,1,26,7,30,2,28,9,16,9)
+    rect(16,9,13,1,gold[4]);gem(22,8,rose,3)
+    return
+   }
    if(name in classic){beasts(classic[name]);return}
    if(name==='双首奇美拉'){
     body(grape,gold);horns(gold)
@@ -2463,6 +2546,77 @@ function animateKeywords(el,at){
    motion(grave,[{color:'#a1ffdf',borderColor:'#78ffc6',transform:'translateY(0)'},{color:'#a1ffdf',borderColor:'#78ffc6',transform:'translateY(-13px)'}],300,1120,'forwards')
   }else pulseKeyword(el,'fragile',850)
  }
+}
+
+// Keep feedback separate from the card's movement and damage animation.
+function showSignals(events,frame){
+ const groups=new Map(),teams=app.querySelectorAll('.team')
+ for(const {u,label,meal} of events){
+  if(meal){swallow(meal);continue}
+  if(!groups.has(u))groups.set(u,[])
+  groups.get(u).push(label)
+ }
+ for(const [u,labels] of groups){
+  let el
+  if(frame){
+   for(const side of [0,1]){
+    const v=frame[side].find(x=>x.src===u)
+    if(v)el=teams[1-side]?.querySelector('[data-slot="'+v.slot+'"]')
+   }
+  }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
+  else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
+  const text=[...new Set(labels)].map(k=>{
+   const n=labels.filter(l=>l===k).length
+   return n>1?k+'×'+n:k
+  }).join(' · ')
+  if(!el){
+   const target=app.querySelector(frame?'.triggers':'.power')
+   if(!target)continue
+   const line=document.createElement('span')
+   line.className=frame?'signalLine':'signalToast'
+   line.textContent=' ✦ '+names[u.id]+' · '+text
+   target.append(line)
+   if(!frame)setTimeout(()=>line.remove(),1200)
+   continue
+  }
+  const badge=document.createElement('span')
+  badge.className='skillFlash'
+  badge.textContent=text
+  el.append(badge)
+  const duration=frame?1200/speed:1150
+  if(!reduced()){
+   el.animate([{filter:'brightness(1)'},{filter:'brightness(1.45) drop-shadow(0 0 6px #ffcd59)'},{filter:'brightness(1)'}],duration*.55)
+   badge.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,offset:.83},{opacity:0}],duration)
+  }
+  setTimeout(()=>badge.remove(),duration)
+ }
+}
+function swallow({items,a,h}){
+ const shop=app.querySelector('.shop')
+ const fx=document.createElement('div')
+ fx.className='abyss'
+ fx.setAttribute('role','status')
+ fx.innerHTML='<div class=maw>'+cardArt(69)+'</div><strong>深海巨兽 · 吞噬 '+items.length+' 张　永久 +'+a+'/+'+h+'</strong>'
+ shop.append(fx)
+ if(reduced()){setTimeout(()=>fx.remove(),1050);return}
+ const mouth=fx.firstChild
+ mouth.animate([{transform:'scale(.3)'},{transform:'scale(1.1)',offset:.36},{transform:'scale(.9)',offset:.78},{transform:'scale(1.18)'}],960)
+ const width=fx.clientWidth,size=Math.min(65,width/(items.length+1))
+ items.forEach((id,i)=>{
+  const prey=document.createElement('div')
+  prey.className='prey'
+  prey.innerHTML=cardArt(id)
+  prey.style.width=size+'px'
+  fx.append(prey)
+  const x=(i-(items.length-1)/2)*width/items.length,y=i%2?29:-40
+  prey.animate([
+   {transform:'translate('+x+'px,'+y+'px)'},
+   {transform:'translate('+(x*.65-y*.6)+'px,'+(y+x*.08)+'px) rotate(35deg)',offset:.5},
+   {transform:'translate(0,0) scale(.08) rotate(180deg)',opacity:0}
+  ],{duration:570,delay:130+42*i,fill:'both',easing:'ease-in'})
+ })
+ fx.querySelector('strong').animate([{opacity:0},{opacity:1}],{duration:180,delay:590,fill:'both'})
+ fx.animate([{opacity:1},{opacity:1,offset:.77},{opacity:0}],1450).onfinish=()=>fx.remove()
 }
 
 ;
@@ -2676,6 +2830,8 @@ function draw(){
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
  previewStitch(m.b)
+ showSignals(pendingSignals.get(m)||[])
+ pendingSignals.delete(m)
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
@@ -3124,6 +3280,7 @@ ${row(0)}${side(m,0)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
+ showSignals(f.signals||[],f)
  if(playing){
   animateAttack()
   timer=setTimeout(()=>show(pos+1,true),((f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)

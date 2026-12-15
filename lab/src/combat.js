@@ -36,6 +36,8 @@ function heroYield(p,loot){
 }
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
+ let signals=[]
+ const flash=(u,label)=>{if(record)signals.push({u:u.src,label})}
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
  const stats=[new Map(),new Map()],loot=[0,0]
@@ -56,6 +58,7 @@ function duel(p,q,ghost=false){
  const stolen=[[],[]]
  function arrival(s,u){
   const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
+  if(n)for(const v of skill(s,71))flash(v,'入手')
   if(n)note(s,'洄游先知 · '+name(u)+' 入手，友方鱼人 +'+n+'/+'+n)
  }
  function produce(s,v){
@@ -128,11 +131,14 @@ function duel(p,q,ghost=false){
   if(!u.frozen)return
   u.frozen=false
   if(firstPrize(seats[s],908,2))buff(adjacent(teams[s],u,-1),Math.min(15,Math.ceil(u.a/2)),0)
+  if(has(u,13))flash(u,'解冻')
+  for(const w of skill(s,49))if(w!==u)flash(w,'护盾')
   if(has(u,13)||skill(s,49).some(v=>v!==u))u.shield=true
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
   stitch(s,u)
+  flash(u,back?'回归':'登场')
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
@@ -142,13 +148,15 @@ function duel(p,q,ghost=false){
     if(has(v,55))grow(v,v.z)
    }
    for(let v of b)if(v!==u){
-    if(has(v,58))grow(u,v.z)
+    if(has(v,58)){flash(v,'登场');grow(u,v.z)}
+    if(has(v,62)&&hand.some(w=>nativeType(w,3)))flash(v,'登场')
+    if(has(v,68))flash(v,'登场')
     if(has(v,62))for(let w of hand)if(nativeType(w,3))grow(w,v.z)
     if(has(v,68))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
     if(has(v,65)){
      const pool=['shield','wind','tough','guard','cleave','venom'].filter(k=>!u[k]&&!(k==='venom'&&u.venomSpent))
      for(const k of sample(pool,v.z)){
-      u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
+      flash(v,'赋予');u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
      }
     }
    }
@@ -202,6 +210,7 @@ function duel(p,q,ghost=false){
   const hand=available(s)
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
+  flash(kind===64?v:u,'换位')
   leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
@@ -212,6 +221,7 @@ function duel(p,q,ghost=false){
   return v
  }
  function rattle(s,u){
+  if(u.skills.some(k=>[47,51,54,61,66,70].includes(k)))flash(u,'亡语')
   if(has(u,51)){
    const n=8*u.z
    if(alive(s,u))grow(u,n);else buff(u.src,n)
@@ -258,6 +268,7 @@ function duel(p,q,ghost=false){
   if(undead(u)){
    const survivors=live(s)
    if(firstPrize(owner,902))for(let w of survivors.filter(undead))grow(w,0,5)
+   for(const w of survivors.filter(undead))if(has(w,19)||has(w,30))flash(w,'亡灵')
    const attackGain=deathAura(survivors,grow)
    if(survivors.some(undead))note(s,'亡灵被动 · 存活亡灵永久 +'+attackGain+' 攻击')
   }
@@ -266,7 +277,7 @@ function duel(p,q,ghost=false){
    if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
-   note(s,name(u)+' 复生');enter(s,u)
+   flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
    for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
    shatter(owner,u.src,live(s),[],grow);note(s,name(u)+' 粉碎，获得残骸')
@@ -276,11 +287,15 @@ function duel(p,q,ghost=false){
   const b=teams[s]
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
+   if(has(u,11)||has(u,16)&&skill(s,16).sort((a,b)=>b.z-a.z)[0]===u)flash(u,'回合结束')
+   if(has(u,13)||has(u,17)||has(u,52))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
-   if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v))v.reborn=true
-   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
+   if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v)){flash(u,'开战');v.reborn=true}
+   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z)){flash(u,'开战');v.reborn=true}
    if(has(u,52))repeat(u.z,()=>{
+    const left=adjacent(b,u,-1)
+    if(left&&hasCry(left))flash(left,'战吼')
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
      if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core).length>=10)return
      remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
@@ -290,8 +305,8 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
-  for(let w of skill(s,42)){grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
-  for(let w of skill(s,50)){
+  for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
@@ -301,7 +316,7 @@ function duel(p,q,ghost=false){
   if(firstPrize(seats[s],605)){grow(u,3);grow(v,3)}
   repeat(n,()=>{
    if(!alive(s,v)||v.frozen||!live(1-s).length)return
-   cooperate(s,u,v)
+   flash(u,'协击');cooperate(s,u,v)
    attack(s,v,false,'协击')
   })
   if(alive(s,v)){
@@ -324,12 +339,13 @@ function duel(p,q,ghost=false){
   if(!alive(s,u)||!b.length)return
   const defender=lion&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
-  if(has(u,8)){
+  if(reason)flash(u,reason.includes('突击')?'突击':reason.includes('追击')?'追击':reason)
+  if(has(u,8)){flash(u,'进击')
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
-  if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
+  if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
+  for(let w of skill(s,48))if(w!==u&&u.a<=w.a){flash(w,'助攻');buff(u,w.a*w.z,0)}
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
@@ -348,7 +364,7 @@ function duel(p,q,ghost=false){
    const dest=guard||x
    if(guard&&y.a>0){
     cooperate(side,guard,x)
-    note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
+    flash(guard,'协防');note(side,guard===defender?name(guard)+' 协防'+name(x):chain?'缝合协同 · 第'+(guard.slot+1)+'格'+name(guard)+'替第'+(x.slot+1)+'格'+name(x)+'承伤':name(guard)+' 援护'+name(x))
    }
    const before=dest.h,shield=dest.shield
    let dmg=Math.ceil(y.a/(y.frozen?2:1)/(dest.frozen?2:1))
@@ -360,7 +376,7 @@ function duel(p,q,ghost=false){
     dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
      y.venom=false;y.venomSpent=true;dest.h=0
-     note(1-side,name(y)+' 烈毒消灭'+name(dest))
+     flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(record){
      const source=stats[1-side].get(y.src)
@@ -374,14 +390,15 @@ function duel(p,q,ghost=false){
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y,side] of hurt){
+   if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
    if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(has(u,43)){flash(u,'追猎');buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
-   f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
+   f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
@@ -398,7 +415,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record)notes=[]
+  if(record){notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()

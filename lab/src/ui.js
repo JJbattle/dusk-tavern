@@ -208,6 +208,8 @@ function draw(){
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
  previewStitch(m.b)
+ showSignals(pendingSignals.get(m)||[])
+ pendingSignals.delete(m)
  const job=m.prompts[0]
  if(!pending.length&&!m.offer.length&&job){
   if(job.valid)return targetDialog(job)
