@@ -1,7 +1,7 @@
 function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7:0)+(u.wind?u.a*.5:0)+(u.cleave?u.a:0)}
 const fishPlan=p=>difficulty!==1&&p.focus===3
 const engine=v=>[58,62,65,68,70,71].includes(v.id)
-const caller=v=>[54,56,57,61,64,70].includes(v.id)
+const caller=v=>[54,56,57,61,70].includes(v.id)
 function planValue(p,u){
  if(difficulty===1)return 0
  let n=0
@@ -114,10 +114,11 @@ function bot(p){
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
+  if(u.id===64&&p.b.some(v=>v.l>u.l))return true
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){
    if(engine(u)||reusableCry(u)||caller(u)||p.b.length<3)return false
-   const calls=p.b.filter(v=>caller(v)&&(v.id!==64||u.l<v.l))
+   const calls=p.b.filter(caller)
    if(!calls.length)return false
    const capacity=Math.min(p.b.length<5?1:3,calls.length+(calls.some(v=>v.id===70)?2:0))
    if(p.b.length<6&&![55,60,67,69].includes(u.id))return false
@@ -127,8 +128,8 @@ function bot(p){
   }
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
   if(p.b.length<2)return false
-  const slots=p.b.filter(v=>[54,56,57,61,64,70].includes(v.id))
-  if(!slots.some(v=>v.id===64?u.l<v.l:true))return false
+  const slots=p.b.filter(v=>[54,56,57,61,70].includes(v.id))
+  if(!slots.length)return false
   const cap=Math.min(p.b.length>=5?4:1,slots.length+Number(slots.some(v=>v.id===70))*2)
   return fish(p).filter(x=>x!==u).length<cap&&(!engine(u)||p.b.length===7)
  }
@@ -204,6 +205,11 @@ function bot(p){
   const rank=v=>has(v,20)?6:has(v,27)?5:has(v,38)||has(v,45)?4:
     has(v,36)||has(v,46)||has(v,51)?2:has(v,50)||has(v,30)?0:3
   p.b=sortBy(p.b,rank)
+ }
+ if(p.focus===2&&difficulty!==1&&p.b.some(v=>[38,45,47].includes(v.id))){
+  const candidates=p.b.filter(v=>![38,45,47,53,42,50,49,36,46,51].includes(v.id))
+  const striker=sortBy(candidates,v=>v.a*(v.cleave?2:1)+(v.shield?5:0))[0]
+  if(striker){p.b.splice(p.b.indexOf(striker),1);p.b.push(striker)}
  }
  arrange(p.b,true)
 }

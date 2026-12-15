@@ -470,7 +470,7 @@ function activate(p,u,id,list,opts=[]){
  if(undead(v))deathAura(p.b)
  if(v.fragile||id===33)shatter(p,v,p.b,opts.slice(0,z))
  if(has(v,51))buff(v,8*v.z)
- if(has(v,66))repeat(2*v.z,()=>give(p,randomFish(3)))
+ if(has(v,66))repeat(v.z,()=>give(p,randomFish(p.l)))
  if(id===21)buff(u,2*z)
  if(id===32)repeat(z+1,()=>{
   for(let k of ['a','h']){

@@ -73,6 +73,28 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' 缝合 '+parts.map(name).join(' → '))
   }
  }
+ // React only to a new freeze. Finish the current damage packet before a counterattack.
+ const freezes=[]
+ function freezeUnit(s,u){
+  if(!alive(s,u)||u.frozen)return
+  u.frozen=true
+  note(s,name(u)+' 冻结')
+  const cats=skill(s,53).filter(v=>v!==u&&!v.frozen)
+  if(cats.length)freezes.push({s,u,cats})
+ }
+ function resolveFreezes(){
+  for(const {s,u,cats} of freezes.splice(0)){
+   if(!alive(s,u)||!u.frozen)continue
+   for(const cat of cats){
+    if(!alive(s,cat)||cat.frozen)continue
+    if(live(1-s).length)attack(s,cat,false,'疾风猎豹追击')
+    if(!alive(s,u))break
+    thaw(s,u)
+    grow(u,8*cat.z)
+    note(s,name(u)+' 永久 +'+8*cat.z+'/+'+8*cat.z)
+   }
+  }
+ }
  function thaw(s,u){
   if(!u.frozen)return
   u.frozen=false
@@ -104,6 +126,7 @@ function duel(p,q,ghost=false){
   }
   if(has(u,60))grow(u,3*u.z)
   if(has(u,67))actions.push(()=>{
+   if(!live(1-s).length)return
    repeat(u.z,()=>attack(s,u,false,'逆流'))
    if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);arrival(s,u);note(s,name(u)+' 回手');fill(s)}
   })
@@ -116,7 +139,6 @@ function duel(p,q,ghost=false){
  function play(s,u,preferred=u.slot){
   let h=hands[s],j=h.indexOf(u)
   if(j<0||teams[s].length>=7)return
-  u.queued=false
   h.splice(j,1);u.slot=vacancy(teams[s],preferred)
   teams[s].push(u);arrange(teams[s]);enter(s,u,!!u.back);u.back=false
  }
@@ -127,16 +149,16 @@ function duel(p,q,ghost=false){
    play(s,v)
   }
  }
- const available=s=>hands[s].filter(v=>!v.back&&!v.queued)
+ const available=s=>hands[s].filter(v=>!v.back)
  function swap(s,u,kind){
   const hand=available(s)
-  const v=kind===57?hand[0]:pick(hand.filter(w=>kind===56?nativeType(w,3):w.l<u.l))
+  const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
   if(kind===56)grow(v,2*u.z)
   if(kind===57&&v.l!==u.l)v[v.l<u.l?'tough':'wind']=true
-  if(u.z===2&&kind!==56){v.shield=true;if(kind===64)v.guard=true}
+  if(kind===57&&u.z===2||kind===64&&v.z===2)v.shield=true
   note(s,name(u)+' 换下');arrival(s,u);enter(s,v)
   return v
  }
@@ -146,20 +168,25 @@ function duel(p,q,ghost=false){
    if(alive(s,u))grow(u,n);else buff(u.src,n)
    note(s,name(u)+' 亡语 · 自身永久 +'+n+'/+'+n)
   }
-  if(has(u,66))repeat(2*u.z,()=>produce(s,randomFish(3)))
-  for(let id of [54,61,70])if(has(u,id)){
+  if(has(u,66))repeat(u.z,()=>produce(s,randomFish(seats[s].l)))
+  if(has(u,70)){
+   const line=hands[s].slice()
+   repeat(u.z,()=>{for(const card of line)actions.push(()=>{
+    if(hands[s].includes(card))attack(s,card,false,'万潮召集者 · 手牌出击',true)
+   })})
+  }
+  for(let id of [54,61])if(has(u,id)){
    let list=available(s)
    if(id===54)list=list.filter(v=>nativeType(v,3))
-   let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,id===70?1+2*u.z:u.z)
+   let chosen=id===61?list.sort((a,b)=>b.a-a.a).slice(0,u.z):sample(list,u.z)
    for(let v of chosen){
     if(teams[s].length<7)play(s,v,u.reborn?positions.find(k=>k!==u.slot&&!atSlot(teams[s],k)):u.slot)
-    else if(id===70){v.queued=true;queue[s].unshift(v)}
    }
   }
   if(has(u,47)){
-   const right=adjacent(teams[s],u,1)
-   if(alive(s,right))repeat(u.z,()=>actions.push(()=>{
-    if(!alive(s,right)||right.frozen)return
+   const right=live(s).at(-1)
+   if(right!==u&&alive(s,right))repeat(u.z,()=>actions.push(()=>{
+    if(!alive(s,right)||right.frozen||!live(1-s).length)return
     cooperate(s,u,right);attack(s,right,false,'鹦鹉')
    }))
   }
@@ -197,8 +224,8 @@ function duel(p,q,ghost=false){
   const b=teams[s]
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
-   if(has(u,13))u.frozen=true
-   if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z)){v.frozen=true;note(s,'冻结'+name(v))}
+   if(has(u,13))freezeUnit(s,u)
+   if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
    if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v))v.reborn=true
    if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z))v.reborn=true
    if(has(u,52))repeat(u.z,()=>{
@@ -225,28 +252,33 @@ function duel(p,q,ghost=false){
    cooperate(s,u,v)
    attack(s,v,false,'协击')
   })
-  if(alive(s,v)){v.frozen=true;note(s,name(v)+' 协击后冻结');if(firstPrize(seats[s],904,2)){thaw(s,v);grow(v,3)}}
+  if(alive(s,v)){
+   freezeUnit(s,v)
+   resolveFreezes()
+   if(alive(s,v)&&firstPrize(seats[s],904,2)){thaw(s,v);grow(v,3)}
+  }
  }
- function attack(s,u,natural=true,reason=''){
-  if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
+ function attack(s,u,natural=true,reason='',fromHand=false){
+  if((!fromHand&&!alive(s,u))||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
-  if(has(u,38)){
-   depth++;assist(s,u,adjacent(a,u,1),u.z);depth--
+  if(natural&&has(u,38)&&a.at(-1)!==u){
+   depth++;assist(s,u,a.at(-1),u.z);depth--
   }
-  if(!alive(s,u)||!b.length)return
-  if(has(u,8)){
+  if((!fromHand&&!alive(s,u))||!b.length)return
+  if(!fromHand&&has(u,8)){
    grow(u,u.z)
    note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
   }
-  if(has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
-  if(has(u,53))for(let w of a)if(w!==u&&w.frozen){thaw(s,w);grow(w,8*u.z)}
-  for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
+  if(!fromHand&&has(u,59)){repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
+  if(!fromHand)for(let w of skill(s,48))if(w!==u&&u.a<=w.a)buff(u,w.a*w.z,0)
   let v=pick(b.filter(x=>x.guard))||pick(b)
-  if(has(v,57)||has(v,64))v=swap(1-s,v,has(v,57)?57:64)
-  const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
+  v=swap(1-s,v,has(v,57)?57:64)
+  const j=b.indexOf(v),packets=[[1-s,v,u]]
+  if(!fromHand)packets.unshift([s,u,v])
   if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   const hits=[],hurt=[]
+  if(fromHand)hits.push({name:"手牌·"+name(u),text:"无反击"})
   if(reason)note(s,reason)
   for(let [side,x,y] of packets){
    // Only the original packet can be redirected. A protector cannot pass it on.
@@ -269,7 +301,7 @@ function duel(p,q,ghost=false){
    const poisoned=actual>0&&y.venom
    if(shield&&dmg>0)dest.shield=false
    if(actual){
-    dest.h-=dmg;hurt.push([dest,y])
+    dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
      y.venom=false;y.venomSpent=true;dest.h=0
      note(1-side,name(y)+' 烈毒消灭'+name(dest))
@@ -285,18 +317,20 @@ function duel(p,q,ghost=false){
    hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
-  for(let [w,y] of hurt){
-   if(has(w,4)){w.frozen=y.frozen=true;note(s,'寒晶冻结双方')}
+  for(let [w,y,side] of hurt){
+   if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
    if(has(w,39)){buff(w.src,w.z);if(w.h>0)buff(w,w.z)}
   }
-  if(has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
+  if(!fromHand&&has(u,43)){buff(u.src,2*u.z,u.z);if(u.h>0)buff(u,2*u.z,u.z)}
   if(record){
    const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
    f.turn=s;f.hits=hits;f.notes=notes;frames.push(f)
-   Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
+   if(fromHand)f.handStrike={id:u.id,a:u.a}
+   else Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
+    if(h.index==null)continue
     const w=f[h.side][h.index]
     if(h.covered)w.covered=true
     if(w.before==null){w.before=h.before;w.hit=h.label}
@@ -311,13 +345,14 @@ function duel(p,q,ghost=false){
    fill(side)
   }
   if(record)notes=[]
-  if(has(u,45)&&alive(s,u)&&b.length){
-   depth++;assist(s,u,adjacent(a,u,1),1);depth--
+  resolveFreezes()
+  if(natural&&has(u,45)&&alive(s,u)&&b.length&&a.at(-1)!==u){
+   depth++;assist(s,u,a.at(-1),1);depth--
   }
  }
- stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[]
+ stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
- while(teams.every(b=>b.length)&&steps<240){
+ while((actions.length||teams.every(b=>b.length))&&steps<240){
   if(actions.length){actions.shift()();continue}
   const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
@@ -326,6 +361,7 @@ function duel(p,q,ghost=false){
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒')
   turn=1-turn
  }
+ if(record&&notes.length)(frames.at(-1)?.notes||intro).push(...notes)
  // Snapshot permanent gains before post-combat triples change identities and stats.
  const report=record?seats.map((seat,s)=>{
   const kept=new Set([...seat.b,...seat.reserve])
