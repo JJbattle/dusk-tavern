@@ -1,7 +1,7 @@
 const app=document.getElementById('app'),info=document.getElementById('info')
 const logo='<svg class="logo" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#451c39" d="M4 12h24v17H4z"/><path fill="#de7950" d="M4 13h24v13H4z"/><path fill="#5b2939" d="M12 18h8v10h-8zM3 26h26v3H3z"/><path fill="#ffda8c" d="M6 16h4v6H6zm16 0h4v6h-4zM14 2h4v3h4v3h4v3h4v3H2v-3h4V8h4V5h4z"/><path fill="#a4414b" d="M14 5h4v3h4v3h4v3H6v-3h4V8h4z"/><path fill="#fff1b4" d="M15 5h2v2h2v2h-2v2h-2V9h-2V7h2zM17 22h1v1h-1z"/></svg>'
 const levels=['标准','轻松','挑战']
-const brand='<div class="brand">'+logo+'<h1>暮星酒馆</h1></div>'
+const brand='<div class="brand">'+logo+'<h1>暮星酒馆 · 英雄测试</h1></div>'
 function extras(){return '<button onclick="book()">随从图鉴</button><button onclick="help()">玩法</button>'+(window.parent!==window||location.protocol==='file:'?'':'<a href="tavern.zip" download="暮星酒馆.zip">下载 ZIP</a>')}
 function popup(s,force=false,wide=false){
  info.className=wide?'wide':''
@@ -72,8 +72,8 @@ function act(k,i){
   if(k==='spell')cast(m,u)
   if(k==='rewind')rewind(m)
   if(k==='stars')stars(m)
-  if(k==='mark')m.mark=i
-  if(k==='change')change(m,sel,i)
+  if(k==='mark')markTribe(m,i)
+  if(k==='change')change(m,sel,i===1,i===2)
   if(k==='rest'){if(rest(m))fight();return}
   if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
  }
@@ -92,11 +92,11 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',false,i)).join(''),
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',p.mark==null&&p.g<1,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
- btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
- btn(p.spent?'本轮已消费，无法休整':'休整 · 存 '+p.g+' 金','rest',!canRest(p)),''
+ p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
+ btn('休整 ◉ 1 · 存 '+Math.max(0,p.g-1)+' 金','rest',!canRest(p)),''
  ][h]
  return `<div class="power hero${h}">
  <div class=heroName>${heroArt(h)}<div><small>英雄技能</small><b>${heroes[h]}</b></div></div>
@@ -157,7 +157,18 @@ function previewStitch(board){
   if(labels[cell.dataset.slot])cell.insertAdjacentHTML('beforeend',labels[cell.dataset.slot])
  }
 }
+function chooseShape(j,keep){
+ const job=m.shape
+ if(!job?.choices[j])return
+ delete m.shape
+ finishChange(m,job.v,job.choices[j],keep)
+ info.close();draw()
+}
 function draw(){
+ if(m.shape){
+  const {v,choices}=m.shape
+  return popup('<h2>换形 · '+choices[0].l+'星三选一</h2><p>替换'+names[v.id]+'，不触发战吼</p>'+choices.map((w,j)=>'<div class=entry>'+entry(w,false)+'<button onclick="chooseShape('+j+',true)">保留 '+v.a+'/'+v.h+'</button><button class=cta onclick="chooseShape('+j+',false)">使用 '+w.a+'/'+w.h+'</button></div>').join(''),true)
+ }
  arrange(m.b);handLayout();hideTip()
  if(m.triples.length){
   const notice=document.createElement('div')

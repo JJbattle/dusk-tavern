@@ -26,7 +26,7 @@ function heroYield(p,loot){
   case 1:return p.rewound?'回溯 1 次 · 花费 1 金':'未回溯'
   case 2:return p.used?'分配 '+p.charges+' 次 +1/+1':'未强化'
   case 3:return p.potReward?'出锅 '+p.potReward.join('/'):'食材 '+p.pot.length+'/3'
-  case 4:return tribes[p.mark]+' · 获得 '+loot+' 张复制'
+  case 4:return p.mark==null?"未指定种族":tribes[p.mark]+' · 获得 '+loot+' 张复制'
   case 5:return '购入加成 +'+p.invested+'/+'+p.invested+' · 下轮投资 '+(p.invest.map((n,t)=>n?tribes[t]+' +'+n:'').filter(Boolean).join('、')||'无')
   case 6:return '减费 '+p.discount+' 金 · 触发发现 '+p.snowEarned+' 次'
   case 7:return p.changed||'未换形'
@@ -192,7 +192,7 @@ function duel(p,q,ghost=false){
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
-  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
+  if(a.hero===4&&a.mark!=null&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
    if(!handFull(a)){
     loot[1-s]++;note(1-s,'影猎手获得'+name(u))
     const prize=unit(u.id)

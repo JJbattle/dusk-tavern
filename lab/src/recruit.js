@@ -13,11 +13,11 @@ const powers=[
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '数字为招募开始时敌方各族数量。指定种族，仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
+ '每轮花 1 金指定一个种族，可免费改选。数字为招募开始时敌方各族数量。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
  '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
- '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
- '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后，本轮未花过金币才能休整，立即结束招募并存钱到下轮。','全场无英雄技能。']
+ '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
+ '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后即使已消费，也可花 1 金结束招募，将余款存到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
@@ -35,7 +35,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -43,6 +43,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
+ p.mark=null
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -119,10 +120,19 @@ function freeRolls(p,source,n){
 function spend(p,n){
  p.g-=n;p.spent+=n
 }
-const canRest=p=>p.hero===8&&round>=3&&!p.spent&&p.g>0&&!p.wakeLeft&&!p.offer.length&&!p.prompts.length&&!p.coreOffers.length
+function markTribe(p,t){
+ if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
+ if(p.mark==null){
+  if(p.g<1)return false
+  spend(p,1)
+ }
+ p.mark=t
+ return true
+}
+const canRest=p=>p.hero===8&&round>=3&&p.g>=2&&!p.wakeLeft&&!p.offer.length&&!p.prompts.length&&!p.coreOffers.length
 function rest(p){
  if(!canRest(p))return false
- p.bank=p.g;p.g=0
+ spend(p,1);p.bank=p.g;p.g=0
  return true
 }
 const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
@@ -358,11 +368,25 @@ function cook(p,i){
   else pending=choices
  }
 }
-function change(p,i,keep){
- let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
- let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
- if(keep){u.a=v.a;u.h=v.h}
- p.changed=names[v.id]+' → '+names[u.id];p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
+function change(p,i,keep,upgrade=false){
+ const v=p.b[i]
+ if(p.hero!==7||!v||v.z!==1||p.used||upgrade&&(p.l<5||v.l>=5))return
+ const level=v.l+Number(upgrade)
+ const choices=sample(tierPool(level).filter(d=>d.id!==v.id),p.l>=3?3:1).map(d=>unit(d.id))
+ if(!choices.length)return
+ p.used=true
+ if(choices.length===1||cpu(p)){
+  const u=sortBy(choices,w=>value(p,w)+10*Number(copies(p,w).length>=2))[0]
+  return finishChange(p,v,u,cpu(p)?score(v)>score(u):keep)
+ }
+ p.shape={v,choices}
+}
+function finishChange(p,v,u,keep){
+ const i=p.b.indexOf(v)
+ if(i<0)return
+ if(keep){u.a=v.a;u.h=v.h;u.levels=v.levels}
+ p.changed=names[v.id]+' → '+names[u.id]
+ p.b.splice(i,1);add(p,imprint(p,u),false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))

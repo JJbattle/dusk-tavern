@@ -1,8 +1,8 @@
 'use strict'
 const $=id=>document.getElementById(id)
-const endpoint='https://api.github.com/repos/JJbattle/dusk-tavern/contents/lab/game.html?ref=main'
+const endpoint='https://api.github.com/repos/JJbattle/dusk-tavern/contents/lab/game.html?ref=playtest%2Fhero-skills'
 const bundled={sha:'__HASH__',data:$('included').textContent,build:__BUILD__}
-const namespace='dusk-launcher-v1:'+location.pathname
+const namespace='dusk-skills-test:'+location.pathname
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true})
 let current,latest,working=false,flight,booting=true,aborted=false
 function status(text){

@@ -107,13 +107,17 @@ function bot(p){
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4)p.mark=difficulty===1?p.focus:p.scouted??p.focus
+ if(p.hero===4&&p.g>=4&&p.scouted!=null&&!handFull(p))markTribe(p,difficulty===1?p.focus:p.scouted)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
- if(p.hero===7){let i=p.b.findIndex(u=>u.z===1&&defs[u.id].tag==='战吼');if(i>=0)change(p,i,true)}
+ if(p.hero===7){
+  const list=p.b.filter(u=>u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
+  const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-value(p,u))[0]
+  if(v)change(p,p.b.indexOf(v),true,p.l===5&&v.l<5)
+ }
 
  // Leave enough for a purchase when behind on board or low on health.
  const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
@@ -198,6 +202,7 @@ function bot(p){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
+ if(p.hero===8&&difficulty!==1&&p.g>=2&&p.h>damageCap(round)&&p.b.length>=4)rest(p)
  if(expert&&p.b.length){
   const carry=sortBy(p.b,v=>score(v)+(v.wind||v.cleave||v.shield?20:0)-(v.fragile?40:0))[0]
   while(p.g>0&&p.casts<2)cast(p,carry)
