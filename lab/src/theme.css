@@ -330,3 +330,38 @@ html:has(.power){scroll-padding-top:110px}
 .combatHand .held img{width:28px}
 .panel .due{font-size:13px;white-space:normal;color:#ffdb80;padding:5px;background:#402d47}
 @media(max-width:760px){.panel .combatHand>div{grid-template-columns:repeat(5,minmax(0,1fr))}.panel .combatHand .held,.panel .combatHand .vacant{height:68px}.panel .combatHand .held img{width:21px}}
+
+/* Elemental trade progress on the Earthfire Colossus. */
+.card .giantProgress{display:grid;gap:2px;width:82%;margin:1px 0;color:#ffe19a;line-height:1.05}
+.card .giantProgress small{font-size:clamp(7px,7.2cqw,10px);color:#ffe7b5;white-space:nowrap;text-align:center}
+.card .giantProgress progress{display:block;width:100%;height:5px;border:0;border-radius:8px;overflow:hidden;accent-color:#ffbf62;background:#171326}
+.card .giantProgress progress::-webkit-progress-bar{background:#171326;border-radius:8px}
+.card .giantProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#e58a47,#ffe08b);border-radius:8px}
+.card .giantProgress progress::-moz-progress-bar{background:linear-gradient(90deg,#e58a47,#ffe08b);border-radius:8px}
+
+/* Three ordinary cards converge into one golden minion before the reward opens. */
+.tripleStage{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#33254bef 0%,#100d22f5 68%,#080713fa 100%);backdrop-filter:blur(4px);animation:tripleStageIn .18s ease-out}
+.tripleScene{position:relative;width:min(560px,94vw);min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 14px 58px;border:1px solid #d6a85d;border-radius:18px;background:linear-gradient(155deg,#30203f,#171329 70%);box-shadow:0 0 36px #f2bb5d55,inset 0 0 30px #e7a94d19;overflow:hidden}
+.tripleHeading{font-size:clamp(23px,5vw,34px);letter-spacing:.16em;color:#ffe59c;text-shadow:0 0 16px #ffbf55aa}
+.tripleSub{margin-top:5px;color:#d9c5ed;font-size:13px;font-weight:600}
+.tripleSources{display:flex;align-items:center;justify-content:center;gap:clamp(7px,3vw,20px);width:100%;margin-top:32px;perspective:700px}
+.tripleSource{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:4px;width:clamp(82px,20vw,124px);aspect-ratio:.72;padding:8px 4px 7px;border:2px solid #a88cbd;border-radius:11px;background:linear-gradient(155deg,#554264,#211a35 72%);box-shadow:0 5px 0 #0c0918,0 0 14px #c1a0e333;animation:tripleGather .82s cubic-bezier(.2,.8,.2,1) both}
+.tripleSource:nth-child(1){--gather-x:78%;--gather-r:-13deg;animation-delay:.05s}
+.tripleSource:nth-child(2){--gather-x:0%;--gather-r:0deg;animation-delay:.12s}
+.tripleSource:nth-child(3){--gather-x:-78%;--gather-r:13deg;animation-delay:.19s}
+.tripleSource>span{font-size:11px;color:#e8c8ff;letter-spacing:2px}
+.tripleSource img{width:72%;max-height:54%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 5px #090612)}
+.tripleSource b{max-width:100%;font-size:clamp(9px,2.3vw,12px);color:#fff0d2;white-space:nowrap}
+.tripleBurst{position:absolute;top:52%;left:50%;z-index:2;display:grid;place-items:center;width:90px;height:90px;border:3px solid #fff0a7;border-radius:50%;color:#fff6bd;font-size:64px;line-height:1;text-shadow:0 0 22px #fff2a0;box-shadow:0 0 36px #ffc85c,inset 0 0 25px #fff2a0;background:#fff0a722;opacity:0;transform:translate(-50%,-50%) scale(.1);animation:tripleBurst .68s .58s ease-out both}
+.tripleGoldCard{position:absolute;top:49%;left:50%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:clamp(138px,34vw,190px);aspect-ratio:.72;padding:12px;border:3px solid #ffe08a;border-radius:14px;background:linear-gradient(155deg,#ffdc83,#8d572e 42%,#291a35 84%);box-shadow:0 0 30px #ffd36f,inset 0 0 22px #fff2b5aa;opacity:0;transform:translate(-50%,-42%) scale(.25) rotateY(90deg);animation:tripleGoldReveal .68s .86s cubic-bezier(.18,.85,.22,1.12) forwards}
+.tripleGoldCard img{width:72%;max-height:58%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 7px #130b20)}
+.tripleGoldCard strong{font-size:clamp(14px,3vw,19px);color:#fff0ae;text-shadow:0 2px 3px #472b24;text-align:center}
+.tripleGoldCard small{color:#fff0bd;font-size:11px}
+.tripleGoldLabel{font-size:10px;letter-spacing:.14em;font-weight:900;color:#56351e}
+.tripleSkip{position:absolute;bottom:14px;right:14px;padding:7px 12px;font-size:12px;background:#4a3655;border-color:#9c7b9e}
+@keyframes tripleStageIn{from{opacity:0}to{opacity:1}}
+@keyframes tripleGather{0%{opacity:0;transform:translateX(var(--gather-x)) translateY(30px) rotate(var(--gather-r)) scale(.72)}22%{opacity:1}72%{opacity:1;transform:translateX(0) translateY(0) rotate(0) scale(.94)}100%{opacity:0;transform:translateY(-18px) scale(.12)}}
+@keyframes tripleBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+@keyframes tripleGoldReveal{0%{opacity:0;transform:translate(-50%,-42%) scale(.25) rotateY(90deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotateY(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotateY(0)}}
+@media(max-width:480px){.tripleScene{min-height:340px;padding-top:20px}.tripleSources{margin-top:26px}.tripleSource{width:27vw}.tripleGoldCard{top:52%}}
+@media(prefers-reduced-motion:reduce){.tripleStage,.tripleSource,.tripleBurst,.tripleGoldCard{animation:none!important}.tripleSource{opacity:0}.tripleGoldCard{opacity:1;transform:translate(-50%,-50%) scale(1)}}
