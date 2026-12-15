@@ -149,7 +149,8 @@ function hoverDrop(){
 function follow(){
  if(!drag?.ghost)return
  const onTarget=drag.zone==='b'&&document.elementFromPoint(drag.x,drag.y)?.closest('.shop,.shopline')
- const dy=onTarget?0:drag.y<65?-15:drag.y>innerHeight-65?15:0
+ const top=app.querySelector(".power")?.getBoundingClientRect().bottom||0
+ const dy=onTarget?0:drag.y<Math.max(65,top+28)?-15:drag.y>innerHeight-65?15:0
  if(dy){window.scrollBy(0,dy);hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }

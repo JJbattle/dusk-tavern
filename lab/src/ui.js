@@ -104,9 +104,11 @@ function heroBar(){
  btn('休整 ◉ 1 · 存 '+Math.max(0,p.g-1)+' 金','rest',!canRest(p)),''
  ][h]
  return `<div class="power hero${h}">
- <div class=heroName>${heroArt(h)}<div><small>英雄技能</small><b>${heroes[h]}</b></div></div>
- <div class=heroActions>${extra}</div><p>${powers[h]}</p></div>`
-
+ <div class=heroName>${heroArt(h)}<div><b>${heroes[h]}</b><small><span class=hp>♥ ${p.h}</span>　★ ${p.l}</small></div></div>
+ <div class=wallet><b class=money aria-live="polite">◉ ${p.g} 金币</b><small>第 ${round} 回合</small></div>
+ <div class=heroActions>${extra}</div>
+ <p>${powers[h]}</p><button class=readPower onclick="popup('<h2>'+heroes[m.hero]+' · 英雄技能</h2><p>'+powers[m.hero]+'</p>')">技能说明</button>
+ </div>`
 }
 // The silhouette, side jewels and star count encode the tier independently of faction hue.
 function trim(l){
@@ -185,9 +187,9 @@ function draw(){
   setTimeout(()=>notice.remove(),3200)
  }
  if(m.hero===8&&round<3){
-  app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张加入手牌。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
+  app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张加入手牌。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
- app.innerHTML=`<header>${brand}<i></i><b>第 ${round} 回合</b><i></i>${extras()}</header>
+ app.innerHTML=`${heroBar()}
  <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
  <div class=panel>
  ${m.rewards.length?'<section class=line>'+m.rewards.map(k=>'<button onclick="showPrize('+k+')">✦ '+prizeInfo(k)[0]+'</button>').join('')+'</section>':''}
@@ -200,8 +202,9 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  <div class="row board">${cards(m.b)}</div>
  <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
- <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
- <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
+ <footer><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
  previewStitch(m.b)

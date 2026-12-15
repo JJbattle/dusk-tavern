@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797335069058"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797335261095"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -150,22 +150,43 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
  .panel .shop .rules{line-height:1.35}
 }
 /* Keep the hand and its hero together, with the same ten hit targets on small screens. */
-.commandRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,27%);align-items:center;gap:14px;border-top:1px solid #59476d;padding:12px 0}
+.commandRow{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid #59476d;padding:12px 0}
 .commandRow .hand{display:block;min-width:0;border:none;padding:0}
 .commandRow .hand>b{display:block;margin-bottom:7px;font-size:16px}
 .commandRow .hand>b small{display:inline;color:#efca84}
-.commandRow .power{background:radial-gradient(ellipse at 15% 0%,#674051,#38233e 56%,#231933);border:1px solid #d7a763;box-shadow:inset 0 0 0 3px #2b1c30,0 3px 12px #100a216e;border-radius:15px;margin:0;padding:10px 13px;min-width:0}
-.heroName{display:flex;align-items:center;gap:12px}
-.heroName img{width:60px;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #180c24)}
-.heroName b{display:block;font-size:21px;color:#ffe0a1;line-height:1.3}
-.heroName small{font-size:12px;letter-spacing:2px;color:#ddbed1}
-.heroActions{display:grid;gap:5px;margin-top:6px;color:#ffda8f}
-.heroActions:empty{display:none}
-.heroActions button{padding:9px 5px;min-height:42px;font-size:16px;white-space:normal;background:linear-gradient(#a05e39,#6c3b32);border:1px solid #efbb75;color:#fff6ce}
-.hero0 .heroActions,.hero4 .heroActions{grid-template-columns:repeat(2,1fr);font-size:12px}
+.power{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);padding:10px 16px;margin:0 0 12px;background:radial-gradient(ellipse at top left,#583449,#2b203e 48%,#201932);border:1px solid #c79459;box-shadow:inset 0 0 0 3px #2b1c30,0 5px 14px #100a2177;border-radius:14px}
+.heroName{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.power .heroName img{width:58px;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #180c24)}
+.heroName b,.wallet b{display:block;font-size:20px;color:#ffe0a1;line-height:1.3}
+.heroName small,.wallet small{color:#dbc7e5;font-size:13px}
+.wallet{padding:2px 16px;border-inline:1px solid #b6917959;white-space:nowrap;text-align:center}
+.wallet .money{color:#ffdc77;font-size:22px;font-variant-numeric:tabular-nums}
+.heroActions{display:flex;gap:6px;color:#ffda8f;flex-shrink:0;max-width:33%}
+.heroActions:empty,.power .readPower{display:none}
+.heroActions button{padding:8px;min-height:40px;font-size:15px;white-space:normal;background:linear-gradient(#a05e39,#6c3b32);border:1px solid #efbb75;color:#fff6ce}
+.hero0 .heroActions,.hero4 .heroActions{display:grid;grid-template-columns:repeat(2,1fr);font-size:13px}
 .hero0 .heroActions span{white-space:nowrap}
-.hero4 .heroActions button{font-size:14px;min-height:35px}
-.power p{font-size:14px;line-height:1.45;margin:8px 0 2px;color:#f2e5fa}
+.hero4 .heroActions button{font-size:13px;min-height:30px;padding:4px 10px}
+.power p{font-size:14px;line-height:1.5;margin:0;color:#f2e5fa}
+.tableLinks{flex-wrap:wrap;margin:6px 0}
+.tableLinks :is(a,button){font-size:13px;padding:5px 10px}
+html:has(.power){scroll-padding-top:110px}
+@media(max-width:850px){
+ .power{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;padding:6px 9px;margin-bottom:7px}
+ .power p{display:none}
+ .power .readPower{display:block;justify-self:end;font-size:12px;padding:6px}
+ .heroName{gap:4px}
+ .power .heroName img{width:38px}
+ .heroName b,.wallet .money{font-size:16px}
+ .heroName small,.wallet small{font-size:11px}
+ .wallet{padding:0 8px}
+ .heroActions{grid-row:2;grid-column:1/-1;max-width:none;justify-content:center;font-size:13px;text-align:center}
+ .heroActions button{flex:auto;font-size:14px;min-height:34px;padding:4px}
+ .hero4 .heroActions,.hero0 .heroActions{grid-template-columns:repeat(4,1fr);gap:3px}
+ .hero4 .heroActions button{min-height:34px;padding:3px;font-size:12px}
+ .hero0 .heroActions span{font-size:11px;white-space:normal}
+}
+@media(max-width:470px){.hero0 .heroActions{grid-template-columns:repeat(2,1fr)}}
 .keywordTip.sheet{width:min(332px,calc(100vw - 14px));max-height:calc(100dvh - 14px);padding:14px;border:2px solid var(--edge,#ffe6b8);border-radius:14px;box-shadow:0 9px 34px #090617cc,inset 0 0 0 3px #2f243f;background:linear-gradient(145deg,#362644,#140f25 60%);font-size:14px;line-height:1.5;overflow:hidden;white-space:normal}
 .sheetTitle{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:bold;margin-bottom:7px}
 .sheetTitle img{width:57px;image-rendering:pixelated}
@@ -179,16 +200,6 @@ dialog{max-height:90dvh;overflow-y:auto;padding:24px;background:#201b36;border-c
 .arena .team .card{pointer-events:auto;cursor:help;touch-action:pan-y}
 @media(max-width:1150px){.commandRow .hand>div{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:730px){
- .commandRow{grid-template-columns:minmax(0,1fr) 32%;gap:7px;align-items:start}
- .commandRow .power{padding:7px}
- .heroName{display:grid;justify-items:center;text-align:center;gap:0}
- .heroName img{width:50px}
- .heroName small{font-size:10px}
- .heroName b{font-size:16px}
- .heroActions button{font-size:14px;padding:5px 2px}
- .power p{font-size:11px;line-height:1.45}
- .hero0 .heroActions{grid-template-columns:1fr;font-size:11px;gap:2px}
- .hero4 .heroActions{grid-template-columns:1fr}
  .commandRow .hand>div{gap:3px}
  .commandRow .hand .held strong{font-size:10px;white-space:normal;line-height:1.05;max-height:22px}
  .commandRow .held b{font-size:7px}
@@ -2561,9 +2572,11 @@ function heroBar(){
  btn('休整 ◉ 1 · 存 '+Math.max(0,p.g-1)+' 金','rest',!canRest(p)),''
  ][h]
  return `<div class="power hero${h}">
- <div class=heroName>${heroArt(h)}<div><small>英雄技能</small><b>${heroes[h]}</b></div></div>
- <div class=heroActions>${extra}</div><p>${powers[h]}</p></div>`
-
+ <div class=heroName>${heroArt(h)}<div><b>${heroes[h]}</b><small><span class=hp>♥ ${p.h}</span>　★ ${p.l}</small></div></div>
+ <div class=wallet><b class=money aria-live="polite">◉ ${p.g} 金币</b><small>第 ${round} 回合</small></div>
+ <div class=heroActions>${extra}</div>
+ <p>${powers[h]}</p><button class=readPower onclick="popup('<h2>'+heroes[m.hero]+' · 英雄技能</h2><p>'+powers[m.hero]+'</p>')">技能说明</button>
+ </div>`
 }
 // The silhouette, side jewels and star count encode the tier independently of faction hue.
 function trim(l){
@@ -2642,9 +2655,9 @@ function draw(){
   setTimeout(()=>notice.remove(),3200)
  }
  if(m.hero===8&&round<3){
-  app.innerHTML=`<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张加入手牌。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
+  app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张加入手牌。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
- app.innerHTML=`<header>${brand}<i></i><b>第 ${round} 回合</b><i></i>${extras()}</header>
+ app.innerHTML=`${heroBar()}
  <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
  <div class=panel>
  ${m.rewards.length?'<section class=line>'+m.rewards.map(k=>'<button onclick="showPrize('+k+')">✦ '+prizeInfo(k)[0]+'</button>').join('')+'</section>':''}
@@ -2657,8 +2670,9 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  <div class="row board">${cards(m.b)}</div>
  <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
- <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section>${heroBar()}</div>
- <footer><b class=money>◉ ${m.g} 金币</b><i></i><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
+ <footer><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
+ <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
  snowDiscover(m)
  previewStitch(m.b)
@@ -2915,7 +2929,8 @@ function hoverDrop(){
 function follow(){
  if(!drag?.ghost)return
  const onTarget=drag.zone==='b'&&document.elementFromPoint(drag.x,drag.y)?.closest('.shop,.shopline')
- const dy=onTarget?0:drag.y<65?-15:drag.y>innerHeight-65?15:0
+ const top=app.querySelector(".power")?.getBoundingClientRect().bottom||0
+ const dy=onTarget?0:drag.y<Math.max(65,top+28)?-15:drag.y>innerHeight-65?15:0
  if(dy){window.scrollBy(0,dy);hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }
