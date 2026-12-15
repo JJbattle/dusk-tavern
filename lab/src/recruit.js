@@ -6,11 +6,11 @@ const powers=[
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '战前指定种族。双方该族原始随从每次阵亡获得普通复制，含复生，不含召唤物。',
+ '数字为招募开始时敌方各族数量。指定种族，仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +2/+2，分族叠加。',
  '每买入 3 只元素，当前升星费用降低 3 金币。只按购买计数。',
  '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
- '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。此后主动休整可把余钱带到下轮。','全场无英雄技能。']
+ '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后，本轮未花过金币才能休整，立即结束招募并存钱到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
@@ -34,7 +34,7 @@ function initHero(p,id){
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
  arrange(p.b)
- p.g=Math.min(10,round+2)+p.bank;p.bank=0
+ p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0
  if(round>1)p.c=Math.max(0,p.c-1)
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  neutralTurn(p)
@@ -88,12 +88,21 @@ function freeRolls(p,source,n){
  p.credits.push(...Array(n).fill(source));p.free=p.credits.length
  p.ledger.unshift('第 '+round+' 轮 · '+source+' +'+n)
 }
+function spend(p,n){
+ p.g-=n;p.spent+=n
+}
+const canRest=p=>p.hero===8&&round>=3&&!p.spent&&p.g>0&&!p.wakeLeft&&!p.offer.length&&!p.prompts.length&&!p.coreOffers.length
+function rest(p){
+ if(!canRest(p))return false
+ p.bank=p.g;p.g=0
+ return true
+}
 function refresh(p){
  if(p.free){
   p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
   p.free=p.credits.length
  }
- else if(p.g)p.g--
+ else if(p.g)spend(p,1)
  else return
  stock(p);p.rolls++
  if(p.rolls<=2){
@@ -110,14 +119,14 @@ function refresh(p){
 }
 function rewind(p){
  if(p.hero!==1||p.rewound||!p.g||p.fullRound!==round)return
- p.rewound=true;p.g--;p.shop=structuredClone(p.full)
+ p.rewound=true;spend(p,1);p.shop=structuredClone(p.full)
  all(p.shop.filter(u=>nativeType(u,0)),p.heat-p.fullHeat)
  say(p,'已恢复本轮最近的完整商店，已买的随从仍保留。')
 }
 function up(p){
  if(p.l>=5||p.g<p.c)return
  const capacity=count(p)
- p.g-=p.c;p.l++;p.c=p.l+4
+ spend(p,p.c);p.l++;p.c=p.l+4
  if(count(p)===capacity){
   say(p,'升至 '+p.l+' 星，货架仍为 '+capacity+' 格。')
   return
@@ -142,11 +151,11 @@ function sell(p,i){
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
- p.g--;p.casts++;buff(u,1)
+ spend(p,1);p.casts++;buff(u,1)
 }
 function stars(p){
  if(p.hero!==2||p.used||!p.b.length||p.g<2)return
- p.used=true;p.g-=2
+ p.used=true;spend(p,2)
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
 const canReturn=(u,v,skill=u.id)=>v!==u&&v?.z===1&&(skill!==61||nativeType(v,3))
@@ -261,7 +270,7 @@ function takeDiscovery(j){
 }
 function buy(p,u){
  if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
- p.g-=3;p.shop.splice(p.shop.indexOf(u),1)
+ spend(p,3);p.shop.splice(p.shop.indexOf(u),1)
  if(nativeType(u,0)){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
@@ -286,7 +295,7 @@ function cook(p,i){
   const choices=sample(poolTo(p.l),3).map(d=>unit(d.id))
   for(let k of ['a','h'])for(let u of choices)u[k]=p.pot.reduce((s,v)=>s+v[k],0)
   p.pot=[]
-  if(cpu(p))give(p,pick(choices))
+  if(cpu(p))give(p,difficulty?pick(choices):sortBy(choices,v=>value(p,v))[0])
   else pending=choices
  }
 }
@@ -386,7 +395,7 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
- p.g-=cost(p,id);u.used.push(id)
+ spend(p,cost(p,id));u.used.push(id)
  if(id===63){returnFriend(p,u,v,63);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b

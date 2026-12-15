@@ -21,19 +21,32 @@ function useSkills(p){
   attach(p,0,v)
  }
 }
+function scout(p,enemy){
+ if(p.hero!==4)return
+ // Snapshot only the opposing board before recruitment, never its hand or new purchases.
+ const counts=[0,1,2,3].map(t=>allies(enemy,t).length)
+ p.scoutCounts=counts
+ p.scouted=Math.max(...counts)?counts.indexOf(Math.max(...counts)):null
+}
 function bot(p){
  if(p.hero===8&&round<3)return
  const smart=()=>R()>(difficulty?.5:.12)
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
- if(p.hero===4)p.mark=p.focus
- if(p.hero===3&&p.shop.length>1)cook(p,0)
+ if(p.hero===4)p.mark=difficulty?p.focus:p.scouted??p.focus
+ if(p.hero===3&&p.shop.length>1){
+  const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
+  cook(p,difficulty?0:p.shop.indexOf(food))
+ }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
  if(p.hero===7){let i=p.b.findIndex(u=>u.z===1&&defs[u.id].tag==='战吼');if(i>=0)change(p,i,true)}
 
- if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2))up(p)
+ // Leave enough for a purchase when behind on board or low on health.
+ const needBody=p.b.length<Math.min(5,round-1)||p.h<=10
+ if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
+    (difficulty||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
-  if(!nativeType(u,3))return false
+  if(u.tripleReward||!nativeType(u,3))return false
   if(u.id===55&&p.b.some(v=>has(v,54)))return true
   if(p.b.length<2)return false
   const slots=p.b.filter(v=>[54,56,57,61,63,64,70].includes(v.id))
@@ -55,17 +68,19 @@ function bot(p){
  deployAI();useSkills(p)
  for(let tries=0;p.g>=3&&tries<(difficulty?4:10);tries++){
   let pool=p.shop.filter(v=>!p.pure||v.t===p.focus)
-  let u=smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool)
+  const triple=!difficulty&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
+  let u=triple||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
   if(!u){refresh(p);continue}
   if(p.reserve.length>=10)break
   let hold=want(u)
-  if(!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
+  if(!triple&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
    if(value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
-  if(p.hero===1&&!p.rewound&&p.g>=4&&nativeType(u,p.focus))rewind(p)
+  if(p.hero===1&&!p.rewound&&p.g>=4&&!handFull(p)&&nativeType(u,p.focus)&&
+     (difficulty||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
  useSkills(p);deployAI()
  if(p.h<=10||handFull(p)){
@@ -102,6 +117,10 @@ function prep(){
   newTurn(p);stock(p,p===m&&freeze);offerRound(p)
  }
  freeze=false;pairUp()
+ for(const [a,b,ghost] of [[m,foe,ghostMatch],...pairs]){
+  scout(a,b)
+  if(!ghost)scout(b,a)
+ }
  arrange(m.b)
  if(!autoSim){draw();if(m.offer.length)rewardMenu()}
 }

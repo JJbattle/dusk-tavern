@@ -73,7 +73,7 @@ function act(k,i){
   if(k==='stars')stars(m)
   if(k==='mark')m.mark=i
   if(k==='change')change(m,sel,i)
-  if(k==='rest'){m.bank=m.g;fight();return}
+  if(k==='rest'){if(rest(m))fight();return}
   if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
  }
  draw()
@@ -91,11 +91,11 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t,'mark',false,i)).join(''),
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',false,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  '元素 '+p.bought%3+'/3',
  btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
- btn('休整 · 存 '+p.g+' 金','rest',!p.g),''
+ btn(p.spent?'本轮已消费，无法休整':'休整 · 存 '+p.g+' 金','rest',!canRest(p)),''
  ][h]
  return `<div class="power hero${h}">
  <div class=heroName>${heroArt(h)}<div><small>英雄技能</small><b>${heroes[h]}</b></div></div>

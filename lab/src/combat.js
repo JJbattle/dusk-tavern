@@ -6,6 +6,7 @@ function duel(p,q,ghost=false){
  const make=src=>({...src,src,counts:{}})
  for(let p of seats)arrange(p.b)
  const teams=seats.map(p=>p.b.map(make)),hands=seats.map(p=>p.reserve.filter(v=>!v.core).map(make))
+ const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],groups=new Map(),actions=[]
  const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
@@ -116,7 +117,8 @@ function duel(p,q,ghost=false){
  }
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
-  for(let a of seats)if(a.hero===4&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
+  const a=seats[1-s]
+  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length))give(a,unit(u.id),true)
   if(undead(u)){if(firstPrize(owner,902))for(let w of live(s).filter(undead))grow(w,0,5);deathAura(live(s),grow);note(s,'亡灵死亡 · 幸存亡灵成长')}
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
