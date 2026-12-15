@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797300180097"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797300342543"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -299,9 +299,9 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 [2, "鱼群教官", 2, 4, "其他友方鱼人登场时，使其永久+1/+1", "+2/+2"],
 [3, "摇铃鱼人", 4, 3, "进击：每次主动攻击时，随机获得一个星级更低的鱼人。", "每次获得两个"],
 [3, "深水伏击者", 4, 5, "登场：自身永久+3/+3", "+6/+6"],
-[3, "鱼人接应官", 3, 5, "战吼：选择一个其他场上友方随从回手。亡语：召唤手牌中攻击最高的随从。", "亡语召唤攻击最高的两个，战吼仍回手一个。"],
+[3, "鱼人接应官", 3, 5, "战吼：选择一个其他非金色友方随从回手。亡语：召唤手牌中攻击最高的随从。", "亡语召唤攻击最高的两个，战吼仍回手一个。"],
 [3, "潮池饲养员", 3, 6, "其他友方鱼人登场时，手牌所有鱼人永久+1/+1", "+2/+2"],
-[4, "潮汐指挥官", 5, 6, "触发（1费）：选择一个其他场上友方随从回手。进击：使右邻鱼人与随机手牌鱼人替换，原随从等待回归。", "进击对左右邻各一次，主动仍回手一个。"],
+[4, "潮汐指挥官", 5, 6, "触发（1费）：选择一个其他非金色友方随从回手。进击：使右邻鱼人与随机手牌鱼人替换，原随从等待回归。", "进击对左右邻各一次，主动仍回手一个。"],
 [4, "深海护卫", 5, 8, "嘲讽。受到攻击时，与更低星的手牌随从替换，等待回归", "替补本场获得圣盾和嘲讽"],
 [4, "鱼群鼓手", 4, 7, "其他友方鱼人回归时，场上和手牌中的所有友方鱼人永久+4/+4。", "改为+8/+8"],
 [4, "捕鱼大师", 5, 5, "亡语：随机获得两个三星及以下鱼人", "四个"],
@@ -572,8 +572,9 @@ function stars(p){
  p.used=true;p.g-=2
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
+const canReturn=(u,v)=>v!==u&&v?.z===1
 function returnFriend(p,u,v){
- if(!v||v===u||!p.b.includes(v)||handFull(p))return false
+ if(!canReturn(u,v)||!p.b.includes(v)||handFull(p))return false
  p.b.splice(p.b.indexOf(v),1)
  delete v.slot
  delete v.handSlot
@@ -585,11 +586,12 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
  if(has(u,61)){
-  if(combatReturn)combatReturn(pick(others))
-  else if(others.length&&!handFull(p)){
-   if(cpu(p))returnFriend(p,u,returnPriority(others)[0])
-   else p.prompts.push({source:61,actor:u,valid:others})
-  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他友方随从可回手。')
+  const valid=b.filter(v=>canReturn(u,v))
+  if(combatReturn){if(valid.length)combatReturn(pick(valid))}
+  else if(valid.length&&!handFull(p)){
+   if(cpu(p))returnFriend(p,u,returnPriority(valid)[0])
+   else p.prompts.push({source:61,actor:u,valid})
+  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他非金色友军可回手。')
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
@@ -795,7 +797,8 @@ const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,90:2}
 const cost=(p,id)=>id===41&&prize(p,604)&&!p.proc[604]?0:costs[id]
 function targets(p,u,id){
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
- if((id===5||id===63)&&handFull(p))return []
+ if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v))
+ if(id===5&&handFull(p))return []
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
   return left&&p.shop.length?[left]:[]
@@ -2020,7 +2023,7 @@ function ability(id){
  const u=m.b[sel]
  if(id===63){
   if(handFull(m))return popup('<p>手牌已满，无法回手。请先腾出一个手牌格。</p>')
-  return options('潮汐指挥官 · 选择回手的友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
+  return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
    activate(m,u,id,list);sel=null;draw()
   })
  }
@@ -2096,7 +2099,7 @@ const gloss={
  晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
  进击:'主动攻击时触发，反击不触发。',
  登场:'战斗中从手牌上场、替换上场、回归或复生时触发。初始阵容不计。',
- 回手:'将场上随从移回手牌，保留攻血、关键词、金色和本轮技能使用记录。再次打出可触发战吼。手牌满时无法回手。战斗中的回手仅当场有效。',
+ 回手:'接应官和指挥官只能将其他非金色友军移回手牌，保留攻血、关键词、金色和本轮技能使用记录。再次打出可触发战吼。手牌满时无法回手。战斗中的回手仅当场有效。',
  回归:'被替换的随从在手牌等待空位，亡语和复生后补位，保留本场伤害。',
  替换:'替补接手本次攻击或防守，原随从暂时离场。',
  触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
