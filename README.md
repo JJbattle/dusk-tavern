@@ -1,6 +1,6 @@
 # 暮星酒馆
 
-**[下载四族自动更新版](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/lab/tavern.zip)** · [四族版玩法](lab/README.md)
+**[下载四族自动更新版](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/lab/tavern.zip)** · [四族版玩法](lab/README.md) · [Codex 开发待办](TODO.md)
 
 解压后打开「暮星酒馆·四族试验场.html」。仓库公开后，启动页会自动检查 GitHub。原来的离线版需要手动换成这个启动页一次。
 
