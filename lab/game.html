@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797327172897"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797329103036"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -500,20 +500,19 @@ const startingHealth=40
 const damageCap=t=>t<=3?4:t<=6?7:t<=9?10:t<=12?15:Infinity
 const stageRule='第 1–3、4–6、7–9、10–12 轮伤害上限依次为 4、7、10、15，第 13 轮起不限'
 function runeBonus(n){
- const k=Math.floor(n/3)
- return k*(k+1)/2
+ return Math.floor(n/3)
 }
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
 const powers=[
- '每个种族独立计数。每从手牌上阵 3 次，该族永久加成依次增加 +1/+1、+2/+2、+3/+3，依此类推。',
+ '每从手牌打出 3 张同族随从牌，本局该族所有随从永久 +1/+1。各族独立计数，回手重打也计入。',
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '数字为招募开始时敌方各族数量。指定种族，仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
+ '每轮花 1 金指定一个种族，可免费改选。数字为招募开始时敌方各族数量。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
  '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
- '每轮免费替换一只己方普通随从，随机变成同星其他随从，可选择保留原攻血。',
- '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后，本轮未花过金币才能休整，立即结束招募并存钱到下轮。','全场无英雄技能。']
+ '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
+ '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后即使已消费，也可花 1 金结束招募，将余款存到下轮。','全场无英雄技能。']
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
@@ -531,7 +530,7 @@ function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:0,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -539,6 +538,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
+ p.mark=null
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -615,10 +615,19 @@ function freeRolls(p,source,n){
 function spend(p,n){
  p.g-=n;p.spent+=n
 }
-const canRest=p=>p.hero===8&&round>=3&&!p.spent&&p.g>0&&!p.wakeLeft&&!p.offer.length&&!p.prompts.length&&!p.coreOffers.length
+function markTribe(p,t){
+ if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
+ if(p.mark==null){
+  if(p.g<1)return false
+  spend(p,1)
+ }
+ p.mark=t
+ return true
+}
+const canRest=p=>p.hero===8&&round>=3&&p.g>=2&&!p.wakeLeft&&!p.offer.length&&!p.prompts.length&&!p.coreOffers.length
 function rest(p){
  if(!canRest(p))return false
- p.bank=p.g;p.g=0
+ spend(p,1);p.bank=p.g;p.g=0
  return true
 }
 const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
@@ -854,11 +863,25 @@ function cook(p,i){
   else pending=choices
  }
 }
-function change(p,i,keep){
- let v=p.b[i];if(p.hero!==7||!v||v.z!==1||p.used)return
- let u=unit(pick(tierPool(v.l).filter(x=>x.id!==v.id)).id)
- if(keep){u.a=v.a;u.h=v.h}
- p.changed=names[v.id]+' → '+names[u.id];p.used=true;p.b.splice(i,1);if(keep)u.levels=v.levels;add(p,imprint(p,u),false,v.slot)
+function change(p,i,keep,upgrade=false){
+ const v=p.b[i]
+ if(p.hero!==7||!v||v.z!==1||p.used||upgrade&&(p.l<5||v.l>=5))return
+ const level=v.l+Number(upgrade)
+ const choices=sample(tierPool(level).filter(d=>d.id!==v.id),p.l>=3?3:1).map(d=>unit(d.id))
+ if(!choices.length)return
+ p.used=true
+ if(choices.length===1||cpu(p)){
+  const u=sortBy(choices,w=>value(p,w)+10*Number(copies(p,w).length>=2))[0]
+  return finishChange(p,v,u,cpu(p)?score(v)>score(u):keep)
+ }
+ p.shape={v,choices}
+}
+function finishChange(p,v,u,keep){
+ const i=p.b.indexOf(v)
+ if(i<0)return
+ if(keep){u.a=v.a;u.h=v.h;u.levels=v.levels}
+ p.changed=names[v.id]+' → '+names[u.id]
+ p.b.splice(i,1);add(p,imprint(p,u),false,v.slot)
 }
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
@@ -1135,7 +1158,7 @@ function heroYield(p,loot){
   case 1:return p.rewound?'回溯 1 次 · 花费 1 金':'未回溯'
   case 2:return p.used?'分配 '+p.charges+' 次 +1/+1':'未强化'
   case 3:return p.potReward?'出锅 '+p.potReward.join('/'):'食材 '+p.pot.length+'/3'
-  case 4:return tribes[p.mark]+' · 获得 '+loot+' 张复制'
+  case 4:return p.mark==null?"未指定种族":tribes[p.mark]+' · 获得 '+loot+' 张复制'
   case 5:return '购入加成 +'+p.invested+'/+'+p.invested+' · 下轮投资 '+(p.invest.map((n,t)=>n?tribes[t]+' +'+n:'').filter(Boolean).join('、')||'无')
   case 6:return '减费 '+p.discount+' 金 · 触发发现 '+p.snowEarned+' 次'
   case 7:return p.changed||'未换形'
@@ -1301,7 +1324,7 @@ function duel(p,q,ghost=false){
  function die(s,u,frame){
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
-  if(a.hero===4&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
+  if(a.hero===4&&a.mark!=null&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
    if(!handFull(a)){
     loot[1-s]++;note(1-s,'影猎手获得'+name(u))
     const prize=unit(u.id)
@@ -1607,13 +1630,17 @@ function bot(p){
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4)p.mark=difficulty===1?p.focus:p.scouted??p.focus
+ if(p.hero===4&&p.g>=4&&p.scouted!=null&&!handFull(p))markTribe(p,difficulty===1?p.focus:p.scouted)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
- if(p.hero===7){let i=p.b.findIndex(u=>u.z===1&&defs[u.id].tag==='战吼');if(i>=0)change(p,i,true)}
+ if(p.hero===7){
+  const list=p.b.filter(u=>u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
+  const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-value(p,u))[0]
+  if(v)change(p,p.b.indexOf(v),true,p.l===5&&v.l<5)
+ }
 
  // Leave enough for a purchase when behind on board or low on health.
  const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
@@ -1698,6 +1725,7 @@ function bot(p){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
+ if(p.hero===8&&difficulty!==1&&p.g>=2&&p.h>damageCap(round)&&p.b.length>=4)rest(p)
  if(expert&&p.b.length){
   const carry=sortBy(p.b,v=>score(v)+(v.wind||v.cleave||v.shield?20:0)-(v.fragile?40:0))[0]
   while(p.g>0&&p.casts<2)cast(p,carry)
@@ -2449,8 +2477,8 @@ function act(k,i){
   if(k==='spell')cast(m,u)
   if(k==='rewind')rewind(m)
   if(k==='stars')stars(m)
-  if(k==='mark')m.mark=i
-  if(k==='change')change(m,sel,i)
+  if(k==='mark')markTribe(m,i)
+  if(k==='change')change(m,sel,i===1,i===2)
   if(k==='rest'){if(rest(m))fight();return}
   if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
  }
@@ -2469,11 +2497,11 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',false,i)).join(''),
+ tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+' '+(p.scoutCounts?.[i]??0),'mark',p.mark==null&&p.g<1,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
- btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
- btn(p.spent?'本轮已消费，无法休整':'休整 · 存 '+p.g+' 金','rest',!canRest(p)),''
+ p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
+ btn('休整 ◉ 1 · 存 '+Math.max(0,p.g-1)+' 金','rest',!canRest(p)),''
  ][h]
  return `<div class="power hero${h}">
  <div class=heroName>${heroArt(h)}<div><small>英雄技能</small><b>${heroes[h]}</b></div></div>
@@ -2534,7 +2562,18 @@ function previewStitch(board){
   if(labels[cell.dataset.slot])cell.insertAdjacentHTML('beforeend',labels[cell.dataset.slot])
  }
 }
+function chooseShape(j,keep){
+ const job=m.shape
+ if(!job?.choices[j])return
+ delete m.shape
+ finishChange(m,job.v,job.choices[j],keep)
+ info.close();draw()
+}
 function draw(){
+ if(m.shape){
+  const {v,choices}=m.shape
+  return popup('<h2>换形 · '+choices[0].l+'星三选一</h2><p>替换'+names[v.id]+'，不触发战吼</p>'+choices.map((w,j)=>'<div class=entry>'+entry(w,false)+'<button onclick="chooseShape('+j+',true)">保留 '+v.a+'/'+v.h+'</button><button class=cta onclick="chooseShape('+j+',false)">使用 '+w.a+'/'+w.h+'</button></div>').join(''),true)
+ }
  arrange(m.b);handLayout();hideTip()
  if(m.triples.length){
   const notice=document.createElement('div')

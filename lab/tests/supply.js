@@ -22,8 +22,8 @@ result=duel(m,foe)
 assert(!result.frames.at(-1)[0][1].shield)
 autoSim=true
 start(8);round=5;newTurn(m);m.c=6;m.b=[20,22,39,8,4].map(unit);m.shop=[unit(73)]
-bot(m);assert.equal(m.bank,7);assert.equal(m.g,0)
-round++;newTurn(m);assert.equal(m.g,15);assert(!shouldBank(m))
+bot(m);assert.equal(m.bank,6);assert.equal(m.g,0)
+round++;newTurn(m);assert.equal(m.g,14);assert(!shouldBank(m))
 m.h=5;m.g=7;assert(!shouldBank(m))
 start(5);m.focus=0;m.g=2;m.b=[2,22,40,55,59].map(unit);m.shop=[unit(8)]
 arrange(m.b);bot(m);assert(m.b.some(v=>v.id===8));assert.equal(m.invest[0],3)

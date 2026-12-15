@@ -1,10 +1,18 @@
 R=()=>.75
 start(0)
 assert(players.every(p=>p.h===40))
-for(let i=0;i<9;i++){
- tribePlay(m,unit(1))
- assert.equal(runeBonus(m.steps[0]),[0,0,1,1,1,3,3,3,6][i])
+m.shop=[unit(0)]
+for(let i=1;i<=18;i++){
+ give(m,unit(0))
+ assert.equal(m.steps[0],i-1)
+ assert(deploy(m,0,0))
+ assert.equal(m.steps[0],i)
+ const bonus=Math.floor(i/3)
+ assert.equal(runeBonus(m.steps[0]),bonus)
+ for(const v of [m.b[0],m.shop[0]])assert.deepEqual([v.a,v.h],[2+bonus,1+bonus])
+ sell(m,0)
 }
+assert.deepEqual(m.steps,[18,0,0,0])
 const fresh=imprint(m,unit(1))
 assert.equal(imprint(m,fresh).a,9)
 start(5);m.b=[unit(1),unit(2)];sell(m,1);sell(m,0)
