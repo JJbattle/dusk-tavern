@@ -261,9 +261,9 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
  }
 }
 // A shop swallow shares only the growth, never the transfer or sacrifice count.
-function abyssGrowth(p,b,target,n,grow,combatReturn){
+function abyssGrowth(p,b,target,base,grow,combatReturn){
  const seers=withSkill(b,71)
- const gain=n*(target?1:2)*seers.reduce((sum,w)=>sum+w.z,1)
+ const gain=base*seers.reduce((sum,w)=>sum+w.z,1)
  if(target)grow(target,gain)
  else for(const w of b)if(nativeType(w,3))grow(w,gain)
  if(!combatReturn)for(const w of seers)signal(p,w,'踹下深渊')
@@ -289,7 +289,7 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
   grow(whale,a,h)
   if(!combatReturn)signal(p,whale,'深渊 +'+a+'/+'+h)
  }
- const gain=abyssGrowth(p,b,fishTarget?v:null,n,grow,combatReturn)
+ const gain=abyssGrowth(p,b,fishTarget?v:null,n*(fishTarget?1:2),grow,combatReturn)
  if(!combatReturn){
   say(p,'献祭次数 +'+n+' · '+(fishTarget?cardName(v)+' 回手':'场上鱼人')+' +'+gain+'/+'+gain)
 

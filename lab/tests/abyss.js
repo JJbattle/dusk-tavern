@@ -88,8 +88,8 @@ for(const z of [1,2])for(const count of [0,3]){
  m.shop=[unit(69),unit(1),unit(63),unit(72)]
  battlecry(m,whale)
  assert.equal(m.sacrifices,count)
- assert.equal(whale.a,8+4*(count*z+6))
- assert.equal(seer.h,9+24)
+ assert.equal(whale.a,8+4*(count*z+3))
+ assert.equal(seer.h,9+12)
  assert.equal(other.a,3)
  assert.deepEqual(m.reserve.map(v=>v.h),[8])
  assert.equal(m.shop.length,0)

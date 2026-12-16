@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797429359833"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797429495555"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -490,7 +490,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [4, "捕鱼大师", 5, 5, "亡语：获得一个不高于酒馆星级的随机鱼人。", "亡语：获得两个不高于酒馆星级的随机鱼人。"],
 [4, "逆流勇士", 6, 6, "烈毒。战斗中登场立即攻击，存活则回手，本场不再自动回归。", "烈毒。战斗中登场立即攻击两次，存活则回手，本场不再自动回归。"],
 [5, "鱼人帝王", 7, 8, "其他鱼人登场时，所有鱼人永久+1/+1（含手牌）。", "其他鱼人登场时，所有鱼人永久+2/+2（含手牌）。"],
-[5, "深海巨兽", 8, 8, "踹下深渊时，在场、手牌或酒馆中吸收目标攻血。战吼：吞噬酒馆。每吞一个，自身永久获得等同献祭次数的攻血，场上鱼人永久+2/+2（受先知加成，不计次）。触发（4费）：回手。", "踹下深渊时，在场、手牌或酒馆中吸收目标攻血。战吼：吞噬酒馆。每吞一个，自身永久获得献祭次数两倍的攻血，场上鱼人永久+2/+2（受先知加成，不计次）。触发（4费）：回手。"],
+[5, "深海巨兽", 8, 8, "踹下深渊时，在场、手牌或酒馆中吸收目标攻血。战吼：吞噬酒馆。每吞一个，自身永久获得等同献祭次数的攻血，场上鱼人永久+1/+1（受先知加成，不计次）。触发（4费）：回手。", "踹下深渊时，在场、手牌或酒馆中吸收目标攻血。战吼：吞噬酒馆。每吞一个，自身永久获得献祭次数两倍的攻血，场上鱼人永久+1/+1（受先知加成，不计次）。触发（4费）：回手。"],
 [5, "万潮召集者", 6, 7, "亡语：前4个手牌鱼人排队，先填满空位，再依次各攻击一次。", "亡语：前4个手牌鱼人排队，先填满空位，再依次各攻击两次。"],
 [5, "洄游先知", 5, 9, "踹下深渊的回手及群体成长收益翻倍。", "踹下深渊的回手及群体成长收益变为三倍。"],
 [1, "矛盾大师", 2, 2, "战吼：使一个其他友军获得嘲讽和+0/+2，或移除嘲讽并+2/+0。", "战吼：使一个其他友军获得嘲讽和+0/+2，或移除嘲讽并+2/+0。"],
@@ -945,9 +945,9 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
  }
 }
 // A shop swallow shares only the growth, never the transfer or sacrifice count.
-function abyssGrowth(p,b,target,n,grow,combatReturn){
+function abyssGrowth(p,b,target,base,grow,combatReturn){
  const seers=withSkill(b,71)
- const gain=n*(target?1:2)*seers.reduce((sum,w)=>sum+w.z,1)
+ const gain=base*seers.reduce((sum,w)=>sum+w.z,1)
  if(target)grow(target,gain)
  else for(const w of b)if(nativeType(w,3))grow(w,gain)
  if(!combatReturn)for(const w of seers)signal(p,w,'踹下深渊')
@@ -973,7 +973,7 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
   grow(whale,a,h)
   if(!combatReturn)signal(p,whale,'深渊 +'+a+'/+'+h)
  }
- const gain=abyssGrowth(p,b,fishTarget?v:null,n,grow,combatReturn)
+ const gain=abyssGrowth(p,b,fishTarget?v:null,n*(fishTarget?1:2),grow,combatReturn)
  if(!combatReturn){
   say(p,'献祭次数 +'+n+' · '+(fishTarget?cardName(v)+' 回手':'场上鱼人')+' +'+gain+'/+'+gain)
 
