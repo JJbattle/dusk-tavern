@@ -1,0 +1,41 @@
+R=()=>.25
+function setup(){
+ autoSim=true;start(9);autoSim=false
+ m.market=3;m.heat=2;m.sun=10
+}
+setup()
+const target=unit(1)
+m.b=[target]
+core(m,2,1)
+heatUp(m,4)
+assert(attachCore(m,m.reserve[0],target))
+assert.deepEqual([target.a,target.h],[10,9])
+setup()
+core(m,2,1)
+heatUp(m,2)
+core(m,2,1)
+heatUp(m,1)
+core(m,2,1,true)
+heatUp(m,1)
+pending=m.coreOffers[0]
+assert(pending.every(v=>v.a===26&&v.h===23))
+takeDiscovery(0)
+assert.deepEqual([m.reserve[0].a,m.reserve[0].h],[36,33])
+setup()
+m.rewards=[900]
+smelt(m,{a:5,h:3},2)
+assert.deepEqual(m.reserve,Array(2).fill({core:true,a:8,h:7}))
+core(m,1,1)
+assert(m.coreOffers[0].every(v=>v.a===33&&v.h===30))
+setup()
+m.b=[unit(8)]
+foe.b=[{...unit(1),a:0,h:15}]
+duel(m,foe)
+assert.deepEqual(m.reserve,Array(2).fill({core:true,a:7,h:6}))
+setup()
+autoSim=true
+m.sun=0
+for(let i=0;i<3;i++)core(m,1,1)
+assert.deepEqual([m.reserve[0].a,m.reserve[0].h],[18,18])
+m.focus=0
+assert(value(m,unit(6))>value(m,unit(4)))

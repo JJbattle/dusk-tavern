@@ -530,9 +530,12 @@ function smelt(p,u,n){
 }
 function core(p,a,h,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
- p.reserve.push({core:true,a,h})
+ // Lock in each core's own tavern bonus before attaching or combining it.
+ const bonus=p.market+p.heat
+ const crystal={core:true,a:a+bonus,h:h+bonus}
+ p.reserve.push(crystal)
  const trio=p.reserve.filter(c=>c.core)
- if(trio.length!==3)return
+ if(trio.length!==3)return crystal
  p.reserve=p.reserve.filter(c=>!c.core)
  const choices=sample(poolTo(p.l).filter(d=>nativeType(d,0)),3).map(d=>{
   const v=unit(d.id)
@@ -543,6 +546,7 @@ function core(p,a,h,inBattle=false){
  })
  if(cpu(p)&&!inBattle)give(p,sortBy(choices,v=>value(p,v))[0])
  else p.coreOffers.push(choices)
+ return crystal
 }
 function closeShop(p){
  if(p===m&&freeze&&p.shop.length&&p.frostSettled!==round){

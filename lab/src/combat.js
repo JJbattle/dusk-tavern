@@ -411,8 +411,8 @@ function duel(p,q,ghost=false){
   if(has(u,8)){
    flash(u,'晶核')
    if(!handFull(seats[s])){
-    core(seats[s],2*u.z,u.z,true)
-    note(s,'晶核 '+2*u.z+'/'+u.z)
+    const c=core(seats[s],2*u.z,u.z,true)
+    note(s,'晶核 '+c.a+'/'+c.h)
    }
   }
   if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
