@@ -41,7 +41,7 @@ assert.equal(d.frames[0].hits[0].name,names[45]);assert(d.frames[0][0][1].covere
 assert.equal(m.b[1].a,13)
 d=duelCase([unit(51)],[giant(1,40)])
 assert.equal(m.b[0].a,13)
-d=duelCase([unit(1)],[giant(1,30)],[unit(55)])
+d=duelCase([unit(1)],[giant(1,30)],[{...unit(55),evolved:true}])
 assert.equal(d.frames[0][0][1].id,55);assert.equal(m.reserve.length,1)
 assert.equal(poolTo(5).length,91)
 console.log('updated cards and hero ok')
@@ -55,12 +55,12 @@ m.trades=6;closeShop(m);assert.equal(m.heat,7)
 m.b=[unit(14)];m.g=10;m.shop=[unit(0),unit(1),unit(2)]
 for(let v of m.shop.slice())buy(m,v)
 assert.equal(m.heat,11)
-duelCase([unit(68)],[giant(1,50)],[unit(55),unit(60)])
+duelCase([unit(68)],[giant(1,50)],[{...unit(55),evolved:true},unit(60)])
 assert.equal(m.reserve[1].a,6)
 R=()=>0
 duelCase([unit(56),unit(65)],[giant(1,1,3)],[unit(60),unit(69)])
 assert.equal(m.b[1].a,4)
-assert.equal(m.reserve[0].a,4+2+3)
+assert.equal(m.reserve[0].a,4+2)
 assert.equal(m.reserve[1].a,8)
 console.log('growth checks ok')
 

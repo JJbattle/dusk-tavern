@@ -35,7 +35,7 @@ start(9);m.rewards=[602];m.b=[unit(21),unit(18)]
 activate(m,m.b[0],21,[m.b[1]])
 round=3;newTurn(m);offerRound(m);assert.equal(m.g,6);assert.equal(m.inheritance,0)
 start(9);m.rewards=[607];m.progress[607]=3
-m.reserve=[unit(55),unit(60)];foe.b=[unit(1)]
+m.reserve=[{...unit(55),evolved:true},unit(60)];foe.b=[unit(1)]
 duel(m,foe);assert.equal(m.reserve[1].a,7)
 for(const k of [601,602,604,605,607]){
  start(9);m.rewards=[k];m.progress[k]=tracks[k][1]*tracks[k][3]

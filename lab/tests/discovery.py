@@ -7,7 +7,7 @@ with sync_playwright() as w:
     for width in (390,1280):
         p = browser.new_page(viewport=dict(width=width,height=840))
         p.set_default_timeout(3000)
-        p.set_content(game)
+        p.emulate_media(reduced_motion='reduce');p.set_content(game)
         for level in range(1,6):
             p.evaluate("""l=>{
                 start(9); repeat(3,()=>give(m,unit(54)));m.l=l;draw()

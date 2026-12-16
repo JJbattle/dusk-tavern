@@ -26,7 +26,8 @@ with sync_playwright() as w:
         assert page.locator('.money').inner_text() == '◉ 9 金币'
         page.evaluate("act('roll')")
         assert page.locator('.money').inner_text() == '◉ 8 金币'
+        amount=page.evaluate("8-price(m.shop[0])")
         page.evaluate("act('buy',0)")
-        assert page.locator('.money').inner_text() == '◉ 5 金币'
+        assert page.locator('.money').inner_text() == f'◉ {amount} 金币'
         page.close()
     browser.close()

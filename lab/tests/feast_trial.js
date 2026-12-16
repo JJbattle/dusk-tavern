@@ -1,19 +1,62 @@
-// Same recruits, opponents and seeds. No economy simulation.
-for(const mixed of [false,true])for(const power of [25,35]){
- for(const eaten of [0,2,4]){
-  const result=[0,0,0]
-  for(let i=1;i<=30;i++){
-   let seed=i
-   R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-   start(9);round=11;m.l=foe.l=5
-   m.b=[70,56,58,62,65,68,69].map(unit)
-   m.reserve=[55,55,60,67].map(unit)
-   if(mixed)m.reserve.splice(0,2,...[1,37].map(id=>({...unit(id),a:1,h:3})))
-   for(const v of [...m.b,...m.reserve])buff(v,12)
-   foe.b=Array.from({length:7},()=>({...unit(1),a:power,h:power}))
-   if(eaten)activate(m,m.b[6],69,m.reserve.slice(0,eaten))
-   result[duel(m,foe).win+1]++
-  }
-  console.log({mixed,power,eaten,drawWinLoss:result})
- }
+// Hand, board and gold are shared across both abyss and wave effects.
+R=()=>0
+start(9)
+assert.equal(poolTo(5).filter(d=>d.t===3).length,18)
+assert(!poolTo(5).some(d=>d.token))
+const servant=unit(91)
+m.shop=[servant];assert(buy(m,servant));assert.equal(m.g,1)
+assert(deploy(m,0))
+function summon(){activate(m,servant,91,[servant])}
+summon();assert.equal(m.g,0);assert.equal(m.b[1].id,92)
+newTurn(m);assert.equal(m.sacrifices,0);assert.equal(m.b.length,2)
+const money=m.g;sell(m,1);assert.equal(m.g,money+1);assert.equal(m.sacrifices,0)
+for(let n=0;n<3;n++){newTurn(m);summon()}
+assert.equal(m.b.length,1)
+const offering=m.reserve[0]
+assert(offering.z===2&&offering.tripleReward)
+deploy(m,0);assert.equal(m.reserve.length,1)
+m.g=0;activate(m,offering,92,[offering]);activate(m,offering,92,[offering])
+assert.equal(m.sacrifices,2);assert.equal(servant.a,4)
+start(9)
+const teacher={...unit(58),z:2},seer=unit(71)
+m.b=[teacher,seer,unit(1),unit(1),unit(1)]
+for(let i=0;i<3;i++)activate(m,teacher,58,[m.b.at(-1)])
+assert.equal(m.sacrifices,2);assert.equal(teacher.a,2+8)
+newTurn(m);assert.equal(m.sacrifices,2)
+const ambusher=unit(60),target=unit(54)
+m.b=[ambusher,target];add(m,unit(60))
+assert.equal(target.a,6);assert.deepEqual(m.reserve,[target])
+assert.equal(m.sacrifices,3);assert.equal(m.b[1].a,8)
+battlecry(m,ambusher);assert.equal(m.sacrifices,3)
+m.b.push(target);m.reserve=Array.from({length:10},()=>unit(55))
+battlecry(m,ambusher);assert.equal(m.sacrifices,3)
+start(9);m.sacrifices=20;m.shop=[1,37,64,65,78].map(unit)
+const whale=unit(69),boss=unit(63)
+m.b=[boss];add(m,whale);assert.equal(whale.a,108);assert(!m.shop.length)
+activate(m,boss,63,[whale]);refresh(m)
+const n=m.shop.length;deploy(m,0);assert.equal(whale.h,108+20*n);assert.equal(m.sacrifices,20)
+start(9);m.b=[unit(65)]
+R=()=>.99999
+const guest=unit(54)
+add(m,guest);assert(guest.venom)
+guest.venom=false;guest.venomSpent=true
+fishEnter(m,guest);assert(guest.venom)
+let poison=0
+for(let i=0;i<2600;i++){
+ R=()=>(i+.5)/2600
+ const w=unit(54);drum(w,1,()=>{});if(w.venom)poison++
 }
+assert.equal(poison,100)
+start(9);m.b=[unit(54),unit(65)];m.reserve=[unit(60)]
+foe.b=[{...unit(1),a:100,h:100}]
+R=()=>.99999
+duel(m,foe);assert(!m.reserve[0].venom)
+console.log('abyss, economy, return, drum weights and keyword duration passed')
+// Poison is consumed in combat, then rolled again on rebirth.
+start(9);autoSim=false;R=()=>.9999
+m.b=[{...unit(54),venom:true,reborn:true},unit(65)]
+foe.b=[{...unit(1),a:50,h:100},{...unit(1),a:50,h:100}]
+const fightTape=duel(m,foe)
+const messages=fightTape.frames.flatMap(f=>f.notes||[])
+assert(messages.some(line=>line.includes('吹哨鱼人 获得烈毒')))
+assert(messages.filter(line=>line.includes('吹哨鱼人 烈毒消灭')).length===2)

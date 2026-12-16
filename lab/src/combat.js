@@ -50,7 +50,7 @@ function duel(p,q,ghost=false){
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
  const tide=new Map(),charging=[false,false],charges=[]
- const name=u=>names[u.id], alive=(s,u)=>teams[s].includes(u)&&u.h>0
+ const name=cardName, alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
@@ -73,14 +73,9 @@ function duel(p,q,ghost=false){
   }
   return snapshot
  }
- function arrival(s,u){
-  const n=fishArrival(u,live(s),hands[s].concat(stolen[s]),grow)
-  if(n)for(const v of skill(s,71))flash(v,'入手')
-  if(n)note(s,'洄游先知 · '+name(u)+' 入手，友方鱼人 +'+n+'/+'+n)
- }
  function produce(s,v){
   if(handFull(seats[s]))return
-  give(seats[s],v,true);hands[s].push(make(v,s));arrival(s,hands[s].at(-1));note(s,'获得'+name(v))
+  give(seats[s],v,true);hands[s].push(make(v,s));note(s,'获得'+name(v))
  }
  // A completed segment owns its slots for the fight, even after a member dies.
  const segments=teams.map(board=>stitchPlan(board).filter(p=>p.slot+p.roles.length<=7))
@@ -163,27 +158,10 @@ function duel(p,q,ghost=false){
   note(s,name(u)+(back?' 回归':' 登场'))
   const b=live(s),hand=hands[s]
   if(nativeType(u,3)){
-   if(advance(seats[s],607)){
-    for(const w of hand)if(nativeType(w,3))grow(w,3)
-    flash(u,'育苗池');note(s,'育苗池 · 手牌鱼人永久 +3/+3')
-   }
    if(firstPrize(seats[s],907,3))u.shield=true
    if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
-   for(let v of b)if(v!==u){
-    if(has(v,58)){flash(v,'登场');grow(u,v.z)}
-    if(has(v,62)&&hand.some(w=>nativeType(w,3)))flash(v,'登场')
-    if(has(v,68))flash(v,'登场')
-    if(has(v,62))for(let w of hand)if(nativeType(w,3))grow(w,v.z)
-    if(has(v,68))for(let w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
-    if(has(v,65)){
-     const pool=['shield','wind','tough','guard','cleave','venom'].filter(k=>!u[k]&&!(k==='venom'&&u.venomSpent))
-     for(const k of sample(pool,v.z)){
-      flash(v,'赋予');u[k]=true;note(s,'鱼群鼓手 · '+name(u)+' 获得'+keys[k])
-     }
-    }
-   }
+   fishEnter(seats[s],u,b,hand,grow,flash,msg=>note(s,msg))
   }
-  if(has(u,60))grow(u,3*u.z)
   const call=tide.get(u)
   if(call){
    tide.delete(u)
@@ -202,7 +180,7 @@ function duel(p,q,ghost=false){
  function upstream(s,u){
    if(!live(1-s).length)return
    repeat(u.z,()=>attack(s,u,false,'逆流'))
-   if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);arrival(s,u);note(s,name(u)+' 回手');fill(s)}
+   if(alive(s,u)&&hands[s].length<10){remove(s,u);hands[s].push(u);note(s,name(u)+' 回手');fill(s)}
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
@@ -222,8 +200,9 @@ function duel(p,q,ghost=false){
    play(s,card,card.back?card.slot:tide.get(card)?.slot)
    if(charging[s])return
   }
-  for(let v of available(s).filter(v=>has(v,55))){
-   if(teams[s].length>=7)break
+  while(teams[s].length<7&&!charging[s]){
+   const v=available(s).find(v=>v.evolved)
+   if(!v)break
    play(s,v)
   }
  }
@@ -239,7 +218,7 @@ function duel(p,q,ghost=false){
   if(kind===56)grow(v,2*u.z)
   if(kind===57&&v.l!==u.l)v[v.l<u.l?'tough':'wind']=true
   if(kind===57&&u.z===2||kind===64&&v.z===2)v.shield=true
-  note(s,name(u)+' 换下');arrival(s,u);enter(s,v)
+  note(s,name(u)+' 换下');enter(s,v)
   return v
  }
  function rattle(s,u){
@@ -284,7 +263,7 @@ function duel(p,q,ghost=false){
     const prize=unit(u.id)
     give(a,prize,true)
     const card=make(prize,1-s)
-    stolen[1-s].push(card);arrival(1-s,card)
+    stolen[1-s].push(card)
    }
   }
   if(undead(u)){
@@ -320,7 +299,7 @@ function duel(p,q,ghost=false){
     if(left&&hasCry(left))flash(left,'战吼')
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
      if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
-     remove(s,v);hands[s].push(v);arrival(s,v);note(s,name(v)+' 回手')
+     remove(s,v);hands[s].push(v);note(s,name(v)+' 回手');return true
     })
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
    })
@@ -412,7 +391,7 @@ function duel(p,q,ghost=false){
    if(actual){
     dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
-     y.venom=false;y.venomSpent=true;dest.h=0
+     y.venom=false;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(dest.h<=0&&has(y,22)){
@@ -506,7 +485,7 @@ function duel(p,q,ghost=false){
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
    const choice=sortBy(options,v=>value(seat,v))[0]
-   if(!handFull(seat)){give(seat,choice,true);fishArrival(choice,seat.b,seat.reserve)}
+   if(!handFull(seat)){give(seat,choice,true)}
   }
   mergeOwned(seat)
  }

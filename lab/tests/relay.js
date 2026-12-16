@@ -44,8 +44,8 @@ for(const z of [1,2]){
  d=duelWith([{...unit(70),z}],[last,unit(1),{core:true},first],[foeCard(7,100)])
  assert.deepEqual(rushes(d).map(v=>v.id),z===1?[60,69]:[60,60,69,69])
  assert.equal(d.frames[1][0].length,1)
- assert.equal(d.frames[1][0][0].h,60+3-7)
- assert.equal(first.a,7)
+ assert.equal(d.frames[1][0][0].h,60-7)
+ assert.equal(first.a,4)
  assert.equal(m.reserve.length,4)
  assert.equal(m.b[0].id,70)
 }

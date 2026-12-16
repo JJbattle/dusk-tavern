@@ -20,7 +20,9 @@ function planValue(p,u){
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
-  if([60,67].includes(u.id)&&p.b.some(caller))n+=9
+  if(u.id===67&&p.b.some(caller))n+=9
+  if(u.id===69&&!p.b.includes(u))n+=2*p.sacrifices*Math.max(0,p.shop.length-Number(p.shop.includes(u)))
+  if(u.id===91&&p.b.length<6)n+=6
  }
  if(p.hero===5&&p.shop.includes(u)&&nativeType(u,p.focus)){
   if(p.bonus[p.focus])n+=5
@@ -34,7 +36,7 @@ function value(p,u){
  (same&&[1,5,11,14,16,20,27,30,32,35,41,42,48,50,51,58,62,68,70].includes(u.id)?8:0)
 }
 function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
-const reusableCry=v=>v.skills.some(k=>k!==61&&defs[k].normal.includes('战吼：'))
+const reusableCry=hasCry
 const returnPriority=list=>sortBy(list,v=>(reusableCry(v)?1000:0)+(has(v,60)||has(v,67)?500:0)-score(v))
 function bounceTarget(p,list){
  if(!fishPlan(p))return returnPriority(list)[0]
@@ -61,13 +63,17 @@ function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
   if(id===63){
-   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&[60,67].includes(v.id))
+   const candidates=list.filter(v=>v.id===69?p.sacrifices&&p.shop.length:reusableCry(v)||fishPlan(p)&&p.b.length>=6&&v.id===67)
    list=[bounceTarget(p,candidates)].filter(Boolean)
   }
-  if(id===69){
-   const food=list.filter(v=>v.z===1&&!v.venom&&!v.tripleReward&&!engine(v)&&!caller(v)&&
-    copies(p,v).length===1&&(!nativeType(v,3)||!p.b.some(caller)))
-   if(food.length&&p.b.length>=5)activate(p,u,id,food)
+  if(id===91||id===92){
+   if(list.length)activate(p,u,id,[u])
+   continue
+  }
+  if(id===58){
+   const food=list.find(w=>!engine(w)&&!caller(w)&&w.id!==91&&w.id!==92&&copies(p,w).length===1&&
+    score(w)<=allies(p,3).length*(withSkill(p.b,71).length?7:2))
+   if(food&&allies(p,3).length>=3)activate(p,u,id,[food])
    continue
   }
   if(id===90)list=sortBy(p.shop,score)
@@ -117,7 +123,8 @@ function bot(p){
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
-  if(u.id===69||u.id===55&&p.b.length<6)return false
+  if(u.id===55)return !u.tripleReward
+  if([69,91,92].includes(u.id))return false
   if(u.id===64&&p.b.some(v=>v.l>u.l))return true
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){
@@ -130,7 +137,6 @@ function bot(p){
    const priority=sortBy(candidates,v=>score(v)+([60,67].includes(v.id)?30:0))
    return priority.slice(0,capacity).includes(u)
   }
-  if(u.id===55&&p.b.some(v=>has(v,54)))return true
   if(p.b.length<2)return false
   const slots=p.b.filter(v=>[54,56,57,61,70].includes(v.id))
   if(!slots.length)return false
@@ -170,8 +176,9 @@ function bot(p){
     if(buy(p,replacement))deploy(p,p.reserve.indexOf(replacement))
    }
   }
-  if(p.g<3)break
-  let pool=p.shop.filter(v=>!p.pure||v.t===p.focus)
+  if(p.g<2)break
+  let pool=p.shop.filter(v=>price(v)<=p.g&&(!p.pure||v.t===p.focus))
+  if(p.g===2&&!pool.length)break
   const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
   let u=triple||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
   if(!u){refresh(p);continue}
@@ -189,6 +196,7 @@ function bot(p){
      (difficulty===1||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
  }
  useSkills(p);deployAI();deliver(p);deployAI()
+ for(const token of withSkill(p.b,92))activate(p,token,92,[token])
  if(p.snowDue){snowDiscover(p);deployAI()}
  if(p.h<=10||handFull(p)){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]

@@ -42,7 +42,7 @@ function signal(p,u,label,meal){
 const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -143,9 +143,6 @@ function rest(p){
  spend(p,1);p.bank=p.g;p.g=0
  return true
 }
-function mealStats(list,u){
- return list.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
-}
 function refresh(p){
  if(p.free){
   p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
@@ -210,34 +207,94 @@ function stars(p){
  p.used=true;spend(p,2)
  for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
 }
-function fishArrival(u,board,hand,grow=buff){
- if(!nativeType(u,3))return 0
- if(!autoSim&&board===m?.b)for(const v of withSkill(board,71))signal(m,v,'入手')
- const n=withSkill(board,71).reduce((sum,v)=>sum+4*v.z,0)
- if(n)for(const v of [...board,...hand])if(nativeType(v,3))grow(v,n)
- return n
+function evolveFry(v){
+ v.evolved=true;v.wind=true;v.shield=true
+ if(v.z===2)v.tough=true
 }
-const canReturn=(u,v,skill=u.id)=>v!==u&&v?.z===1&&(skill!==61||nativeType(v,3))
+function drum(u,n,notify){
+ // One venom ticket for every five tickets per ordinary keyword.
+ const pool=['shield','wind','tough','guard','cleave','venom'].filter(k=>!u[k])
+ while(n--&&pool.length){
+  const k=pick(pool.flatMap(k=>Array(k==='venom'?1:5).fill(k)))
+  pool.splice(pool.indexOf(k),1);u[k]=true;notify(k)
+ }
+}
+function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,v,label),log=msg=>say(p,msg)){
+ if(!nativeType(u,3))return
+ if(advance(p,607)){
+  for(const w of hand)if(nativeType(w,3))grow(w,3)
+  flash(u,'育苗池');log('育苗池 · 手牌鱼人永久 +3/+3')
+ }
+ for(const w of hand)if(w.id===55&&!w.evolved&&!lockedCard(w)){
+  grow(w,w.z);w.fryGrowth=(w.fryGrowth||0)+1
+  if(w.src)w.src.fryGrowth=w.fryGrowth
+  if(w.fryGrowth>=9){
+   evolveFry(w);if(w.src)evolveFry(w.src)
+   flash(w,'进化');log('鱼苗进化为鱼人侠')
+  }
+ }
+ for(const v of b)if(v!==u){
+  if(has(v,58)){flash(v,'登场');grow(u,v.z)}
+  if(has(v,62)){
+   for(const w of hand)if(nativeType(w,3))grow(w,v.z)
+   if(hand.some(w=>nativeType(w,3)))flash(v,'登场')
+  }
+  if(has(v,68)){
+   flash(v,'登场')
+   for(const w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
+  }
+  if(has(v,65))drum(u,v.z,k=>{
+   flash(v,'赋予'+keys[k]);log('鱼群鼓手 · '+cardName(u)+' 获得'+keys[k])
+  })
+ }
+}
+function sacrifice(p,n=1,b=p.b,grow=buff){
+ p.sacrifices+=n
+ const gain=n*(1+withSkill(b,71).reduce((a,v)=>a+3*v.z,0))
+ for(const v of b)if(nativeType(v,3))grow(v,gain)
+ if(b===p.b){
+  for(const v of withSkill(b,71))signal(p,v,'献祭')
+  say(p,'累计献祭 '+p.sacrifices+' 次 · 场上鱼人 +'+gain+'/+'+gain)
+ }
+}
+function ambush(p,u,v,b=p.b,grow=buff,combatReturn=null){
+ if(!v||!b.includes(v)||v===u||v.z!==1||has(v,60))return
+ const fishTarget=nativeType(v,3)
+ if(combatReturn){
+  if(fishTarget){if(!combatReturn(v))return}
+  else b.splice(b.indexOf(v),1)
+ }else if(fishTarget){
+  if(!returnFriend(p,u,v))return
+ }else b.splice(b.indexOf(v),1)
+ grow(u,3*u.z)
+ if(fishTarget)grow(v,3*u.z)
+ sacrifice(p,1,b,grow)
+}
+const canReturn=(u,v)=>v!==u&&v?.z===1
 function returnFriend(p,u,v,skill=u.id){
  if(!canReturn(u,v,skill)||!p.b.includes(v)||handFull(p))return false
  p.b.splice(p.b.indexOf(v),1)
  delete v.slot
  delete v.handSlot
  p.reserve.push(v)
- fishArrival(v,p.b,p.reserve)
  say(p,names[v.id]+' 已回手，保留属性和关键词。')
  return true
 }
 function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
- if(has(u,61)){
-  const valid=b.filter(v=>canReturn(u,v,61))
-  if(combatReturn){if(valid.length)combatReturn(pick(valid))}
-  else if(valid.length&&!handFull(p)){
-   if(cpu(p))returnFriend(p,u,bounceTarget(p,valid),61)
-   else p.prompts.push({source:61,actor:u,valid})
-  }else say(p,handFull(p)?'手牌已满，无法回手。':'没有其他非金色友方鱼人可回手。')
+ if(has(u,60)){
+  const valid=others.filter(v=>v.z===1&&!has(v,60)&&(!nativeType(v,3)||combatReturn||!handFull(p)))
+  if(!valid.length)say(p,'没有可用目标，手满时无法回收鱼人。')
+  else if(combatReturn)ambush(p,u,pick(valid),b,grow,combatReturn)
+  else if(cpu(p))ambush(p,u,sortBy(valid,v=>(nativeType(v,3)?1000:0)-score(v))[0])
+  else p.prompts.push({source:60,actor:u,valid})
+ }
+ if(has(u,69)&&p.shop.length){
+  const a=p.sacrifices*p.shop.length*z
+  if(!combatReturn)signal(p,u,'吞噬',{a,h:a,items:p.shop.map(v=>v.id)})
+  grow(u,a);p.shop=[];if(p===m)freeze=false
+  say(p,'利维坦吞噬酒馆，永久 +'+a+'/+'+a)
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
@@ -266,6 +323,10 @@ function gild(p,u,t,place){
    ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
   }
   u.z=2;u.tripleReward=true
+  if(u.id===55){
+   u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
+   if(u.fryGrowth>=9)evolveFry(u)
+  }
   for(let k of ['a','h'])u[k]=Math.max(1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
@@ -292,7 +353,7 @@ function mergeOwned(p){
   p.reserve=p.reserve.filter(v=>!trio.includes(v))
   gild(p,u,pair,inHand?'已入手':'已上阵')
   delete u.slot
-  if(inHand){p.reserve.push(u);fishArrival(u,p.b,p.reserve)}
+  if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
   if(p===m)sel=null
  }
@@ -313,10 +374,7 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
- if(nativeType(u,3))for(const fry of withSkill(p.b,55))if(fry!==u){
-  buff(fry,fry.z)
-  signal(p,fry,'鱼人成长 +'+fry.z+'/+'+fry.z)
- }
+ fishEnter(p,u)
  if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
  if(isElement(p,u)&&advance(p,601))questCards(p,601)
@@ -343,8 +401,8 @@ function snowDiscover(p){
  }
 }
 function buy(p,u){
- if(!u||p.g<3||!p.shop.includes(u)||handFull(p))return
- spend(p,3);p.shop.splice(p.shop.indexOf(u),1)
+ if(!u||p.g<price(u)||!p.shop.includes(u)||handFull(p))return
+ spend(p,price(u));p.shop.splice(p.shop.indexOf(u),1)
  if(nativeType(u,0)){
   p.trades++
   if(firstPrize(p,901))buff(u,Math.ceil((p.market+p.heat)/2))
@@ -408,7 +466,7 @@ function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
  p.reserve.push(acquire(p,imprint(p,u)))
- if(!inBattle){fishArrival(u,p.b,p.reserve);mergeOwned(p)}
+ if(!inBattle)mergeOwned(p)
 }
 // A pending discovery occupies one hand slot until the choice is made.
 const handFull=p=>p.reserve.length+p.coreOffers.length+p.prompts.filter(j=>j.cards).length>=10
@@ -491,10 +549,12 @@ function attach(p,i,u){
  for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
  for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,63:1,69:1,90:2}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,58:0,63:1,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
- if(id===69)return p.reserve.filter(v=>!v.core&&!lockedCard(v))
+ if(id===91)return p.b.length<7?[u]:[]
+ if(id===92)return [u]
+ if(id===58)return p.b.filter(v=>v!==u&&v.z===1)
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -508,15 +568,20 @@ function activate(p,u,id,list,opts=[]){
  if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
- if(id===69&&new Set(list).size!==list.length)return
  signal(p,u,'发动')
  spend(p,cost(p,id));u.used.push(id)
- if(id===69){
-  const [a,h]=mealStats(list,u)
-  p.reserve=p.reserve.filter(card=>!list.includes(card))
-  buff(u,a,h)
-  signal(p,u,'吞噬',{a,h,items:list.map(card=>card.id)})
-  say(p,'深海巨兽吞噬 '+list.length+' 张手牌，永久 +'+a+'/+'+h)
+ if(id===91){
+  for(let i=0;i<z&&p.b.length<7;i++){
+   const token=acquire(p,imprint(p,unit(92)))
+   token.slot=vacancy(p.b);p.b.push(token);arrange(p.b)
+   fishEnter(p,token);mergeOwned(p)
+  }
+  return
+ }
+ if(id===58||id===92){
+  p.b.splice(p.b.indexOf(v),1)
+  sacrifice(p,id===92?z:1)
+  if(id===58&&z===2&&limit(u,58,1))u.used=u.used.filter(k=>k!==58)
   return
  }
  if(id===63){returnFriend(p,u,v,63);return}

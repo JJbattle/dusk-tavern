@@ -8,7 +8,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(e))
   p.set_default_timeout(2500)
-  p.set_content(game)
+  p.emulate_media(reduced_motion='reduce');p.set_content(game)
   p.evaluate('book(4)')
   assert p.locator('.book .preview').count()==19
   assert p.evaluate('new Set([...document.querySelectorAll(".book img")].map(i=>i.src)).size')==19

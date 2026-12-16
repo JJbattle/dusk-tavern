@@ -7,10 +7,10 @@ with sync_playwright() as w:
   p=b.new_page(viewport=dict(width=width,height=840))
   p.set_default_timeout(3000)
   p.set_content(game)
-  p.evaluate("""()=>{start(9);m.b=[unit(0),unit(63),unit(55),Object.assign(unit(54),{z:2})];arrange(m.b);give(m,unit(61));draw();
+  p.evaluate("""()=>{start(9);m.b=[unit(0),unit(63),unit(55),Object.assign(unit(54),{z:2})];arrange(m.b);give(m,unit(60));draw();
    dropCard({zone:'reserve',u:m.reserve[0]},app.querySelector('[data-slot="4"]'))}""")
-  assert p.locator('dialog[open] .cta').count()==2
-  assert p.evaluate("m.prompts[0].valid.map(v=>v.id)")==[63,55]
+  assert p.locator('dialog[open] .cta').count()==3
+  assert p.evaluate("m.prompts[0].valid.map(v=>v.id)")==[0,63,55]
   p.locator('dialog .cta').last.click()
   assert p.evaluate("m.reserve[0].id===55&&m.b[3].slot===4&&m.g===3")
   p.locator('.board [data-slot="1"]').click()

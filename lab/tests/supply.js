@@ -9,7 +9,7 @@ for(const [tier,expected] of [[4,220/728],[5,144/872]]){
 }
 R=()=>0
 start(9);autoSim=false
-const drummer=unit(65),fry=unit(55)
+const drummer=unit(65),fry={...unit(55),evolved:true}
 drummer.z=2
 m.b=[drummer];m.reserve=[fry];foe.b=[]
 let result=duel(m,foe)

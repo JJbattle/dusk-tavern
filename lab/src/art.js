@@ -18,8 +18,8 @@ const tavernPortrait = (() => {
  skin=pal('762e43 bc534a e38962 ffb78b ffe1ad')
  const sides=[-1,1]
  const N=44
- function portrait(id,isHero){
-  const key=(isHero?'h':'c')+id
+ function portrait(id,isHero,evolved=false){
+  const key=(isHero?'h':'c')+id+(evolved?'x':'')
   if(cache.has(key))return cache.get(key)
   const c=document.createElement('canvas')
   c.width=c.height=N
@@ -525,7 +525,13 @@ const tavernPortrait = (() => {
     if(id===71)crown(10,grape,sky)
    }
   }
-  if(!isHero&&id>=72){
+  if(evolved){
+   fish(1);crown(10,gold,sky);ball(32,30,9,10,gold);gem(32,30,sky,5)
+  }else if(!isHero&&id>=91){
+   fish(id===91?10:3)
+   if(id===91){horns(grape);gem(22,12,mint,4)}
+   else{ball(22,34,12,4,grape);gem(22,9,rose,3)}
+  }else if(!isHero&&id>=72){
    const n=id-72
    if(n===18){
     fins(mint);ear(grape,rose,6,11);ball(22,23,15,14,grape)
@@ -559,5 +565,5 @@ const tavernPortrait = (() => {
  }
  return portrait
 })()
-function cardArt(id){return tavernPortrait(id,false)}
+function cardArt(id,evolved=false){return tavernPortrait(id,false,evolved)}
 function heroArt(i){return tavernPortrait(i%9,true)}

@@ -9,12 +9,12 @@ const sigils={
  tough:['坚韧','#ffc68c','M12 3 20 8V16L12 21 4 16V8ZM12 8 16 11 12 16 8 11Z'],
  cleave:['顺劈','#ffa879','M3 17Q5 9 11 5L6 17ZM10 19Q12 11 18 7L13 19ZM17 19 21 12'],
  frozen:['冻结','#8edcff','M12 2V22M3 7 21 17M3 17 21 7M9 5 12 8 15 5M9 19 12 16 15 19'],
- cry:['战吼','#ffbc57','M4 10H8L16 5V18L8 14H4ZM7 15 9 20M20 9V14',[1,3,7,12,37,40,51,54,61,...Array.from({length:18},(_,i)=>72+i).filter(id=>id!==74)]],
+ cry:['战吼','#ffbc57','M4 10H8L16 5V18L8 14H4ZM7 15 9 20M20 9V14',[1,3,7,12,37,40,51,54,60,69,...Array.from({length:18},(_,i)=>72+i).filter(id=>id!==74)]],
  death:['亡语','#e5adff','M8 19V16C1 13 4 4 12 4S23 13 16 16V19ZM9 10V12M15 10V12M12 17V19',[47,51,54,61,66,70]],
  assist:['协击','#ffc65c','M4 5 11 12 4 19M12 5 19 12 12 19',[38,45]],
  cover:['援护','#a6ff93','M5 6 12 3 19 6V12Q19 17 12 21Q5 17 5 12ZM8 12H16M12 8V16',[36,46,51]],
  charge:['进击','#ff9473','M5 19 18 6M9 6H18V15M4 13 11 20',[59]],
- enter:['登场','#79f6ff','M4 19H20M12 16V4M6 10 12 4 18 10',[60,67]]
+ enter:['登场','#79f6ff','M4 19H20M12 16V4M6 10 12 4 18 10',[67]]
 }
 function effects(u){
  const active=Object.keys(sigils).filter(k=>sigils[k][3]?u.skills.some(id=>sigils[k][3].includes(id)):u[k])
@@ -102,12 +102,12 @@ function showSignals(events,frame){
  }
 }
 function swallow({items,a,h}){
- const hand=app.querySelector('.hand')
+ const shop=app.querySelector('.shop')
  const fx=document.createElement('div')
  fx.className='abyss'
  fx.setAttribute('role','status')
  fx.innerHTML='<div class=maw>'+cardArt(69)+'</div><strong>深海巨兽 · 吞噬 '+items.length+' 张　永久 +'+a+'/+'+h+'</strong>'
- hand.append(fx)
+ shop.append(fx)
  if(reduced()){setTimeout(()=>fx.remove(),1050);return}
  const mouth=fx.firstChild
  mouth.animate([{transform:'scale(.3)'},{transform:'scale(1.1)',offset:.36},{transform:'scale(.9)',offset:.78},{transform:'scale(1.18)'}],960)

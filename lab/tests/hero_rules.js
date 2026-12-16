@@ -67,12 +67,10 @@ start(7);m.l=5;m.b=[{...unit(45),z:2}]
 change(m,0,true,true);assert(!m.used)
 m.b=[{...unit(45),slot:4}];change(m,0,true,true)
 assert(m.used&&m.b[0].l===5&&m.b[0].slot===4)
-// An attacking bell ringer generates a fry that immediately enters and dies.
+// Chimera triggers whistle, then summons its newly generated fry.
 start(4);markTribe(m,3);foe.hero=9
-m.b=[{...unit(1),a:99,h:100}];foe.b=[unit(59)]
-const pool=poolTo(2).filter(d=>nativeType(d,3))
-R=()=> (pool.findIndex(v=>v.id===55)+.5)/pool.length
-autoSim=false
+m.b=[{...unit(1),a:99,h:100}];foe.b=[unit(54),unit(52),unit(54)]
+autoSim=false;R=()=>0
 const fightLog=duel(m,foe)
-assert(fightLog.frames.flatMap(f=>f.notes||[]).some(s=>s.includes('胆小的鱼苗 登场')))
-assert.deepEqual(m.reserve.map(v=>v.id),[59])
+assert(fightLog.intro.some(s=>s.includes('胆小的鱼苗 登场')))
+assert.deepEqual(m.reserve.map(v=>v.id),[54,54])

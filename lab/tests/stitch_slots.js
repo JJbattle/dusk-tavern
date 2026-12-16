@@ -28,7 +28,7 @@ assert.equal(r.frames[1][0][1].id,60)
 assert(r.frames[1][0][1].tough&&r.frames[1][0][1].covered)
 assert.equal(r.frames[1].hits[1].label,'−3')
 // A previously incomplete segment can activate when a fry fills the gap.
-r=battle([{...unit(27),z:2,slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[unit(55)],[])
+r=battle([{...unit(27),z:2,slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[{...unit(55),evolved:true}],[])
 const line=r.frames.at(-1)[0]
 assert(line[1].wind&&line[2].cleave&&line[3].tough)
 assert.equal(line[0].a,5)
@@ -46,7 +46,7 @@ assert(r.frames[1][0][1].tough)
 assert.equal(leg.a,defs[1].a+2)
 console.log('replacement, deathrattle, delayed stitch, scout and rebirth passed')
 // Stitch the missing middle of two chains, then route damage across the join.
-r=battle([20,27,null,1,20,1].flatMap((id,slot)=>id==null?[]:[{...unit(id),slot}]),[unit(55)],[striker()])
+r=battle([20,27,null,1,20,1].flatMap((id,slot)=>id==null?[]:[{...unit(id),slot}]),[{...unit(55),evolved:true}],[striker()])
 assert(r.intro.some(x=>x.includes('补齐缝合')))
 assert(r.frames[0][0][2].wind&&r.frames[0][0][4].tough)
 assert.equal(r.frames[0].hits[0].index,5)
