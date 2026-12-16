@@ -12,7 +12,7 @@ const powers=[
  '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
  '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
  '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '每轮免费盲选一个种族，默认元素，开战前可免费改选。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
+ '每轮花 1 金盲选一个种族，本轮开战前可免费改选。未选则不生效。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
  '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
  '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
  '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
@@ -50,7 +50,7 @@ function newTurn(p){
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
- p.mark=p.hero===4?0:null
+ p.mark=null
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
@@ -97,7 +97,7 @@ function shopUnit(level,eligible){
 }
 function newOffer(p,neutral=false){
  const u=shopUnit(p.l,d=>p.pure?d.t===p.focus:(d.t===4)===neutral)
- buff(u,p.market+(nativeType(u,0)?p.heat:0))
+ if(nativeType(u,0))buff(u,p.market+p.heat)
  return imprint(p,u,false)
 }
 function stock(p,keep=false,opening=false){
@@ -111,7 +111,7 @@ function stock(p,keep=false,opening=false){
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
    const v=shopUnit(p.l,d=>d.t===t)
-   buff(v,p.market+(t===0?p.heat:0))
+   if(nativeType(v,0))buff(v,p.market+p.heat)
    // A completely frozen shop keeps every card and gets a temporary extra offer.
    if(i<0)p.shop.push(v)
    else p.shop[i]=v
@@ -130,6 +130,10 @@ function spend(p,n){
 }
 function markTribe(p,t){
  if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
+ if(p.mark==null){
+  if(p.g<1)return false
+  spend(p,1)
+ }
  p.mark=t
  return true
 }
@@ -159,7 +163,7 @@ function refresh(p){
   }
  }
 
- for(let v of withSkill(p.b,6)){signal(p,v,'刷新');p.market+=v.z;all(p.shop,v.z)}
+ for(let v of withSkill(p.b,6)){signal(p,v,'刷新');p.market+=v.z;all(p.shop.filter(w=>nativeType(w,0)),v.z)}
  p.full=structuredClone(p.shop);p.fullHeat=p.heat
  if(p===m)freeze=false
 
@@ -309,6 +313,10 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
+ if(nativeType(u,3))for(const fry of withSkill(p.b,55))if(fry!==u){
+  buff(fry,fry.z)
+  signal(p,fry,'鱼人成长 +'+fry.z+'/+'+fry.z)
+ }
  if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
  if(isElement(p,u)&&advance(p,601))questCards(p,601)

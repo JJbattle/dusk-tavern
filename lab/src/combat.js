@@ -169,9 +169,6 @@ function duel(p,q,ghost=false){
    }
    if(firstPrize(seats[s],907,3))u.shield=true
    if(back&&firstPrize(seats[s],906,2))for(let w of hand)if(nativeType(w,3))grow(w,u.l)
-   for(let v of hand){
-    if(has(v,55))grow(v,v.z)
-   }
    for(let v of b)if(v!==u){
     if(has(v,58)){flash(v,'登场');grow(u,v.z)}
     if(has(v,62)&&hand.some(w=>nativeType(w,3)))flash(v,'登场')

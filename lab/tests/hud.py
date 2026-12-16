@@ -19,12 +19,14 @@ with sync_playwright() as w:
             assert '影猎手' in page.locator('#info').inner_text()
             page.locator('#info .close').click()
         buttons=page.locator('.heroActions button')
-        assert buttons.all_inner_texts()==['✓ 元素','亡灵','野兽','鱼人']
+        assert buttons.all_inner_texts()==['元素 ◉1','亡灵 ◉1','野兽 ◉1','鱼人 ◉1']
         buttons.last.click()
-        assert page.locator('.money').inner_text() == '◉ 10 金币'
-        page.evaluate("act('roll')")
+        assert buttons.last.inner_text() == '✓ 鱼人'
+        buttons.first.click()
         assert page.locator('.money').inner_text() == '◉ 9 金币'
+        page.evaluate("act('roll')")
+        assert page.locator('.money').inner_text() == '◉ 8 金币'
         page.evaluate("act('buy',0)")
-        assert page.locator('.money').inner_text() == '◉ 6 金币'
+        assert page.locator('.money').inner_text() == '◉ 5 金币'
         page.close()
     browser.close()

@@ -99,7 +99,7 @@ function bot(p){
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
  if(shouldBank(p)&&rest(p))return
- if(p.hero===4)markTribe(p,p.focus)
+ if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
@@ -117,7 +117,7 @@ function bot(p){
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
-  if(u.id===69)return false
+  if(u.id===69||u.id===55&&p.b.length<6)return false
   if(u.id===64&&p.b.some(v=>v.l>u.l))return true
   if(u.tripleReward||!nativeType(u,3))return false
   if(fishPlan(p)){

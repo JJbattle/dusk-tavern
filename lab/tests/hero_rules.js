@@ -35,7 +35,7 @@ for(const pay of [
  round++;newTurn(m);assert(canRest(m))
 }
 awake();m.c=0;up(m);assert(canRest(m))
-start(4);m.focus=2;m.pure=true;foe.b=[unit(56),unit(57)]
+start(4);m.g=4;m.focus=2;m.pure=true;foe.b=[unit(56),unit(57)]
 bot(m);assert.equal(m.mark,2);assert(!('scoutCounts' in m))
 start(9);m.h=5;m.g=5;m.c=3;m.shop=[unit(1)]
 bot(m);assert.equal(m.l,1);assert.equal(m.b.length,1)
@@ -55,11 +55,12 @@ for(let id=0;id<10;id++){
 }
 console.log('10 seeded smoke games ok')
 
-start(4);assert.equal(m.mark,0);m.g=0
+start(4);assert.equal(m.mark,null);m.g=0
+assert(!markTribe(m,0));assert.equal(m.mark,null);m.g=1
 assert(markTribe(m,3));assert.equal(m.g,0)
 assert(markTribe(m,1));assert.equal(m.g,0)
-newTurn(m);assert.equal(m.mark,0)
-foe.hero=9;m.b=[{...unit(1),a:90,h:90}];foe.b=[unit(56)]
+newTurn(m);assert.equal(m.mark,null)
+foe.hero=9;m.b=[{...unit(1),a:90,h:90}];foe.b=[unit(1)]
 duel(m,foe);assert.equal(m.reserve.length,0)
 awake();m.g=1;assert(!rest(m))
 start(7);m.l=5;m.b=[{...unit(45),z:2}]

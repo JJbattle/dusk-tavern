@@ -3,7 +3,7 @@ start(1)
 m.b=[unit(6)];m.g=20
 refresh(m);refresh(m);assert.equal(m.market,2)
 sell(m,0);refresh(m)
-function checkMarket(n){for(let v of m.shop)assert.equal(v.a,defs[v.id].a+n)}
+function checkMarket(n){for(let v of m.shop)assert.equal(v.a,defs[v.id].a+(nativeType(v,0)?n:0))}
 checkMarket(2);buy(m,m.shop[0]);rewind(m);checkMarket(2)
 freeze=true;prep();checkMarket(2)
 m.b=[unit(16),unit(1)];m.b[0].z=2;heatUp(m,3);closeShop(m)
