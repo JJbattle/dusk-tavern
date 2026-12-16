@@ -1,6 +1,6 @@
 const gloss={
- 献祭:'每次献祭使场上所有友方鱼人永久+1/+1，本局计数+1。献祭不算出售或死亡。祭品要手动发动，可出售、可三连。',
- 吞噬:'利维坦吞掉酒馆全部商品，每个提供等同献祭次数的攻血。原初融合怪只吞一个，按目标攻血成长。均不触发死亡、购买或出售。',
+ 踹下深渊:'己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手，非鱼人消灭。手满时不能踹鱼人。每次计数一次，深渊祭品可主动踹自己。',
+ 吞噬:'利维坦吞掉酒馆全部商品，每个提供等同踹下深渊次数的攻血。原初融合怪只吞一个，按目标攻血成长。均不触发死亡、购买或出售。',
  发现:'从符合条件的最多三张不同随从中选择一张加入手牌。',
  可转移关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。转移后来源失去该关键词。',
  可复制关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。复制后来源保留该关键词。',
@@ -222,6 +222,7 @@ function showCard(el,priority){
  else{
   const d=defs[u.id],gold=u.z===2
   const abilities=u.skills.map(id=>{
+   if(id===55&&u.evolved)return '<div class=effect>'+rich(textFor(u))+'</div>'
    const a=defs[id]
    if(gold&&id===27)return '<div class=effect>'+rich(a.gold)+'</div>'
    return '<div class=effect>'+(id===u.id?'':'继承 · '+a.name+'　')+shopRules(unit(id),false)+(gold?'<div class=upgrade>金色效果　'+a.gold+'</div>':'')+'</div>'
@@ -236,7 +237,7 @@ function showCard(el,priority){
   ${!el.closest('.team')&&el.dataset.book==null?'<div class=present>当前战斗关键词　'+(flags.join(' · ')||'无')+'</div>':''}
   ${u.tripleReward&&el.closest('.hand')?'<div class=upgrade>首次上阵奖励　从三张比酒馆高一星的随从中发现一张（当前 '+Math.min(5,m.l+1)+' 星，最高五星）。</div>':''}
   ${u.id===55?'<div class=upgrade>成长 '+(u.fryGrowth||0)+'/9 '+(u.evolved?'· 已进化':'')+'</div>':''}
-  ${abilities}${!gold?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
+  ${abilities}${!gold&&!u.evolved?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
   ${el.closest('.team')?'<div class=present>当前状态　'+(flags.join(' · ')||'无')+'</div>':''}
   ${keywordRows(list)}`
  }

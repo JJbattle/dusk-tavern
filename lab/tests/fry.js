@@ -40,3 +40,14 @@ assert.equal(almost.fryGrowth,9)
 give(m,unit(55));give(m,unit(55))
 const evolved=m.reserve.find(v=>v.id===55)
 assert(evolved.evolved&&evolved.z===2&&evolved.tough)
+// Evolved fry never restart their own growth in hand or on the board.
+start(9)
+m.reserve=[fry,gold]
+const stats=()=>[fry.a,fry.h,gold.a,gold.h,fry.fryGrowth,gold.fryGrowth]
+const before=stats()
+add(m,unit(54))
+assert.deepEqual(stats(),before)
+deploy(m,0);deploy(m,0)
+add(m,unit(54))
+assert.deepEqual(stats(),before)
+assert(textFor(fry).includes('停止自身成长'))

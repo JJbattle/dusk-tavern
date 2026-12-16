@@ -330,7 +330,7 @@ function duel(p,q,ghost=false){
     if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
      if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
      remove(s,v);hands[s].push(v);note(s,name(v)+' 回手');return true
-    })
+    },hands[s])
     if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
    })
   }

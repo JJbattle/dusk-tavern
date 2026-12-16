@@ -71,9 +71,12 @@ function useSkills(p){
    continue
   }
   if(id===58){
+   const whale=[...p.b,...p.reserve,...p.shop].some(w=>w.id===69)
+   const donor=whale&&sortBy(list.filter(w=>nativeType(w,3)),score)[0]
+   if(donor){activate(p,u,id,[donor]);continue}
    const food=list.find(w=>!engine(w)&&!caller(w)&&w.id!==91&&w.id!==92&&copies(p,w).length===1&&
     score(w)<=allies(p,3).length*(withSkill(p.b,71).length?7:2))
-   if(food&&allies(p,3).length>=3)activate(p,u,id,[food])
+   if(food&&(whale||withSkill(p.b,71).length)&&allies(p,3).length>=3)activate(p,u,id,[food])
    continue
   }
   if(id===90)list=sortBy(p.shop,score)

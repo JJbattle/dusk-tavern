@@ -55,7 +55,7 @@ function help(){
  <p>悬停或按住卡牌可查详情。开始移动即可拖拽。</p><p>卡框星数代表等级，橙色为元素，紫色为亡灵，绿色为野兽，蓝色为鱼人，金色边框为中立随从。金色随从保留种族边框。</p><p>第 6 和 9 轮各选四张奖励之一。根据场上与手牌抽两张体系奖励，再抽两张通用奖励。两轮效果叠加，持续到本局结束。</p><h3>招募和手牌</h3><p>拖动商品头像到手牌，通常支付 3 金，深渊侍从只需 2 金。再把手牌拖到阵容空位，战吼此时触发。拖动场上随从换位，拖回酒馆出售。点击也能查看详情和操作。战斗按七格站位，空格不压缩。</p>
  <p>场上最多 7 只。手牌与场上一起计算，按入手先后，每三张同名普通随从自动合成一张金卡回手。换位不改变顺序。战斗中凑齐的在战后合成。金卡保留三张的属性加成，首次从手牌上阵时从三张比当前酒馆高一星的不同随从中发现一张（最高五星），然后触发战吼。</p>
  <p>手牌最多10张，晶核也占位，单枚可拖到场上友方元素永久增加攻血。三枚自动发现不高于酒馆星级的元素，攻血取三枚总和，选中后加入手牌。点击场上主动随从，再点技能选目标。残骸可直接点击贴附。脆弱随从在最后一次战死或被友方处决时永久离场。战斗冻结使伤害输出和承受各减半，跳过下一次主动攻击并解冻。坚韧减伤2，至少受1点。</p><h3>酒馆</h3><p>普通商品按单卡权重抽取，一至五星权重为 15、15、13、11、9。各玩家独立抽取，其他人购买不影响你的商店。发现奖励另算。</p><p>一至五星分别提供 3、4、4、5、5 个四族商品位，另有一个中立位。中立无固有种族，原初融合怪例外。金色中立基础身材翻倍，技能变化见图鉴。升二星和四星时立即上架一个新随从，保留原商品。已买走的空位等刷新或下轮补齐。</p><p>升星费用每轮降 1。冻结保留剩余随从，下轮按最新星级补齐空位，随后自动解冻。手动刷新消耗 1 金，优先用免费次数。逆时客每回合只可恢复当轮最近一次完整商店。</p>
- <h3>浪潮与深渊</h3><p>鱼苗留在手中成长，9次后进化为鱼人侠并自动补位。深渊祭品可出售、三连或主动献祭。每次献祭使场上鱼人永久+1/+1。利维坦打出时立即吞噬全部商品，每只提供等同本局献祭次数的攻血。先买下想留的牌。</p><h3>亡灵被动</h3><p>每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击。复生前后死亡各算一次，脆弱随从仅最终粉碎时留下 1 份残骸。</p><h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先攻击有嘲讽的随从，双方同时造成伤害。圣盾抵挡一次伤害。先结算亡语，再结算复生。召唤和复生最多补到 7 只。</p>
+ <h3>浪潮与深渊</h3><p>鱼苗在手中成长9次，进化为鱼人侠后停止自身成长，战斗中自动补位。深渊祭品可出售、三连或把自己踹下深渊。己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手，非鱼人消灭。巨兽战吼仍会吞噬酒馆，每个商品提供等同累计次数的攻血。</p><h3>亡灵被动</h3><p>每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击。复生前后死亡各算一次，脆弱随从仅最终粉碎时留下 1 份残骸。</p><h3>自动战斗</h3><p>招募结束从左向右触发回合结束效果，再结算手牌，之后进入战斗。人数多者先攻，同数随机，双方轮流从左往右攻击。优先攻击有嘲讽的随从，双方同时造成伤害。圣盾抵挡一次伤害。先结算亡语，再结算复生。召唤和复生最多补到 7 只。</p>
  <p>败者扣除胜者酒馆星级与剩余随从星级之和，${stageRule}。第 19 轮起平局各扣 5。人数为奇数时，随机一人对阵淘汰镜像。点击战报可回看，回看不重复结算。</p>
  <h3>常用关键词</h3>${keywordRows(["战吼","亡语","风怒","脆弱","烈毒","复生","圣盾","嘲讽"])}<button class=cta onclick="book()">浏览随从图鉴</button>`)
 }
@@ -231,10 +231,10 @@ function draw(){
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
 
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>商品已售空</small>'}</div>
- <section class=line><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>v.t===3))?'<small class=abyssCount>献祭 '+m.sacrifices+' 次 · 利维坦 +'+(m.sacrifices*m.shop.length)+'/'+(m.sacrifices*m.shop.length)+'</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <section class=line><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>v.t===3))?'<small class=abyssCount>踹下深渊 '+m.sacrifices+' 次 · 普通巨兽战吼 +'+(m.sacrifices*m.shop.length)+'/'+(m.sacrifices*m.shop.length)+'</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 +${1} ◉</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({91:'召唤祭品',92:'献祭自身',58:'献祭友军'})[k]||names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({91:'召唤祭品',92:'踹下深渊 · 自身',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'已用':cost(m,k)+' 金'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  <footer><span id=hint>${u?textFor(u)+'　拖动换位，拖回酒馆出售':hint||'拖到手牌购买，再拖到空格上阵。悬停或长按看详情。'}</span><i></i><button class=cta onclick="fight()">开始战斗 ▶</button></footer>
  <section class=tableLinks>${extras()}</section>
@@ -285,10 +285,10 @@ function boneMenu(i){
 function ability(id){
  const u=m.b[sel]
  if(id===91||id===92){
-  if(!targets(m,u,id).length)return popup('<p>请先腾出一个阵容空位。</p>')
+  if(!targets(m,u,id).length)return popup(id===92?'<p>手牌已满，请先腾出一格让鱼人回手。</p>':'<p>请先腾出一个阵容空位。</p>')
   activate(m,u,id,[u]);sel=null;draw();return
  }
- if(id===58)return options('献祭一个其他非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 移除'+entry(v,false),1,list=>{
+ if(id===58)return options('踹下深渊 · 选择其他非金色友军'+(handFull(m)?'（手满，仅可消灭非鱼人）':''),targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · '+(nativeType(v,3)?'回手':'消灭')+entry(v,false),1,list=>{
   activate(m,u,id,list);sel=null;draw()
  })
  if(id===63){
@@ -355,14 +355,14 @@ function takePrize(k){
 }
 function targetDialog(job){
  const {source,valid}=job
- const modes=choicesById[source]||[source===60?'献祭':'选择']
+ const modes=choicesById[source]||[source===60?'踹下深渊':'选择']
  if(source===72){
   const targets=valid.map((v,i)=>m.b.includes(v)?
    `<button class="entry cta" onclick="resolveTarget(${i})">第 ${v.slot+1} 格 · ${cardName(v)}　${v.a}/${v.h}　${v.guard?'移除嘲讽 +2/+0':'获得嘲讽 +0/+2'}</button>`:'').join('')
   if(targets)return popup('<h2>矛盾大师 · 选择随从</h2>'+targets,true)
  }
  const buttons=valid.map((v,i)=>m.b.includes(v)?
-  '<div class=entry>第 '+(v.slot+1)+' 格 · '+cardName(v)+'　'+v.a+'/'+v.h+' '+modes.map((label,j)=>'<button class=cta onclick="resolveTarget('+i+','+j+')">'+(source===60?(nativeType(v,3)?'强化回手':'移除'):label)+'</button>').join(' ')+'</div>':'').join('')
+  '<div class=entry>第 '+(v.slot+1)+' 格 · '+cardName(v)+'　'+v.a+'/'+v.h+' '+modes.map((label,j)=>'<button class=cta onclick="resolveTarget('+i+','+j+')">'+(source===60?(nativeType(v,3)?'强化回手':'消灭'):label)+'</button>').join(' ')+'</div>':'').join('')
  if(!buttons){m.prompts.shift();draw();return}
  popup('<h2>'+names[source]+' · 选择目标</h2><p>'+defs[source].normal+'</p>'+buttons,true)
 }
