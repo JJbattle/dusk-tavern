@@ -44,7 +44,7 @@ for(const z of [1,2]){
  const first={...unit(60),handSlot:1,h:60},last={...unit(69),handSlot:7,h:60}
  d=duelWith([{...unit(70),z}],[last,unit(1),{core:true},first],[foeCard(7,100)])
  assert.deepEqual(rushes(d).map(v=>v.id),z===1?[60,69]:[60,60,69,69])
- assert.equal(d.frames[1][0].length,1)
+ assert.equal(d.frames[1][0].length,2)
  assert.equal(d.frames[1][0][0].h,60-7)
  assert.equal(first.a,4)
  assert.equal(m.reserve.length,4)
@@ -80,3 +80,8 @@ for(const z of [1,2]){
  d=duelWith([{...unit(70),z}],[58,60,62,63,65].map(id=>({...unit(id),h:100})),[foeCard(7,1000),foeCard(7,1000)])
  assert.deepEqual(rushes(d).map(v=>v.id),[58,60,62,63].flatMap(id=>Array(z).fill(id)))
 }
+// Even the first attacker benefits from every subsequent arrival in this wave.
+d=duelWith([unit(70),unit(68)],[unit(60),unit(69),unit(62)],[foeCard(1,200),foeCard(10,200)],.8)
+const firstRush=d.frames.find(f=>f[0].some(v=>v.reason==='万潮召集者 · 登场突击'))
+assert.equal(firstRush[0].length,4)
+assert.equal(rushes(d)[0].a,defs[60].a+3)

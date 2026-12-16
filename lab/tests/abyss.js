@@ -80,3 +80,17 @@ for(const z of [1,2]){
  assert.equal(whale.a,11+2*(1+z))
  assert.equal(donor.a,3+1+z)
 }
+// Shop cards of every type grant only group growth, even at zero sacrifices.
+for(const z of [1,2])for(const count of [0,3]){
+ start(9)
+ const whale={...unit(69),z},seer={...unit(71),z:2},other=unit(1)
+ m.b=[whale,seer,other];m.sacrifices=count;m.reserve=[unit(69)]
+ m.shop=[unit(69),unit(1),unit(63),unit(72)]
+ battlecry(m,whale)
+ assert.equal(m.sacrifices,count)
+ assert.equal(whale.a,8+4*(count*z+6))
+ assert.equal(seer.h,9+24)
+ assert.equal(other.a,3)
+ assert.deepEqual(m.reserve.map(v=>v.h),[8])
+ assert.equal(m.shop.length,0)
+}

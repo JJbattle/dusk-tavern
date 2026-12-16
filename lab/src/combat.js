@@ -73,7 +73,7 @@ function duel(p,q,ghost=false){
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core&&!lockedCard(v)).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
- const tide=new Map(),charging=[false,false],charges=[]
+ const tide=new Map(),charges=[]
  const name=cardName, alive=(s,u)=>teams[s].includes(u)&&u.h>0
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
@@ -197,15 +197,12 @@ function duel(p,q,ghost=false){
   const call=tide.get(u)
   if(call){
    tide.delete(u)
-   // Finish this entrant's attacks before letting the next fish occupy a slot.
-   charging[s]=true
+   // Queue in hand order. fill completes all available entries before attacks run.
    charges.push(()=>{
     for(let i=0;i<call.count&&alive(s,u)&&!u.frozen&&live(1-s).length;i++){
      attack(s,u,false,'万潮召集者 · 登场突击')
     }
     if(has(u,67)&&alive(s,u))upstream(s,u)
-    charging[s]=false
-    fill(s)
    })
   }else if(has(u,67))actions.push(()=>upstream(s,u))
  }
@@ -226,13 +223,11 @@ function duel(p,q,ghost=false){
   teams[s].push(u);arrange(teams[s]);enter(s,u,!!u.back);u.back=false
  }
  function fill(s){
-  if(charging[s])return
   while(queue[s].length&&teams[s].length<7){
    const card=queue[s].shift()
    play(s,card,card.back?card.slot:tide.get(card)?.slot)
-   if(charging[s])return
   }
-  while(teams[s].length<7&&!charging[s]){
+  while(teams[s].length<7){
    const v=available(s).find(v=>v.evolved)
    if(!v)break
    play(s,v)
@@ -440,7 +435,7 @@ function duel(p,q,ghost=false){
    // which part actually takes the hit; never recurse into other guards.
    const own=groups[side][x.slot]
    const protector=x===u&&defender?defender:!own&&[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
-    w&&w.h>0&&(has(w,51)||has(w,46)&&w.slot>x.slot||
+    w&&w.h>0&&(has(w,51)||(has(w,46)||has(x,63))&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const receiver=protector||x
    const chain=groups[side][receiver.slot]

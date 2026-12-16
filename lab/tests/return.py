@@ -14,9 +14,8 @@ with sync_playwright() as w:
   p.locator('dialog .cta').last.click()
   assert p.evaluate("m.reserve[0].id===55&&m.b[3].slot===4&&m.g===3")
   p.locator('.board [data-slot="1"]').click()
-  p.locator('[onclick="ability(63)"]').click()
-  p.locator('dialog[open] .entry b').first.click()
-  assert p.evaluate("m.reserve[1].id===0&&m.g===2&&m.b.length===3&&m.b[1].z===2&&m.b[0].used.includes(63)")
+  assert p.locator('[onclick="ability(63)"]').count()==0
+  assert p.evaluate("m.b[1].guard && m.g===3")
   p.close()
  b.close()
 print('return UI ok')

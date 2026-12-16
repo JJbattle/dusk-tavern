@@ -31,11 +31,11 @@ with sync_playwright() as w:
             p.evaluate("""z=>{start(9);m.g=5;m.sacrifices=3;m.reserve=[{...unit(69),z}];m.shop=[1,2,3,4,72].map(unit);draw();act('deploy',0)}""",z)
             assert p.evaluate("m.shop.length===0")
             assert p.locator(".abyss .prey").count()==(5 if z==1 else 0)
-            assert f"+{15*z}/+{15*z}" in p.locator(".abyss strong").inner_text()
+            assert f"+{15*z+10}/+{15*z+10}" in p.locator(".abyss strong").inner_text()
             ability(0,69)
             assert p.evaluate("m.g===1&&m.reserve[0].id===69")
             p.evaluate("act('roll')")
-            assert p.evaluate("m.reserve[0].a")==8+15*z
+            assert p.evaluate("m.reserve[0].a")==8+15*z+10
         assert not errors, errors
         p.close()
     browser.close()

@@ -233,7 +233,7 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',63:'回手',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  ${u?cardDetails(u):''}
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer>
@@ -295,12 +295,6 @@ function ability(id){
  if(id===58)return options('踹下深渊 · 选择其他非金色友军（巨兽除外）'+(handFull(m)?'（手满，仅可消灭非鱼人）':''),targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · '+(nativeType(v,3)?'回手':'消灭')+entry(v,false),1,list=>{
   activate(m,u,id,list);sel=null;draw()
  })
- if(id===63){
-  if(handFull(m))return popup('<p>手牌已满，无法回手。</p>')
-  return options('潮汐指挥官 · 选择回手的非金色友军',targets(m,u,id),v=>'第 '+(v.slot+1)+' 格 · 回手'+entry(v,false),1,list=>{
-   activate(m,u,id,list);sel=null;draw()
-  })
- }
  if(id===90){
   return options('吞噬 · 选择其他友军或酒馆随从',targets(m,u,id),v=>(m.b.includes(v)?'友方第 '+(v.slot+1)+' 格':'酒馆商品')+entry(v,false),1,list=>{
    activate(m,u,id,list);sel=null;draw()

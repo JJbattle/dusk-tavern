@@ -260,6 +260,15 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
   })
  }
 }
+// A shop swallow shares only the growth, never the transfer or sacrifice count.
+function abyssGrowth(p,b,target,n,grow,combatReturn){
+ const seers=withSkill(b,71)
+ const gain=n*(target?1:2)*seers.reduce((sum,w)=>sum+w.z,1)
+ if(target)grow(target,gain)
+ else for(const w of b)if(nativeType(w,3))grow(w,gain)
+ if(!combatReturn)for(const w of seers)signal(p,w,'踹下深渊')
+ return gain
+}
 function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
  if(!b.includes(v)||v.id===69)return false
  const fishTarget=nativeType(v,3),a=v.a*n,h=v.h*n
@@ -280,12 +289,8 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
   grow(whale,a,h)
   if(!combatReturn)signal(p,whale,'深渊 +'+a+'/+'+h)
  }
- const seers=withSkill(b,71)
- const gain=n*(fishTarget?1:2)*seers.reduce((sum,w)=>sum+w.z,1)
- if(fishTarget)grow(v,gain)
- else for(const w of b)if(nativeType(w,3))grow(w,gain)
+ const gain=abyssGrowth(p,b,fishTarget?v:null,n,grow,combatReturn)
  if(!combatReturn){
-  for(const w of seers)signal(p,w,'踹下深渊')
   say(p,'献祭次数 +'+n+' · '+(fishTarget?cardName(v)+' 回手':'场上鱼人')+' +'+gain+'/+'+gain)
 
  }
@@ -294,12 +299,6 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
 const ambushTarget=(u,v)=>v&&v!==u&&v.z===1&&!has(v,60)&&v.id!==69
 function ambush(p,u,v,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
  if(ambushTarget(u,v))kickToAbyss(p,v,1,b,grow,combatReturn,hand)
-}
-const canReturn=(u,v)=>v!==u&&v?.z===1
-function returnFriend(p,u,v,skill=u.id){
- if(!canReturn(u,v,skill)||!p.b.includes(v)||handFull(p))return false
- moveToHand(p,v)
- return true
 }
 function moveToHand(p,v){
  p.b.splice(p.b.indexOf(v),1)
@@ -319,9 +318,14 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null,h
   else p.prompts.push({source:60,actor:u,valid})
  }
  if(has(u,69)&&p.shop.length){
-  const n=p.sacrifices*p.shop.length*z
+  let n=p.sacrifices*p.shop.length*z
+  grow(u,n)
+  for(let i=0;i<p.shop.length;i++){
+   const gain=abyssGrowth(p,b,null,1,grow,combatReturn)
+   if(nativeType(u,3))n+=gain
+  }
   if(!combatReturn)signal(p,u,'吞噬',{a:n,h:n,items:p.shop.map(w=>w.id)})
-  grow(u,n);p.shop=[];if(p===m)freeze=false
+  p.shop=[];if(p===m)freeze=false
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
@@ -654,7 +658,7 @@ function attach(p,i,u){
  }
  if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
 }
-const costs={5:1,21:0,24:1,32:1,33:1,34:1,41:1,58:1,63:1,69:4,90:2,91:1,92:0}
+const costs={5:1,21:0,24:1,32:1,33:1,34:1,41:1,58:1,69:4,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
  if(id===69)return handFull(p)?[]:[u]
@@ -662,7 +666,6 @@ function targets(p,u,id){
  if(id===92)return u.id===69||nativeType(u,3)&&handFull(p)?[]:[u]
  if(id===58)return p.b.filter(v=>v!==u&&v.id!==69&&v.z===1&&(!nativeType(v,3)||!handFull(p)))
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
- if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5)return handFull(p)?[]:p.b.filter(v=>v!==u&&isElement(p,v))
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
@@ -671,7 +674,7 @@ function targets(p,u,id){
  return p.b.filter(v=>v!==u&&(id===33?undead(v):id===34?undead(v)&&v.used.some(k=>k!==34):id===24?(!v.fragile||u.z===2&&!v.reborn):true))
 }
 function activate(p,u,id,list,opts=[]){
- if(!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
+ if(!(id in costs)||!p.b.includes(u)||!has(u,id)||u.used.includes(id)||p.g<cost(p,id)||!list.length||!list.every(v=>targets(p,u,id).includes(v)))return
  if(id===41&&(!opts.length||!opts.slice(0,u.z).every(w=>p.shop.includes(w))))return
  const z=u.z,v=list[0]
  signal(p,u,'发动')
@@ -692,7 +695,6 @@ function activate(p,u,id,list,opts=[]){
   if(id===58&&z===2&&limit(u,58,1))u.used=u.used.filter(k=>k!==58)
   return
  }
- if(id===63){returnFriend(p,u,v,63);return}
  if(id===90){
   const zone=p.shop.includes(v)?p.shop:p.b
   zone.splice(zone.indexOf(v),1);buff(u,v.a,v.h)

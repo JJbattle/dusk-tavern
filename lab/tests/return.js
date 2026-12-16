@@ -1,32 +1,24 @@
 R=()=>0
-start(9)
-const leader=unit(63),friend=unit(54)
-Object.assign(friend,{slot:4,h:21,shield:true,z:1})
-leader.slot=1
-m.b=[leader,friend]
-activate(m,leader,63,[leader])
-assert.equal(m.g,3)
-activate(m,leader,63,[friend])
-assert.equal(m.g,2)
-assert.equal(m.reserve[0],friend)
-assert(!atSlot(m.b,4)&&leader.slot===1)
-assert(deploy(m,0,6))
-assert.deepEqual(m.reserve.map(v=>v.id),[55])
-assert(friend.shield&&friend.h===21&&!friend.tripleReward)
-activate(m,leader,63,[friend])
-assert.equal(m.g,2)
-assert(returnFriend(m,friend,leader))
-assert(deploy(m,m.reserve.indexOf(leader),2))
-activate(m,leader,63,[friend])
-assert.equal(m.g,2)
-returnFriend(m,friend,leader)
-prep()
-assert(deploy(m,m.reserve.indexOf(leader),2))
-assert(!leader.used.includes(63))
-m.reserve=Array.from({length:10},()=>unit(55))
-activate(m,leader,63,[friend])
-assert.equal(m.g,4)
-assert(!leader.used.length&&m.b.includes(friend))
+for(const z of [1,2]){
+ start(9);autoSim=false
+ const commander={...unit(63),z,slot:0},neighbor={...unit(1),h:50,slot:1}
+ assert(commander.guard&&!(63 in costs))
+ m.b=[commander,neighbor];m.rewards=[605]
+ activate(m,commander,63,[neighbor])
+ assert.equal(m.g,3);assert.equal(m.b.length,2)
+ foe.b=[{...unit(1),a:3,h:100}]
+ const first=duel(m,foe).frames[0]
+ assert.equal(first.hits[0].index,1)
+ assert.equal(first[0][1].h,47)
+ assert.equal(first.progress[605],1)
+ autoSim=true
+}
+start(9);autoSim=false
+m.b=[{...unit(63),slot:0},{...unit(1),slot:2}]
+foe.b=[unit(1),unit(1)]
+const hit=duel(m,foe).frames[0].hits[1]
+assert.equal(hit.index,0);assert(!hit.covered)
+autoSim=true
 start(9)
 m.b=[unit(54)]
 add(m,unit(60))
@@ -35,17 +27,7 @@ assert.deepEqual(m.b.map(v=>v.id),[60])
 console.log('return ok')
 
 start(9)
-const gold=Object.assign(unit(54),{z:2}),actor=Object.assign(unit(63),{z:2})
-m.b=[actor,gold]
-assert.deepEqual(targets(m,actor,63),[])
-assert(!returnFriend(m,actor,gold))
-activate(m,actor,63,[gold])
-assert.equal(m.g,3);assert(!actor.used.length)
-const plain=unit(1)
-m.b.push(plain)
-assert.deepEqual(targets(m,actor,63),[plain])
-activate(m,actor,63,[plain])
-assert.equal(m.reserve[0],plain)
+const gold={...unit(54),z:2}
 const cry=Object.assign(unit(60),{z:2})
 m.b=[gold,cry,unit(60)]
 battlecry(m,cry)

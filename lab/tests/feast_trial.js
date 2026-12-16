@@ -34,13 +34,13 @@ for(const z of [1,2]){
  start(9);m.sacrifices=7;m.g=9;m.shop=[1,37,64,65,78].map(unit)
  const whale={...unit(69),z}
  add(m,whale)
- assert(!m.shop.length&&whale.a===8+35*z)
+ assert(!m.shop.length&&whale.a===18+35*z)
  activate(m,whale,69,[whale])
  assert(m.g===5&&m.reserve.includes(whale))
  refresh(m)
  const count=m.shop.length
- assert.equal(whale.h,8+35*z)
- deploy(m,0);assert.equal(whale.a,8+(35+7*count)*z)
+ assert.equal(whale.h,18+35*z)
+ deploy(m,0);assert.equal(whale.a,18+(35+7*count)*z+2*count)
  assert(!m.shop.length&&m.sacrifices===7)
  activate(m,whale,69,[whale]);assert(m.b.includes(whale)&&m.g===4)
 }

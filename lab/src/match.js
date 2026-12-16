@@ -47,13 +47,6 @@ function value(p,u){
 }
 function sortBy(list,f){return list.slice().sort((a,b)=>f(b)-f(a))}
 const reusableCry=hasCry
-const returnPriority=list=>sortBy(list,v=>(reusableCry(v)?1000:0)+(has(v,60)||has(v,67)?500:0)-score(v))
-function bounceTarget(p,list){
- if(!fishPlan(p))return returnPriority(list)[0]
- // Replay a useful battlecry or load a combat entry effect without bouncing an engine.
- return sortBy(list,v=>(reusableCry(v)?100:0)+([60,67].includes(v.id)?50:0)
-   -(engine(v)?200:0)-score(v)*.05)[0]
-}
 function wakeValue(p,u){
  const base=value(p,u)
  if(difficulty===1)return base
@@ -72,12 +65,8 @@ function shouldBank(p){
 function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
-  if(id===63){
-   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&v.id===67)
-   list=[bounceTarget(p,candidates)].filter(Boolean)
-  }
   if(id===69){
-   if(list.length&&p.g>=4&&p.sacrifices&&p.shop.length>=2){
+   if(list.length&&p.g>=4&&(p.sacrifices||allies(p,3).length>=2)&&p.shop.length>=2){
     activate(p,u,id,[u])
     if(p.reserve.includes(u))deploy(p,p.reserve.indexOf(u))
    }
@@ -102,7 +91,7 @@ function useSkills(p){
    continue
   }
   if(id===90)list=sortBy(p.shop,score)
-  if(![41,24,34,63,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
+  if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  // A linked group receives one copy per member, even if the king is elsewhere.
@@ -243,6 +232,11 @@ function bot(p){
   // Put callers before support cards.
   const bucket=v=>[54,56,61,70].includes(v.id)?2:engine(v)?0:1
   p.b=sortBy(p.b,bucket)
+  const commander=p.b.find(v=>has(v,63))
+  if(commander&&p.b.length>1){
+   const guard=sortBy(p.b.filter(v=>v!==commander),v=>(caller(v)?100:0)+(v.shield?10:0)+v.h)[0]
+   p.b=[commander,guard,...p.b.filter(v=>v!==commander&&v!==guard)]
+  }
  }
  if(expert&&!fishPlan(p)){
   // Link stitchers and order protected attackers before their guards.

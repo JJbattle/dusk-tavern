@@ -29,5 +29,6 @@ start(5);m.focus=0;m.g=2;m.b=[2,22,40,55,59].map(unit);m.shop=[unit(8)]
 arrange(m.b);bot(m);assert(m.b.some(v=>v.id===8));assert.equal(m.invest[0],3)
 start(9);m.focus=3;m.b=[65,54,58,68].map(unit);m.reserve=[unit(67)];m.g=0
 bot(m);assert.equal(m.reserve[0].id,67);assert.equal(m.b[0].id,54)
-assert.equal(bounceTarget(m,[unit(65),unit(67)]).id,67)
+start(9);m.focus=3;m.b=[65,63,70,68].map(unit);m.g=0
+bot(m);assert.deepEqual(m.b.slice(0,2).map(v=>v.id),[63,70])
 console.log('supply, drum and AI decisions passed')
