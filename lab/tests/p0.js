@@ -12,13 +12,13 @@ for(const z of [1,2]){
  fresh()
  m.b=[{...unit(15),z},target]
  sell(m,1)
- assert.equal(m.g,21)
+ assert.equal(m.g,20)
  assert.deepEqual(m.reserve,Array(z).fill({core:true,a:4,h:3}))
  m.reserve=Array.from({length:10},()=>unit(37))
  m.b.push(target,unit(5))
  assert.deepEqual(targets(m,m.b[2],5),[])
  sell(m,1)
- assert.equal(m.g,22)
+ assert.equal(m.g,20)
  assert.equal(m.reserve.length,10)
  fresh()
  m.market=2;m.heat=1
@@ -84,3 +84,26 @@ foe.b=[{...unit(1),a:0,h:15}]
 m.reserve=Array.from({length:10},()=>unit(37))
 duel(m,foe)
 assert(!m.reserve.some(v=>v.core))
+// Multiple storms replace a single sale payout, regardless of their order.
+for(const levels of [[1,1],[1,2],[2,1],[2,2]]){
+ fresh()
+ m.b=[...levels.map(z=>({...unit(15),z})),unit(2)]
+ m.rewards=[600];m.market=3
+ sell(m,2)
+ assert.equal(m.g,20)
+ assert.equal(m.trades,1)
+ assert.equal(m.free,4) // trader + one recycling event
+ assert.deepEqual(m.reserve,Array(Math.max(...levels)).fill({core:true,a:5,h:5}))
+ assert.equal(m.coreOffers.length,0)
+}
+fresh()
+m.b=[unit(15),unit(37)]
+sell(m,1)
+sell(m,0)
+assert.equal(m.g,22)
+assert.equal(m.reserve.length,0)
+fresh()
+m.b=[unit(15),unit(9),unit(37)]
+sell(m,2)
+assert.equal(m.g,20)
+assert.equal(m.reserve.length,1)

@@ -189,15 +189,23 @@ function up(p){
  }
  say(p,'升至 '+p.l+' 星，货架新增一格，已上架'+names[u.id]+'。')
 }
+// A sale has one payout. Only storms remaining on the board can replace it.
+function saleStorm(p,u){
+ if(!isElement(p,u))return
+ const storms=withSkill(p.b,15).filter(v=>v!==u)
+ return storms.find(v=>v.z===2)||storms[0]
+}
 function sell(p,i){
  if(!p.b[i])return
- const e=isElement(p,p.b[i]),u=p.b.splice(i,1)[0];p.g++
+ const u=p.b[i],e=isElement(p,u),storm=saleStorm(p,u)
+ p.b.splice(i,1)
+ if(!storm)p.g++
  if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
  if(e){
   p.trades++
-  for(const storm of withSkill(p.b,15)){
+  if(storm){
    signal(p,storm,'熔炼')
    smelt(p,u,storm.z)
   }

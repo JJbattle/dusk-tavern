@@ -21,7 +21,7 @@ function planValue(p,u){
   // Protect the shop engine when comparing a small support unit with a big body.
   if([6,14,16].includes(u.id))n+=40
   if(u.id===3&&p.reserve.some(v=>v.core)&&!p.b.includes(u))n+=12
-  if(u.id===15&&p.b.some(v=>has(v,6)||has(v,14)))n+=15
+  if(u.id===15&&!p.b.some(v=>v!==u&&has(v,15))&&p.b.some(v=>has(v,6)||has(v,14)))n+=15
   if(u.id===12&&allies(p,0).length)n+=p.market+p.heat
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
@@ -210,7 +210,7 @@ function bot(p){
    const sellable=p.b.filter(v=>nativeType(v,p.focus)&&v.z===1&&!engine(v)&&copies(p,v).length===1)
    const cut=sortBy(sellable,v=>-value(p,v))[0]
    const replacement=sortBy(p.shop.filter(v=>nativeType(v,p.focus)&&(!p.pure||v.t===p.focus)),v=>value(p,v))[0]
-   if(cut&&replacement&&value(p,replacement)>=value(p,cut)&&!want(replacement)){
+   if(cut&&replacement&&!saleStorm(p,cut)&&value(p,replacement)>=value(p,cut)&&!want(replacement)){
     sell(p,p.b.indexOf(cut))
     if(buy(p,replacement))deploy(p,p.reserve.indexOf(replacement))
    }
