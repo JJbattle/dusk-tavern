@@ -45,7 +45,7 @@ let survivors=frames[total][win],winner=[m,foe][win]
 let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>replay.cap?'（本轮上限 '+replay.cap+'）':''}`
 if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
-let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['本轮胜利','本轮落败'][win]||'本轮平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
+let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['胜利','失败'][win]||'平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
 <p>${detail}</p>${questStrip(m.progress,true)}${battlePanel(replay)}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
@@ -95,7 +95,7 @@ function animateAttack(){
   pre.textContent=life.dataset.before;pre.className='prior';life.append(pre)
   motion(pre,[{opacity:1},{opacity:0}],1,at)
   motion(label,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.25)',offset:.24},{opacity:1,transform:'scale(1) translateY(-4px)'}],460,at)
-  const shield=label.textContent.includes('破盾')
+  const shield=el.dataset.broken
   if(shield)label.classList.add('crack')
   spark(el,shield?'#76f4ff':'#ffca67',at)
   motion(img,[{filter:'brightness(1)',opacity:1},{filter:'brightness(3)',opacity:1},{filter:'brightness(1)',opacity:1}],290,at)

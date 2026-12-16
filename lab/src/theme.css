@@ -370,3 +370,33 @@ html:has(.power){scroll-padding-top:110px}
 @keyframes tripleGoldReveal{0%{opacity:0;transform:translate(-50%,-42%) scale(.25) rotateY(90deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotateY(-8deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotateY(0)}}
 @media(max-width:480px){.tripleScene{min-height:340px;padding-top:20px}.tripleSources{margin-top:26px}.tripleSource{width:27vw}.tripleGoldCard{top:52%}}
 @media(prefers-reduced-motion:reduce){.tripleStage,.tripleSource,.tripleBurst,.tripleGoldCard{animation:none!important}.tripleSource{opacity:0}.tripleGoldCard{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* One detail layout across hover, selection, touch and the collection. */
+.keywordTip.sheet{width:min(590px,calc(100vw - 16px));overflow:auto}
+.detailGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;overflow-wrap:anywhere;line-height:1.5;font-size:14px;text-align:left}
+.detailGrid.solo{grid-template-columns:1fr}
+.detailGrid .effect{font-size:15px;color:#fff6e9}
+.detailGrid .upgrade,.detailGrid .present{color:#ffda84;font-size:13px;margin-top:7px}
+.detailGrid .sheetTitle{flex-wrap:wrap}
+.keywordSide{padding-left:14px;border-left:1px solid #775373}
+.keywordSide .meaning:first-child{border:0;padding-top:0;margin:0}
+.panel>.detailGrid,dialog>.detailGrid{background:#191328;padding:14px;border-radius:12px;margin:8px 0;border:1px solid #61496f}
+.book details{min-width:0;padding:8px;border-radius:10px;background:#171427}
+.book summary,dialog summary{cursor:pointer;color:#ffda84}
+.book summary{display:block}
+.book details[open]{border:1px solid #bc9669}
+.book .meaning{padding:6px 10px}
+.hand .fryCount{display:block;color:#ffe08b;font-size:10px}
+@media(max-width:680px){
+ .detailGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .keywordSide{padding:10px 0 0;border-left:0;border-top:1px solid #775373}
+ .detailGrid .sheetTitle img{width:38px}
+ .detailGrid .sheetTitle{font-size:15px;gap:6px}
+ .keywordTip.sheet .meaning{line-height:1.35;padding-top:4px;margin-top:4px}
+ dialog>.detailGrid{padding:9px}
+}
+.board .card .giantProgress small{display:block!important}
+@media(max-width:680px){
+ .card .giantProgress small{font-size:10px}
+ .card .giantProgress small span{display:none}
+}

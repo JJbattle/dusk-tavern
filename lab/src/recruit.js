@@ -7,16 +7,7 @@ function runeBonus(n){
  return Math.floor(n/3)
 }
 const heroes=['符火师','逆时客','星瞳','汤锅婆婆','影猎手','行商','雪芯','换形师','眠月','白板']
-const powers=[
- '每从手牌打出 3 张同族随从牌，本局该族所有随从永久 +1/+1。各族独立计数，回手重打也计入。',
- '每轮一次，花 1 金币恢复本轮最近一次刷出的完整商店，买过的也会回来。',
- '每轮可花 2 金币分配多次随机 +1/+1。次数每轮累加当时的酒馆星级，使用后保留。',
- '每轮免费投入一只商店随从。累计三只后从三个候选中选一只，继承三者属性总和。',
- '每轮花 1 金盲选一个种族，本轮开战前可免费改选。未选则不生效。仅敌方开战时在场的该族随从阵亡时获得普通复制。复生再死再计，不含援军。',
- '每卖出一只有种族的随从，下轮商店同族随从额外 +3/+3，分族叠加。下轮首店至少有一只被投资种族。',
- '每买入 3 只元素，当前升星费用降低 3 金币。五星时改为发现一只元素，购买进度延续。',
- '每轮免费换形一次，不能选金色随从。酒馆 1–2 星随机同星，3 星起三选一，5 星可选高一星（最高五星）。原位替换，可保留攻血，不触发战吼。',
- '前两轮不能招募，第三轮连续发现两次三星随从，每次三选一加入手牌。苏醒后即使已消费，也可花 1 金结束招募，将余款存到下轮。','全场无英雄技能。']
+const powers=["每打出3张同族随从，本局该族所有随从永久+1/+1。各族独立计数。", "触发（1费）：恢复本轮最近一次刷出的完整酒馆。", "触发（2费）：随机分配累计的+1/+1。每轮增加等同酒馆星级的次数。", "触发（0费）：投入一个酒馆随从。集齐三个后，发现一个随从并继承三者总攻血。", "触发（1费）：盲选一个种族。敌方该族首发随从死亡时，获得其普通复制。本轮可免费改选。", "每出售一个有种族的随从，下轮酒馆同族随从额外+3/+3，且至少出现一个被投资种族的随从。", "每购买3个元素，升星费用-3。五星时改为发现一个元素。", "触发（0费）：将一个普通友军换形，可保留攻血。三星起三选一，五星可升一星。", "前两轮沉睡，第三轮发现两次三星随从。苏醒后可花1费结束招募，将余钱存至下轮。", "无英雄技能。"]
 const cpu=p=>autoSim||p!==m
 const count=p=>(p.pure?3:4)+Math.floor(p.l/2)
 const allies=(p,t)=>p.b.filter(u=>matches(p,u,t))
@@ -39,10 +30,10 @@ function signal(p,u,label,meal){
  if(!pendingSignals.has(p))pendingSignals.set(p,[])
  pendingSignals.get(p).push({u,label,meal})
 }
-const hasCry=u=>u.skills.some(id=>defs[id]?.normal.includes('战吼：'))
+const hasCry=u=>u.skills.some(id=>cryIds.has(id))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,sun:0,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
@@ -51,7 +42,7 @@ function newTurn(p){
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
  p.mark=null
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -69,7 +60,14 @@ function newTurn(p){
 // 当前货架上的元素随酒馆成长，已买走的不追溯；回溯只补快照之后的差额。
 function heatUp(p,n){p.heat+=n;all(p.shop.filter(u=>nativeType(u,0)),n)}
 // Save applied stacks so buying, deploying and freezing never apply the same bonus twice.
+function sunlight(p,u,owned=true){
+ if(!u.core&&p.sun&&(owned?isElement(p,u):nativeType(u,0))){
+  const applied=u.sun||0
+  if(p.sun>applied){buff(u,p.sun-applied);u.sun=p.sun}
+ }
+}
 function imprint(p,u,owned=true){
+ sunlight(p,u,owned)
  if(p.hero!==0||u.core)return u
  const levels=u.levels??=[0,0,0,0]
  for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
@@ -110,7 +108,7 @@ function stock(p,keep=false,opening=false){
   const invested=[0,1,2,3].filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
-   const v=shopUnit(p.l,d=>d.t===t)
+   const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
    if(nativeType(v,0))buff(v,p.market+p.heat)
    // A completely frozen shop keeps every card and gets a temporary extra offer.
    if(i<0)p.shop.push(v)
@@ -143,8 +141,6 @@ function rest(p){
  spend(p,1);p.bank=p.g;p.g=0
  return true
 }
-const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
-const mealStats=(p,u)=>p.shop.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
 function refresh(p){
  if(p.free){
   p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
@@ -152,14 +148,6 @@ function refresh(p){
  }
  else if(p.g)spend(p,1)
  else return
- const beast=diver(p)
- if(beast){
-  const [a,h]=mealStats(p,beast)
-  delete beast.diving
-  buff(beast,a,h)
-  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
-  say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
- }
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
@@ -178,6 +166,7 @@ function refresh(p){
 function rewind(p){
  if(p.hero!==1||p.rewound||!p.g||p.fullRound!==round)return
  p.rewound=true;spend(p,1);p.shop=structuredClone(p.full)
+ for(const u of p.shop)sunlight(p,u,false)
  all(p.shop.filter(u=>nativeType(u,0)),p.heat-p.fullHeat)
  say(p,'已恢复本轮最近的完整商店，已买的随从仍保留。')
 }
@@ -206,7 +195,13 @@ function sell(p,i){
  if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
- if(e){p.trades++;for(let v of withSkill(p.b,15))if(limit(v,15,2)){signal(p,v,'获得元素');repeat(v.z,()=>give(p,element(5)))}}
+ if(e){
+  p.trades++
+  for(const storm of withSkill(p.b,15)){
+   signal(p,storm,'熔炼')
+   smelt(p,u,storm.z)
+  }
+ }
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
@@ -240,7 +235,7 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
   if(w.src)w.src.fryGrowth=w.fryGrowth
   if(w.fryGrowth>=9){
    evolveFry(w);if(w.src)evolveFry(w.src)
-   flash(w,'进化');log('鱼苗进化为鱼人侠')
+   flash(w,'进化');log('鱼人侠！')
   }
  }
  for(const v of b)if(v!==u){
@@ -285,7 +280,8 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
  else for(const w of b)if(nativeType(w,3))grow(w,gain)
  if(!combatReturn){
   for(const w of seers)signal(p,w,'踹下深渊')
-  say(p,cardName(v)+' 被踹下深渊，'+(fishTarget?'回手 +'+gain+'/+'+gain:'已消灭 · 场上鱼人 +'+gain+'/+'+gain)+(whales.length?' · '+whales.length+' 只深海巨兽各 +'+a+'/+'+h:''))
+  say(p,'献祭次数 +'+n+' · '+(fishTarget?cardName(v)+' 回手':'场上鱼人')+' +'+gain+'/+'+gain)
+
  }
  return true
 }
@@ -304,25 +300,33 @@ function moveToHand(p,v){
  delete v.slot
  delete v.handSlot
  p.reserve.push(v)
- say(p,cardName(v)+' 已回手，保留属性和关键词。')
+ say(p,cardName(v)+' · 已回手')
 }
 function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null,hand=p.reserve){
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
  if(has(u,60)){
   const valid=others.filter(v=>ambushTarget(u,v)&&(!nativeType(v,3)||combatReturn||!handFull(p)))
-  if(!valid.length)say(p,'没有可用目标，手满时无法回收鱼人。')
+  if(!valid.length)say(p,'无有效目标')
   else if(combatReturn)ambush(p,u,pick(valid),b,grow,combatReturn,hand)
   else if(cpu(p))ambush(p,u,sortBy(valid,v=>(nativeType(v,3)?1000:0)-score(v))[0])
   else p.prompts.push({source:60,actor:u,valid})
+ }
+ if(has(u,69)&&p.shop.length){
+  const n=p.sacrifices*p.shop.length*z
+  if(!combatReturn)signal(p,u,'吞噬',{a:n,h:n,items:p.shop.map(w=>w.id)})
+  grow(u,n);p.shop=[];if(p===m)freeze=false
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
  if(has(u,12)){
-  const n=Math.ceil((p.market+p.heat)*z/2)
-  shareBuff(b,pick(others.filter(v=>nativeType(v,0)||withSkill(b,9).length)),n,n,grow)
+  const valid=others.filter(v=>nativeType(v,0)||withSkill(b,9).length)
+  const n=(p.market+p.heat)*z
+  if(!valid.length)say(p,'无有效目标')
+  else if(cpu(p)||combatReturn)shareBuff(b,sortBy(valid,score)[0],n,n,grow)
+  else p.prompts.push({source:12,actor:u,valid,n})
  }
  if(has(u,37))for(let v of others)grow(v,z,2*z)
  if(has(u,40))for(let v of others)if(nativeType(v,2))grow(v,2*z)
@@ -352,7 +356,6 @@ function gild(p,u,t,place){
   }
   for(let k of ['a','h'])u[k]=Math.max(k==='a'?0:1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
-   if(v.diving)u.diving=true
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
@@ -375,6 +378,18 @@ function mergeOwned(p){
   const slot=u.slot
   p.b=p.b.filter(v=>!trio.includes(v))
   p.reserve=p.reserve.filter(v=>!trio.includes(v))
+  if(u.id===20){
+   const giant=acquire(p,unit(27))
+   giant.tripleReward=true
+   if(!cpu(p)){
+    p.triples.push(names[27])
+    p.tripleFx.push({id:27,name:names[27],tier:4,plain:true,cards:trio.map(v=>({id:20,tier:2,name:names[20]}))})
+   }
+   if(inHand)p.reserve.push(giant)
+   else{giant.slot=slot;p.b.push(giant);arrange(p.b)}
+   if(p===m)sel=null
+   return mergeOwned(p)
+  }
   gild(p,u,pair,inHand?'已入手':'已上阵')
   delete u.slot
   if(inHand){p.reserve.push(u)}
@@ -386,6 +401,8 @@ function add(p,u,played=true,slot){
  arrange(p.b)
  delete u.handSlot
  u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b)
+ if(u.id===9)for(const w of [...p.b,...p.reserve])sunlight(p,w)
+ else sunlight(p,u)
  if(!played)mergeOwned(p)
  if(played&&!cpu(p))p.justPlayed=u
  // Use the slot just freed by deployment before battlecry cards can fill it.
@@ -434,10 +451,15 @@ function buy(p,u){
    if(p.l===5){p.snowDue++;p.snowEarned++}
    else{p.discount+=Math.min(3,p.c);p.c=Math.max(0,p.c-3)}
   }
-  for(let v of withSkill(p.b,14))if(limit(v,14,2)){signal(p,v,'强化');heatUp(p,2*v.z)}
+  for(const v of withSkill(p.b,14)){
+   signal(p,v,'元素 +'+2*v.z)
+   p.sun+=2*v.z
+  }
+  for(const w of [...p.b,...p.reserve])sunlight(p,w)
+  for(const w of p.shop)sunlight(p,w,false)
  }
 
- say(p,names[u.id]+' 已购买，拖到空位上阵。')
+ say(p,names[u.id]+' · 已入手')
  if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
  give(p,u);snowDiscover(p)
  if(advance(p,610))questCards(p,610)
@@ -478,7 +500,7 @@ function change(p,i,keep,upgrade=false){
 function finishChange(p,v,u,keep){
  const i=p.b.indexOf(v)
  if(i<0)return
- if(keep){u.a=v.a;u.h=v.h;u.levels=v.levels}
+ if(keep){u.a=v.a;u.h=v.h;u.levels=v.levels;u.sun=v.sun}
  p.changed=names[v.id]+' → '+names[u.id]
  p.b.splice(i,1);add(p,imprint(p,u),false,v.slot)
 }
@@ -500,6 +522,11 @@ function attachCore(p,c,v){
  shareBuff(p.b,v,c.a,c.h)
  say(p,names[v.id]+' 永久获得 +'+c.a+'/+'+c.h)
  return true
+}
+function smelt(p,u,n){
+ if(prize(p,600))freeRolls(p,'余温回收',2)
+ const a=Math.ceil(u.a/2),h=Math.ceil(u.h/2)
+ repeat(n,()=>core(p,a,h))
 }
 function core(p,a,h,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
@@ -526,14 +553,13 @@ function closeShop(p){
    signal(p,lord,'冻结 +'+gain+'/+'+gain)
   }
  }
- const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
  if(prize(p,603))shareBuff(p.b,p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
 
  if(prize(p,910))shareBuff(p.b,p.b.at(-1),6)
  for(let u of p.b){
-  if(has(u,11))heatUp(p,(p.trades>=6?4:1)*u.z)
-  if(u===crystal)repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
+  if(has(u,11))all(p.b,(p.trades>=6?4:1)*u.z)
+  if(has(u,16))repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
  }
 }
 const deathAttack=b=>1+withSkill(b,30).reduce((s,u)=>s+u.z,0)
@@ -588,16 +614,16 @@ function attach(p,i,u){
  }
  if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,58:1,63:1,69:4,90:2,91:1,92:0}
+const costs={5:1,21:0,24:1,32:1,33:1,34:1,41:1,58:1,63:1,69:4,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
- if(id===69)return handFull(p)||diver(p)?[]:[u]
+ if(id===69)return handFull(p)?[]:[u]
  if(id===91)return p.b.length<7?[u]:[]
  if(id===92)return u.id===69||nativeType(u,3)&&handFull(p)?[]:[u]
  if(id===58)return p.b.filter(v=>v!==u&&v.id!==69&&v.z===1&&(!nativeType(v,3)||!handFull(p)))
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
- if(id===5&&handFull(p))return []
+ if(id===5)return handFull(p)?[]:p.b.filter(v=>v!==u&&isElement(p,v))
  if(id===41){
   const left=p.b.reduce((a,v)=>!a||v.slot<a.slot?v:a,null)
   return left&&p.shop.length?[left]:[]
@@ -611,9 +637,7 @@ function activate(p,u,id,list,opts=[]){
  signal(p,u,'发动')
  spend(p,cost(p,id));u.used.push(id)
  if(id===69){
-  moveToHand(p,u);u.diving=true
-  say(p,'深海巨兽已潜伏，本轮下次主动刷新时吞噬剩余商品。')
-  return
+  moveToHand(p,u);return
  }
  if(id===91){
   for(let i=0;i<z&&p.b.length<7;i++){
@@ -645,7 +669,7 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  p.b.splice(p.b.indexOf(v),1)
- if(id===5){if(prize(p,600))freeRolls(p,'余温回收',2);core(p,Math.ceil(v.a*z/2),Math.ceil(v.h*z/2));return}
+ if(id===5){smelt(p,v,z);return}
  destroyRecruit(p,v,id===33,opts.slice(0,z))
  if(id===21)buff(u,2*z)
  if(id===32)repeat(z+1,()=>{

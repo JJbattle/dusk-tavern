@@ -168,8 +168,9 @@ function duel(p,q,ghost=false){
     if(live(1-s).length)attack(s,cat,false,'疾风猎豹追击')
     if(!alive(s,u))break
     thaw(s,u)
-    shareBuff(teams[s],u,8*cat.z,8*cat.z,grow)
-    note(s,name(u)+' 永久 +'+8*cat.z+'/+'+8*cat.z)
+    const n=4*cat.z
+    for(const w of linkedTargets(teams[s],[cat,u]))grow(w,n)
+    note(s,'疾风猎豹 · 双方 +'+n+'/+'+n)
    }
   }
  }
@@ -253,7 +254,7 @@ function duel(p,q,ghost=false){
   return v
  }
  function rattle(s,u){
-  if(u.skills.some(k=>[47,51,54,61,66,70].includes(k)))flash(u,'亡语')
+  if(u.skills.some(k=>deathIds.has(k)))flash(u,'亡语')
   if(has(u,51)){
    const n=8*u.z
    if(alive(s,u))grow(u,n);else buff(u.src,n)
@@ -261,7 +262,7 @@ function duel(p,q,ghost=false){
   }
   if(has(u,66))repeat(u.z,()=>produce(s,randomFish(seats[s].l)))
   if(has(u,70)){
-   const fish=hands[s].filter(v=>nativeType(v,3))
+   const fish=hands[s].filter(v=>nativeType(v,3)).slice(0,4)
    for(const card of fish){
     const call=tide.get(card)
     if(call){call.count+=u.z;continue}
@@ -301,7 +302,7 @@ function duel(p,q,ghost=false){
    if(firstPrize(owner,902))for(let w of survivors.filter(undead))grow(w,0,5)
    for(const w of survivors.filter(undead))if(has(w,19)||has(w,30))flash(w,'亡灵')
    const attackGain=deathAura(survivors,grow)
-   if(survivors.some(undead))note(s,'亡灵被动 · 存活亡灵永久 +'+attackGain+' 攻击')
+   if(survivors.some(undead))note(s,'亡灵攻击 +'+attackGain)
   }
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
@@ -322,12 +323,12 @@ function duel(p,q,ghost=false){
   const b=teams[s]
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
-   if(has(u,11)||has(u,16)&&skill(s,16).sort((a,b)=>b.z-a.z)[0]===u)flash(u,'回合结束')
+   if(has(u,11)||has(u,16))flash(u,'回合结束')
    if(has(u,13)||has(u,17)||has(u,52))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
    if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
-   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>[47,51,54,61,66,70].includes(k))&&!w.reborn),u.z)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
+   if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>deathIds.has(k))&&!w.reborn),u.z)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
    if(has(u,52))repeat(u.z,()=>{
     const left=adjacent(b,u,-1)
     if(left&&hasCry(left))flash(left,'战吼')
@@ -406,10 +407,13 @@ function duel(p,q,ghost=false){
   if(!alive(s,u)||!b.length)return
   const defender=lion&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
-  if(reason)flash(u,reason.includes('突击')?'突击':reason.includes('追击')?'追击':reason)
-  if(has(u,8)){flash(u,'进击')
-   grow(u,u.z)
-   note(s,name(u)+' 攻击前永久 +'+u.z+'/+'+u.z)
+  if(reason)flash(u,reason)
+  if(has(u,8)){
+   flash(u,'晶核')
+   if(!handFull(seats[s])){
+    core(seats[s],2*u.z,u.z,true)
+    note(s,'晶核 '+2*u.z+'/'+u.z)
+   }
   }
   if(has(u,59)){flash(u,'进击');repeat(u.z,()=>produce(s,randomFish(2)));fill(s)}
   // Evaluate all supporters before any support or cooperation buffs.
@@ -471,7 +475,7 @@ function duel(p,q,ghost=false){
     }
    }
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
-   hits.push({side,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,poisoned,broken:shield&&dmg>0,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   for(let [w,y,side] of hurt){
@@ -494,6 +498,8 @@ function duel(p,q,ghost=false){
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
     const w=f[h.side][h.index]
+    if(h.broken)w.shieldBroken=true
+    if(h.poisoned)w.poisoned=true
     if(h.covered)w.covered=true
     if(w.before==null){w.before=h.before;w.hit=h.label}
     else w.hit+=' '+h.label

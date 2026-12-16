@@ -17,6 +17,11 @@ function planValue(p,u){
   if(u.fragile&&!u.venom)n-=5
   if(u.id===16)n+=Math.min(45,(p.market+p.heat)*allies(p,0).length)
  }
+ if(p.focus===0&&difficulty!==1&&nativeType(u,0)){
+  if(u.id===12&&allies(p,0).length)n+=p.market+p.heat
+  if(u.id===14||u.id===11||u.id===8)n+=10
+  if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
+ }
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
@@ -67,10 +72,15 @@ function useSkills(p){
    list=[bounceTarget(p,candidates)].filter(Boolean)
   }
   if(id===69){
-   if(list.length&&p.g>=cost(p,id)+(p.free?0:1)&&p.shop.length>=3){
+   if(list.length&&p.g>=4&&p.sacrifices&&p.shop.length>=2){
     activate(p,u,id,[u])
-    if(u.diving)refresh(p)
+    if(p.reserve.includes(u))deploy(p,p.reserve.indexOf(u))
    }
+   continue
+  }
+  if(id===5){
+   const fuel=list.find(v=>![6,9,11,14,15,16].includes(v.id)&&copies(p,v).length===1&&score(v)<score(u))
+   if(fuel&&p.b.length>=6)activate(p,u,id,[fuel])
    continue
   }
   if(id===91||id===92){
@@ -95,6 +105,21 @@ function useSkills(p){
   if(!v)break
   attach(p,0,v)
  }
+}
+// Keep the rest of the formation intact. Prefer a matching pair of neighbors.
+function placeChimera(p){
+ const bird=p.b.find(v=>has(v,52))
+ if(!bird||p.b.some(v=>has(v,20)||has(v,27)))return
+ const others=p.b.filter(v=>v!==bird)
+ const fits=i=>Number(!!others[i-1]&&hasCry(others[i-1]))+
+  Number(!!others[i]?.skills.some(id=>deathIds.has(id)))
+ const start=p.b.indexOf(bird)
+ let best=start
+ for(let i=0;i<=others.length;i++){
+  if(others[i-1]?.id===45||others[i]?.id===45)continue
+  if(fits(i)>fits(best))best=i
+ }
+ if(best!==start){others.splice(best,0,bird);p.b=others}
 }
 function bot(p){
  if(p.hero===8&&round<3)return
@@ -208,7 +233,7 @@ function bot(p){
  useSkills(p);deployAI();deliver(p);deployAI()
  for(const token of withSkill(p.b,92))activate(p,token,92,[token])
  if(p.snowDue){snowDiscover(p);deployAI()}
- if(p.h<=10||handFull(p)){
+ if(p.h<=10||handFull(p)||p.focus===0&&p.b.length>=4){
   const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
@@ -243,6 +268,7 @@ function bot(p){
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
+ if(difficulty!==1)placeChimera(p)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))

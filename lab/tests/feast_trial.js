@@ -31,18 +31,18 @@ battlecry(m,ambusher);assert.equal(m.sacrifices,3)
 m.b.push(target);m.reserve=Array.from({length:10},()=>unit(55))
 battlecry(m,ambusher);assert.equal(m.sacrifices,3)
 for(const z of [1,2]){
- start(9);m.g=5;m.shop=[1,37,64,65,78].map(unit)
+ start(9);m.sacrifices=7;m.g=9;m.shop=[1,37,64,65,78].map(unit)
  const whale={...unit(69),z}
  add(m,whale)
- assert.equal(m.shop.length,5)
+ assert(!m.shop.length&&whale.a===8+35*z)
  activate(m,whale,69,[whale])
- assert(m.g===1&&diver(m)===whale&&m.reserve.includes(whale))
- m.shop.pop()
- const a=m.shop.reduce((n,v)=>n+v.a,0),h=m.shop.reduce((n,v)=>n+v.h,0)
+ assert(m.g===5&&m.reserve.includes(whale))
  refresh(m)
- assert.deepEqual([whale.a,whale.h],[8+a*z,8+h*z])
- assert(!m.g&&!diver(m))
- m.g=5;refresh(m);assert.equal(whale.a,8+a*z)
+ const count=m.shop.length
+ assert.equal(whale.h,8+35*z)
+ deploy(m,0);assert.equal(whale.a,8+(35+7*count)*z)
+ assert(!m.shop.length&&m.sacrifices===7)
+ activate(m,whale,69,[whale]);assert(m.b.includes(whale)&&m.g===4)
 }
 start(9);m.b=[unit(65)]
 R=()=>.99999

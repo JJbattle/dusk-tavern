@@ -10,8 +10,8 @@ with sync_playwright() as w:
   p.set_default_timeout(2500)
   p.emulate_media(reduced_motion='reduce');p.set_content(game)
   p.evaluate('book(4)')
-  assert p.locator('.book .preview').count()==19
-  assert p.evaluate('new Set([...document.querySelectorAll(".book img")].map(i=>i.src)).size')==19
+  assert p.locator('.book .preview').count()==20  # 19 regulars and the neutral offering
+  assert p.evaluate('new Set([...document.querySelectorAll(".book img")].map(i=>i.src)).size')==20
   p.evaluate('()=>{info.close();start(0);m.l=5;m.shop=[90,83,82,87,88,79].map(unit);draw()}')
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth && !app.innerText.includes('NaN')")
   if width>620: assert p.evaluate('()=>{const s=app.querySelector(".shop");return s.scrollWidth<=s.clientWidth+1}')

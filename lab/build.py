@@ -42,6 +42,20 @@ for t,items in prizes.items():
         doc+=['元素','亡灵','野兽','鱼人','通用'][min(4,i//2)]+' | '+name+' | '+desc+'\n'
     doc+='\n'
 (base/'REWARDS.md').write_text(doc,encoding='utf-8')
+# Keep the offline reference and the in-game catalog on the same card data.
+rows=json.loads(read('src/data.js').split('=',1)[1])
+cards={r[1]:r for r in rows}
+for file in ('CARDS.md','FISH.md'):
+    lines=read(file).replace('金色变化','金色效果').splitlines()
+    for i,line in enumerate(lines):
+        fields=line.split(' | ')
+        if len(fields)!=5 or not fields[0].isdigit():
+            continue
+        tier,name,a,h,normal,gold=cards[fields[1]]
+        if name=='小型缝合怪':
+            gold='无金色形态，三连改为普通巨型缝合怪'
+        lines[i]=f'{tier} | {name} | {a}/{h} | {normal} | {gold}'
+    (base/file).write_text('\n'.join(lines)+'\n',encoding='utf-8')
 with ZipFile(base/'tavern.zip','w',ZIP_DEFLATED) as z:
     z.write(base/'index.html','暮星酒馆·四族试验场.html')
     z.write(base/'REWARDS.md','奖励池.txt')

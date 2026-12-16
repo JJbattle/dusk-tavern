@@ -1,15 +1,13 @@
 const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
-const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者每次战死留下残骸，未复生才永久离场。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，缝合链优先由头部出击、尾部承伤，猎豹解冻，猞猁补盾。']
 accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
-paths.push('浪潮：手牌鱼苗成长9次进化。深渊：踹下深渊时，己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手并永久+1/+1，非鱼人消灭并使场上友方鱼人永久+2/+2。鱼苗和祭品仅由技能产生。')
-paths.push('中立随从不占四族商品位。战吼改造永久保留，出售后仍能领取延迟收益。原初融合怪同时属于四族。')
+const paths=["培养酒馆，熔炼晶核，不断获取更强的随从。", "利用死亡与残骸强化军团，缝合强大的怪物。", "通过站位、协击和援护，让随从协同作战。", "培养手牌援军，通过轮换和献祭取得优势。", "提供属性强化、关键词改造和随从获取能力。"]
+const cryIds=new Set([1,3,7,12,37,40,51,54,60,69,...Array.from({length:18},(_,i)=>72+i).filter(i=>i!==74)])
+const deathIds=new Set([47,51,54,61,66,70])
+const teamwork=new Set([36,38,45,46,47,48,49,51,53])
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
- let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
- if([5,21,24,32,33,34,41,58,90,91,92].includes(id))tag='主动'
- if(id===63||id===69)tag="主动"
- if(id===54)tag="战吼·亡语"
+ const tag=teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,63,90,91,92].includes(id)?'主动':[13,17,26,44,52].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,59].includes(id)?'进击':'被动'
  return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id===91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)
@@ -27,4 +25,11 @@ const price=u=>u.id===91?2:3
 const cardName=u=>u.evolved?"鱼人侠":names[u.id]
 const tierPool=l=>regular.filter(d=>d.l===l)
 const poolTo=l=>regular.filter(d=>d.l<=l)
-const textFor=u=>u.evolved?'鱼人侠 · 已进化。停止自身成长，其他鱼人登场不再触发鱼苗加成。战斗出现空位时自动登场，仍可接受外部强化。':(u.id===55?'成长 '+(u.fryGrowth||0)+'/9 · ':'')+u.skills.map(id=>(id===u.id?'':names[id]+' · ')+(u.z===2&&id===27?defs[id].gold:defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':''))).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]&&!u.skills.some(id=>defs[id].normal.includes(keys[k])&&id!==27&&id!==26&&id!==44&&id!==49&&id!==13)).map(k=>' '+keys[k]).join('')
+function skillText(u,id){
+ if(id===55&&u.evolved)return (u.z===2?'圣盾、风怒、坚韧':'圣盾、风怒')+'。战斗中自动补位。'
+ return defs[id][u.z===2?'gold':'normal']
+}
+function textFor(u){
+ const body=u.skills.map(id=>(id===u.id?'':names[id]+' · ')+skillText(u,id)).join(' ')
+ return body
+}

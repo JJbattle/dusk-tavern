@@ -1,69 +1,87 @@
-const gloss={
- 踹下深渊:'己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手并永久+1/+1，非鱼人消灭并使场上友方鱼人永久+2/+2。深海巨兽不能被踹。手满时不能踹鱼人。每次计数一次，深渊祭品可主动踹自己。',
- 吞噬:'深海巨兽花4金回手，本轮下次主动刷新时吸收剩余商品的全部攻血，金色翻倍。刷新另计费用。原初融合怪只吞一个，按目标攻血成长。均不触发死亡、购买或出售。',
- 发现:'从符合条件的最多三张不同随从中选择一张加入手牌。',
- 可转移关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。转移后来源失去该关键词。',
- 可复制关键词:'圣盾、嘲讽、风怒、顺劈、坚韧、复生。复制后来源保留该关键词。',
-
- 战吼:'从手牌打出这张牌时，立即执行战吼后的效果。买入手牌、换位、战斗召唤和复生都不会触发。其他技能可以点名发动战吼。',
- 亡语:'这名随从战死时，执行亡语后的效果，然后才尝试复生。复生后再次战死会再次发动。出售和熔炼不触发。',
- 复生:'阵亡并结算亡语后，若有空位，以基础攻击力（金色翻倍）和 1 点生命重返战场。本场只能复生一次。',
- 嘲讽:'敌人主动攻击时，必须先从有嘲讽的随从中随机选择目标。',
- 圣盾:'挡住下一次伤害后消失。这次不会掉血，也不会触发受伤效果。',
- 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。啸月狼指定的协击者也可连击。其他协击和反击不翻倍。',
- 顺劈:'主动攻击还会伤害目标左右紧邻的格子。空格会阻断顺劈。',
- 坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
- 冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
- 解冻:'移除战斗冻结，可触发解冻相关技能。',
- 烈毒:'每次获得烈毒后，首次对随从造成正伤害时，消灭实际承伤者。反击也触发，破盾不消耗。顺劈只杀首个受伤目标，复生或回手不会重置，鼓手可再次赋予。',
- 脆弱:'每次战死留下一份残骸，复生后再死再给一份。未复生时才永久移除。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
- 残骸:'可贴附给友方亡灵或成型缝合部件，消耗一份即可强化全链，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
- 粉碎:'永久移除随从并生成一份残骸。',
- 缝合:'金色巨型须放第一格，之后依次双手顺劈、双躯干风怒、双腿坚韧。开战或战中补齐连续格时成型。换位、召唤和复生均继承所在格的部位，离格失去部位提供的关键词。金色攻血仅开战时结算。部件永久追加亡灵，可兼任下一段头部。野兽召集攻击时整链算一个目标，优先头部出击。单体强化与残骸全链共享。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
- 晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
- 进击:'主动攻击时触发，反击不触发。',
- 随机关键词:'从圣盾、风怒、坚韧、嘲讽、顺劈、烈毒中随机获得当前没有的效果，招募阶段永久，战斗中仅本场。烈毒权重1，其他各5，消耗后可再次获得。',
- 排队:'手牌鱼人从左到右等待空位，已排队者保留原队位。登场后立即攻击并受到反击，已离场或冻结则停止。',
- 登场:'招募中打出、召唤，以及战斗中从手牌上场、替换上场、回归或复生时触发。初始阵容不计。',
- 回手:'伏击者可回收其他非金色友方鱼人（伏击者除外），指挥官可选择任意其他非金色友军。回手保留攻血、关键词和本轮技能使用记录。再次打出可触发战吼。手牌满时无法回手。战斗中的回手仅当场有效。',
- 回归:'被替换的随从在手牌等待空位，亡语和复生后补位，保留本场伤害。',
- 替换:'防守换人时由替补承受攻击。',
- 换位:'斥候攻击结算后换人，缩头鱼人在受击前换人。换下者在手牌等待空位。',
- 触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
- 协击:'啸月狼指定最右侧友军，领群狮指定左邻。啸月狼及其协击者结算完风怒再冻结协击者。领群狮的左邻攻击后冻结。点到已成型缝合链时，仅最左侧可用部件攻击并冻结。跳过发动者和已冻结者，不递归发动协击。',
- 协防:'领群狮主动攻击时，右邻先冻结，再替它承受本次反击。若右邻已缝合，由该链最右存活部件承伤。只保护这一击，算一次援护。',
- 援护:'默认保护左邻。金色护幼犬和巨岩象保护两侧。一次伤害只转移一次，不限次数。',
- 应援:'其他友军发起攻击时，若攻击力不高于猎隼，本场增加猎隼的攻击力。每只符合条件的猎隼各触发一次协同，反击不触发。',
- 协同作战:'每次应援、协击、鹦鹉驱使攻击或援护触发。应援双方是猎隼和攻击者。缝合链只派一名协击者，群鸣鸟强化双方及其缝合全体，援护双方是保护者和被保护者。',
- 免费刷新:'手动刷新时优先消耗一次，未用完的次数可跨轮保留。',
- 开战:'战斗开始、首次正常攻击前触发。',
- 回合结束:'招募结束、进入战斗前按左到右的顺序结算。',
- 出售:'把场上随从拖到酒馆，获得 1 金币。与处决和熔炼不同。',
- 处决:'消灭其他友军，不返还金币。触发亡灵死亡成长与脆弱粉碎。',
- 捕猎:'最左侧友方随从（跳过空格）移除选中的酒馆商品并永久吸收其攻血。不会反击，也不算购买。',
- 熔炼:'将其他场上友军转为晶核。没有出售或死亡收益，半值向上取整。',
- 手牌:'最多十张。商品先购买入手，只有从手牌打出才触发战吼。'
-}
+const gloss={"战吼": "从手牌打出时触发。",
+ "亡语": "战死时触发，先于复生结算。",
+ "进击": "主动攻击时触发。",
+ "圣盾": "抵挡一次伤害。",
+ "风怒": "主动攻击时连续攻击两次。",
+ "烈毒": "首次实际伤害消灭目标。破盾不消耗，顺劈仅毒杀首个受伤目标。",
+ "嘲讽": "敌军优先攻击拥有嘲讽的随从。",
+ "坚韧": "受到伤害减少2，最低为1。",
+ "顺劈": "主动攻击同时伤害目标左右邻。",
+ "复生": "战死后以基础攻击和1点生命复活一次。",
+ "冻结": "造成及受到伤害减半，跳过下次主动攻击并解冻。",
+ "解冻": "解除冻结状态。",
+ "开战": "战斗开始时触发。",
+ "亡灵被动": "友方亡灵死亡时，其他存活亡灵永久+1攻击。",
+ "脆弱": "每次战死留下残骸，无法复生时永久离场。",
+ "残骸": "保留原随从的随机属性、技能或关键词，可贴附。普通一项，金色两项。",
+ "粉碎": "永久移除随从，获得残骸。",
+ "处决": "消灭友军，触发死亡及脆弱效果。",
+ "贴附": "将残骸内容永久赋予目标。",
+ "缝合": "成型后共享单体强化和残骸，最右存活部件先承伤，补位继承部位。",
+ "协作": "配合友军的技能。只有实际协击、协防、援护、应援或鹦鹉驱使才计协同。",
+ "协击": "指定友军攻击后冻结。啸月狼允许协击者先打完风怒。",
+ "协防": "冻结指定友军，由其承受本次反击。",
+ "援护": "替指定友军承受伤害。",
+ "应援": "攻击者本场获得猎隼的攻击力。",
+ "协同作战": "协击、实际代为承伤、应援或鹦鹉驱使攻击时触发。",
+ "捕猎": "移除指定酒馆随从，永久获得其攻血。",
+ "晶核": "单枚贴给元素。三枚发现不高于酒馆星级的元素，继承总攻血。",
+ "熔炼": "转为晶核，每枚保留一半攻血，向上取整。",
+ "酒馆元素增益": "酒馆为当前及后续元素累积的强化，不含日珥君王的全局增益。",
+ "免费刷新": "优先消耗免费次数刷新酒馆，可跨轮保留。",
+ "登场": "打出、召唤、替换、回归及复生。初始阵容不计。",
+ "替换": "与手牌随从交换，换下者等待回归。",
+ "换位": "按技能指定时点交换场上与手牌随从。",
+ "回归": "亡语和复生后，有空位时被换下的随从重新登场。",
+ "回手": "收回手牌，保留属性、关键词与本轮技能使用记录。",
+ "排队": "手牌随从按顺序等待空位登场。",
+ "进化": "变为鱼人侠，停止自身成长，获得圣盾、风怒和战斗自动补位。",
+ "自动补位": "战斗中出现空位时，自动从手牌登场。",
+ "踹下深渊": "鱼人：回手并永久+1/+1。非鱼人：消灭，场上鱼人永久+2/+2。累计献祭次数增加。巨兽不可选。",
+ "献祭次数": "本局踹下深渊的累计次数。",
+ "吞噬": "移除目标，获得技能指定的属性收益。",
+ "触发": "招募阶段主动发动，默认每轮一次。",
+ "发动": "同触发。",
+ "发现": "从最多三个符合条件的候选中选择一个。",
+ "出售": "移除随从，获得1金币。",
+ "回合开始": "招募阶段开始时触发。",
+ "回合结束": "招募结束、进入战斗前触发。",
+ "三连": "三个同名普通随从合成为一个金色随从（小型缝合怪例外）。",
+ "随机关键词": "从未持有的圣盾、风怒、坚韧、嘲讽、顺劈和烈毒中抽取，烈毒权重1，其余5。",
+ "关键词转移": "来源失去关键词，目标获得关键词。",
+ "关键词复制": "目标获得关键词，来源保留关键词。",
+ "可转移关键词": "圣盾、嘲讽、风怒、顺劈、坚韧、复生。",
+ "可复制关键词": "圣盾、嘲讽、风怒、顺劈、坚韧、复生。",
+ "手牌": "最多储存10张牌。",
+ "永久": "强化保留至本局结束。",
+ "本场": "强化仅在当前战斗中有效。",
+ "解锁": "达到指定回合后方可打出。",
+ "换形": "不触发战吼。仅普通友军，最高五星。"}
+const guide=[["获胜条件", "八人对战，最后存活者获胜。"], ["初始生命", "40点。"], ["金币", "每轮基础金币增加1，最多10。"], ["购买", "通常3金币，深渊侍从2金币，购买后进入手牌。"], ["打出", "将手牌拖至阵容空位。"], ["出售", "将场上随从拖回酒馆，获得1金币。"], ["阵容", "最多7个随从。"], ["手牌", "最多10张牌。"], ["刷新酒馆", "消耗1金币，更换全部商品。"], ["冻结酒馆", "将剩余商品保留至下轮。"], ["升星", "提升酒馆星级，解锁更高星随从。"], ["升星费用", "每轮降低1金币。"], ["三连奖励", "三连产物首次打出时，发现一个高于酒馆一星的随从，最高五星。"], ["战斗先手", "随从数量较多的一方先攻，同数随机。"], ["攻击顺序", "双方交替，从左至右攻击。"], ["伤害结算", "攻击者与受击者同时造成伤害。"], ["死亡结算", "先亡语，后复生，再补位。"], ["战斗失败", "承受敌方剩余随从星级与酒馆星级之和的伤害。"], ["伤害上限", "1～3轮：4；4～6轮：7；7～9轮：10；10～12轮：15。之后不限。"], ["后期平局", "第19轮起，双方各扣5生命。"], ["镜像", "存活人数为奇数时，随机一人对阵淘汰玩家的镜像。"], ["特殊奖励", "第6、9轮分别四选一，持续整局。"], ["战报", "可回看上一场战斗，不重复结算。"]]
 const terms=new RegExp(Object.keys(gloss).sort((a,b)=>b.length-a.length).join('|'),'g')
 function rich(text){return text.replace(terms,k=>`<span class=term tabindex="0" data-term="${k}">${k}</span>`)}
-function shopRules(u,compact=true){
- const details={
-  3:'战吼：将两枚 1/1 晶核加入手牌，单枚可贴给元素，三枚发现元素。',
-  5:'触发（0费）熔炼其他友军，生成保留其50%攻血的晶核，向上取整。',
-  12:'战吼：随机一个其他友方元素获得酒馆累计元素增益的50%，向上取整。',
-  32:'触发（1费）处决其他友军，把其攻血分给其余友军，共分配两次。',
-  41:'触发（1费）捕猎。最左侧友方随从吃掉一件指定酒馆商品，永久获得其攻血。',
-  44:'开战时，使随机一个尚无复生的友方亡语随从获得复生。',
- }
- let t=details[u.id]||defs[u.id].normal
- if(compact){
-  t=t.replace(/战吼[：:]/g,'战吼（打出时）').replace(/亡语[：:]/g,'亡语（阵亡时）')
-  if(u.wind)t=t.replace('风怒','风怒（主动连攻两次）')
-  if(u.fragile)t=t.replace('脆弱','脆弱（每次战死留下残骸，未复生才永久粉碎）')
- }
- if(u.id===63)t=t.replace('触发（1费）','触发（1费，每轮一次）')
- else if(u.id in costs)t+=' 每轮一次。'
- return rich(t)
+const shopRules=u=>rich(textFor(u))
+const detailsByHero=['同族独立计数，回手重打也计入。','本轮一次，已购商品也会恢复。','使用后保留累计次数。','每轮一次，三选一。','仅首发。复生后再死再计，援军不计。','分族叠加，限下轮。','进度跨轮保留。','一、二星随机同星，最高五星。不触发战吼。','沉睡时不存钱。苏醒后消费过也可储金。','全员无技能。']
+function related(u){
+ const found=new Set(textFor(u).match(terms)||[])
+ for(const k in keys)if(u[k])found.add(keys[k])
+ if(u.frozen)found.add('冻结')
+ if(has(u,5)||has(u,15))found.add('晶核')
+ if(has(u,58)||has(u,60)||has(u,92))found.add('献祭次数')
+ if(has(u,56)||has(u,57)||has(u,64))found.add('回归')
+ return [...found]
+}
+function cardDetails(u){
+ const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
+ if(u.frozen)flags.push('冻结')
+ const progress=[]
+ if(u.id===55&&!u.evolved)progress.push('成长 '+(u.fryGrowth||0)+'/9')
+ if(has(u,11)&&m?.b.includes(u))progress.push('元素买卖 '+Math.min(6,m.trades)+'/6')
+ if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
+ if(u.tripleReward)progress.push('首次打出 · 三连发现')
+ const rules=related(u)
+ const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
+ return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribes[u.t]+(u.undead&&u.t!==1?' / 亡灵':'')+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
 }
 let tip
 function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
@@ -78,14 +96,14 @@ function explain(el){
 }
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target.dataset?.term)explain(e.target)})
 for(const type of ['pointerover','focusin'])document.addEventListener(type,e=>{
- if(e.target.dataset?.term&&e.pointerType!=='touch'&&!e.target.closest('.card,.book'))explain(e.target)
+ if(e.target.dataset?.term&&e.pointerType!=='touch'&&!e.target.closest('.card,.book,.detailGrid'))explain(e.target)
 })
 for(const type of ['pointerout','focusout'])document.addEventListener(type,e=>{
  if(e.target.dataset?.term&&e.pointerType!=='touch'&&!tip?.classList.contains('sheet'))hideTip()
 })
 document.addEventListener('scroll',hideTip,true)
 document.addEventListener('click',e=>{
- if(e.target.dataset?.term){e.stopPropagation();e.preventDefault();explain(e.target)}
+ if(e.target.dataset?.term&&!e.target.closest('button,.preview,.detailGrid')){e.stopPropagation();e.preventDefault();explain(e.target)}
  else hideTip()
 },true)
 function freeSummary(){
@@ -202,7 +220,7 @@ function keywordRows(list){
  return list.map(k=>`<div class=meaning><b>${k}</b> ${gloss[k]}</div>`).join('')
 }
 function previewUnit(el){
- if(el.dataset.book!=null)return unit(+el.dataset.book)
+ if(el.dataset.book!=null)return catalogUnit(+el.dataset.book,el.dataset.gold==='1',el.dataset.evolved==='1')
  const i=+el.dataset.index
  if(el.closest('.combatHand'))return replay.frames[pos]?.hand?.[i]
  if(el.closest('.team')){
@@ -220,26 +238,8 @@ function showCard(el,priority){
  const r=el.getBoundingClientRect()
  if(u.core)tip.innerHTML='<b>元素晶核　'+u.a+'/'+u.h+'</b><p>'+gloss.晶核+'</p>'
  else{
-  const d=defs[u.id],gold=u.z===2
-  const abilities=u.skills.map(id=>{
-   if(id===55&&u.evolved)return '<div class=effect>'+rich(textFor(u))+'</div>'
-   const a=defs[id]
-   if(gold&&id===27)return '<div class=effect>'+rich(a.gold)+'</div>'
-   return '<div class=effect>'+(id===u.id?'':'继承 · '+a.name+'　')+shopRules(unit(id),false)+(gold?'<div class=upgrade>金色效果　'+a.gold+'</div>':'')+'</div>'
-  }).join('')
-  const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
-  if(u.frozen)flags.push('冻结')
-  const list=[...new Set([priority,...flags,...(abilities.replace(/<[^>]+>/g,'').match(terms)||[])].filter(Boolean))]
-  const primaries=['战吼','亡语','风怒','脆弱','烈毒','圣盾','复生','嘲讽','坚韧','顺劈']
-  list.sort((a,b)=>a===priority?-1:b===priority?1:Number(primaries.includes(b))-Number(primaries.includes(a)))
   tip.style.setProperty('--edge',accents[u.t])
-  tip.innerHTML=`<div class=sheetTitle>${cardArt(u.id,u.evolved)}<div><small>${'★'.repeat(u.l)}　${tribes[u.t]}${u.undead&&u.t!==1?' / 亡灵':''}</small><div>${gold?'金色 · ':''}${cardName(u)}</div></div><strong>⚔ ${u.a}<br><span class=hp>♥ ${u.h}</span></strong></div>
-  ${!el.closest('.team')&&el.dataset.book==null?'<div class=present>当前战斗关键词　'+(flags.join(' · ')||'无')+'</div>':''}
-  ${u.tripleReward&&el.closest('.hand')?'<div class=upgrade>首次上阵奖励　从三张比酒馆高一星的随从中发现一张（当前 '+Math.min(5,m.l+1)+' 星，最高五星）。</div>':''}
-  ${u.id===55?'<div class=upgrade>成长 '+(u.fryGrowth||0)+'/9 '+(u.evolved?'· 已进化':'')+'</div>':''}
-  ${abilities}${!gold&&!u.evolved?'<div class=upgrade>金色变化　'+d.gold+'</div>':''}
-  ${el.closest('.team')?'<div class=present>当前状态　'+(flags.join(' · ')||'无')+'</div>':''}
-  ${keywordRows(list)}`
+  tip.innerHTML=cardDetails(u)
  }
  ;(el.closest('dialog')||document.body).append(tip)
  const w=tip.offsetWidth,h=tip.offsetHeight
@@ -290,3 +290,9 @@ window.addEventListener('click',e=>{
 document.addEventListener('contextmenu',e=>{if(e.target.closest(previewSelector))e.preventDefault()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()})
 info.addEventListener('close',hideTip)
+document.addEventListener('click',e=>{
+ const el=e.target.closest('.team .card[data-index],.combatHand .held[data-index]')
+ if(!el)return
+ const u=previewUnit(el)
+ if(u)popup(u.core?'<p>晶核 +'+u.a+'/+'+u.h+' · '+gloss.晶核+'</p>':cardDetails(u),false,true)
+})

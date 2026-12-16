@@ -21,7 +21,7 @@ with sync_playwright() as w:
           const before=players.map(p=>p.h)
           busy=true;rank=5;begin(duel(m,foe),before);show(0)
         }""")
-        assert page.evaluate("new Set([...document.querySelectorAll('.team:last-of-type [data-slot]')].map(e=>e.offsetTop)).size===1")
+        assert page.evaluate("[...document.querySelectorAll('.team')].length===2 && [...document.querySelectorAll('.team')].every(row=>row.children.length===7 && new Set([...row.children].map(e=>e.offsetTop)).size===1)")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.evaluate('show(replay.frames.length-1)')
         assert '40 → 36' in page.locator('.summary').inner_text()

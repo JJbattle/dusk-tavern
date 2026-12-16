@@ -26,10 +26,11 @@ for(const z of [1,2]){
  assert.deepEqual(d.frames.slice(0,3).map(f=>f.hits[0].name),[43,53,38].map(i=>names[i]))
  assert(d.frames[1][0][3].frozen)
  assert(!d.frames[2][0][3].frozen&&d.frames[2][0][3].shield)
- assert.equal(m.b[3].a,5+2+8*z)
+ assert.equal(m.b[3].a,5+2+4*z)
+ assert.equal(cat.a,defs[53].a+4*z)
  d=duelWith([unit(13),cat],[],[foeCard(1,8)])
  assert.equal(d.frames[0].hits[0].name,names[53])
- assert.equal(m.b[0].a,defs[13].a+8*z)
+ assert.equal(m.b[0].a,defs[13].a+4*z)
 }
 let d=duelWith([unit(45),unit(1),unit(43)],[],[foeCard(3,6)])
 assert.equal(d.frames[0][0][1].h,unit(1).h-2)
@@ -75,3 +76,7 @@ d=duelWith(waiting,[unit(60),unit(69)],[foeCard(7,100)])
 assert.equal(rushes(d)[0].id,56)
 assert.equal(rushes(d).filter(v=>v.id===56).length,1)
 assert.equal(d.frames[2][0].length,7)
+for(const z of [1,2]){
+ d=duelWith([{...unit(70),z}],[58,60,62,63,65].map(id=>({...unit(id),h:100})),[foeCard(7,1000),foeCard(7,1000)])
+ assert.deepEqual(rushes(d).map(v=>v.id),[58,60,62,63].flatMap(id=>Array(z).fill(id)))
+}
