@@ -11,10 +11,27 @@ window.addEventListener('message',e=>{
  if(e.data==='dusk-match-v1')inLobby=false
  if(e.data==='dusk-lobby-v1')inLobby=true
 })
+const started=Date.now()
+let skipBoot
+const skipped=new Promise(resolve=>{skipBoot=resolve})
+const clock=setInterval(()=>{
+ if($('elapsed'))$('elapsed').textContent='已等待 '+Math.floor((Date.now()-started)/1000)+' 秒'
+},1000)
+function step(n,label,tip){
+ if(!$('wait'))return
+ $('loading').textContent=n+' / 4　'+label
+ $('tip').textContent=tip
+ $('skip').hidden=n===4||aborted
+ Array.from($('track').children).forEach((el,i)=>el.className=i<n-1?'done':i===n-1?'active':'')
+}
+function bounded(promise,ms,message){
+ let timer
+ const limit=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})
+ return Promise.race([promise,limit]).finally(()=>clearTimeout(timer))
+}
 function status(text){
  $('msg').textContent=text
  $('status').textContent=(current?current.sha.slice(0,8)+' · ':'')+text
- if($('loading'))$('loading').textContent=text
  $('version').textContent='内置 '+bundled.sha.slice(0,8)+(current?'　运行中 '+current.sha.slice(0,8):'')
  $('apply').hidden=!latest||!current||current.sha===latest.sha||working
 }
@@ -71,9 +88,10 @@ function mount(pkg,replace){
    }else frame.remove()
    resolve()
   }
-  const deadline=setTimeout(()=>{cleanup();frame.remove();reject(Error('新版本启动失败'))},4500)
+  const deadline=setTimeout(()=>{cleanup();frame.remove();reject(Error('游戏页面在 4.5 秒内没有响应'))},4500)
   window.addEventListener('message',onReady)
-  frame.srcdoc=decoder.decode(unpack(pkg))
+  try{frame.srcdoc=decoder.decode(unpack(pkg))}
+  catch{cleanup();reject(Error('无法读取游戏文件，安装包可能不完整'));return}
   $('stage').append(frame)
  })
 }
@@ -90,10 +108,13 @@ async function remote(base){
   if(r.status===403||r.status===429)throw Error('GitHub 暂时限制访问，请稍后再试')
   if(!r.ok)throw Error('GitHub 暂不可用（'+r.status+'）')
   const data=await r.json()
+  if(booting&&!aborted)step(3,'校验更新包','校验未通过时会自动使用本地版本。')
   if(data.path!=='lab/game.html'||data.encoding!=='base64'||!data.content)throw Error('更新包格式不匹配')
   return await verify({sha:data.sha,data:data.content,etag:r.headers.get('etag')})
  }catch(e){
-  if(e instanceof TypeError||e.name==='AbortError')throw Error('连接 GitHub 失败或超时')
+  if(request.signal.aborted)throw Error('连接 GitHub 超时')
+  if(e instanceof TypeError)throw Error(navigator.onLine?'无法连接 GitHub，请检查网络或浏览器限制':'当前设备离线')
+  if(e instanceof SyntaxError)throw Error('GitHub 返回的更新数据无法解析')
   throw e
  }finally{clearTimeout(timer);flight=null}
 }
@@ -110,11 +131,12 @@ async function update(automatic){
   if(aborted&&automatic)return
   if(pkg.build<latest.build)throw Error('远端版本较旧')
   const changed=current&&pkg.sha!==current.sha
+  if(automatic&&pkg.sha!==latest.sha)step(4,'启动新版酒馆','正在等待游戏大厅响应。')
   if(automatic?pkg.sha!==latest.sha:changed)await mount(pkg,automatic?'auto':false)
   if(aborted&&automatic)return
   latest=pkg
   let warning=''
-  try{await store('put','package',pkg)}catch{warning=' · 本次未保存缓存'}
+  try{await bounded(store('put','package',pkg),1500,'缓存写入超时')}catch{warning=' · 本次未保存缓存'}
   status((current&&latest.sha!==current.sha?'新版已就绪，可立即载入或下次打开生效':changed?'已载入新版':'已是最新版本')+warning)
   if(changed&&current.sha===pkg.sha)$('settings').close()
  }catch(e){
@@ -146,21 +168,40 @@ $('forget').onclick=async()=>{
   status('更新缓存已清除，当前游戏不变')
  }catch{status('浏览器未允许清除缓存')}
 }
-$('skip').onclick=()=>{aborted=true;flight?.abort()}
+$('skip').onclick=()=>{aborted=true;skipBoot();flight?.abort()}
+$('retry').onclick=()=>location.reload()
 async function boot(){
  $('manage').disabled=true
  $('zip').hidden=location.protocol==='file:'
  latest=bundled
+ step(1,'读取本地版本','首次打开也能直接使用安装包内的游戏。')
+ let cacheNote=''
  try{
-  const cached=await store('get','package')
+  const cached=await Promise.race([skipped,bounded(store('get','package'),1500,'读取缓存超时')])
   if(cached&&(await verify(cached)).build>=bundled.build)latest=cached
- }catch{}
- if(!aborted)await update(true)
- else status('已跳过更新，使用本地版本')
- let text=$('msg').textContent
- try{if(!current)await mount(latest,true)}catch{
-  latest=bundled;await mount(bundled,true);text='启动失败，已退回内置版本'
+ }catch(e){cacheNote=e.message==='读取缓存超时'?e.message:'本地缓存不可用'}
+ if(!aborted){
+  step(2,'正在连接 GitHub 检查更新','网络等待最多约 6.5 秒。连接失败会自动进入本地版。')
+  await update(true)
+ }
+ let text=aborted?'已跳过更新，使用本地版本':$('msg').textContent
+ if(!current){
+  step(4,latest===bundled?'启动内置游戏':'启动缓存版本',[cacheNote,text].filter(Boolean).join(' · '))
+  try{await mount(latest,true)}catch(e){
+   if(latest===bundled)throw e
+   text='缓存版启动失败，已退回内置版本'
+   step(4,'启动内置游戏',e.message+'，正在切换版本。')
+   latest=bundled;await mount(bundled,true)
+  }
  }
  booting=false;$('manage').disabled=false;status(text)
 }
-boot().catch(()=>{status('启动失败，请重新下载完整安装包')})
+boot().catch(e=>{
+ status('启动失败 · '+e.message)
+ $('wait').classList.add('failed')
+ $('heading').textContent='酒馆未能启动'
+ $('loading').textContent=e.message
+ $('tip').textContent='请用 Safari、Chrome 或 Edge 打开已解压的 HTML。若重试仍失败，请重新下载完整安装包。'
+ $('skip').hidden=true
+ $('retry').hidden=$('download').hidden=false
+}).finally(()=>clearInterval(clock))
