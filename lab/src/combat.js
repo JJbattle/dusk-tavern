@@ -251,9 +251,8 @@ function duel(p,q,ghost=false){
   }
   if(has(u,47))repeat(u.z,()=>actions.push(()=>{
    if(!live(1-s).length)return
-   const ally=pick(live(s).filter(v=>v!==u&&!v.frozen))
-   if(!ally)return
-   cooperate(s,u,ally);attack(s,ally,false,'鹦鹉')
+   const ally=pick(callTargets(s,u))
+   if(ally)assist(s,u,ally,1,false,null,true)
   }))
  }
  function die(s,u,frame){
@@ -307,32 +306,63 @@ function duel(p,q,ghost=false){
    })
   }
  }
- function cooperate(s,u,v){
+ function cooperate(s,u,v,partners=[v]){
   for(const k of [605,905])if(advance(seats[s],k)){
    const n=k===605?3:4
    for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
    note(s,(k===605?'群体意识 · 野兽':'万兽齐心 · 全队')+' 永久 +'+n+'/+'+n)
   }
-  for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(const w of skill(s,42)){
+   flash(w,'协同')
+   for(const member of new Set([u,...partners])){
+    if(member.h>0)grow(member,2*w.z)
+    else buff(member.src,2*w.z)
+   }
+   note(s,'群鸣鸟 · '+(partners.length>1?'发动者和缝合部件':'协同双方')+'永久 +'+2*w.z+'/+'+2*w.z)
+  }
   for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
  }
- function assist(s,u,v,n,wolf=false,pending=null){
-  if(!alive(s,v)||v.frozen||!live(1-s).length)return
-  repeat(n,()=>{
-   if(!alive(s,v)||v.frozen||!live(1-s).length)return
-   flash(u,'协击');cooperate(s,u,v)
-   const twice=wolf&&v.wind
-   attack(s,v,false,'协击')
-   if(twice&&alive(s,v)&&!v.frozen&&live(1-s).length){
-    attack(s,v,false,'协击 · 风怒')
+ // A stitched formation occupies one selection in a random call. Keep the
+ // slots, not a list of units: replacements inherit the remaining actions.
+ function callTargets(s,source){
+  const targets=new Map()
+  for(const v of live(s)){
+   if(v===source||v.frozen)continue
+   const key=groups[s][v.slot]||v
+   if(!targets.has(key))targets.set(key,v)
+  }
+  return [...targets.values()]
+ }
+ function assist(s,u,v,n,wolf=false,pending=null,parrot=false){
+  if(!v||!live(1-s).length)return
+  const group=groups[s][v.slot]
+  const slots=group?positions.filter(k=>group.has(k)):[v.slot]
+  const frozenAfter=pending||new Set()
+  const eligible=w=>w&&w!==u&&alive(s,w)&&!w.frozen
+  const occupant=k=>group?atSlot(teams[s],k):v
+  for(let round=0;round<n;round++){
+   if(!live(1-s).length||(!parrot&&!alive(s,u)))break
+   const helpers=slots.map(occupant).filter(eligible)
+   if(!helpers.length)break
+   if(!parrot)flash(u,'协击')
+   cooperate(s,u,helpers[0],helpers)
+   for(const slot of slots){
+    if(!live(1-s).length||steps>=240)break
+    const w=occupant(slot)
+    if(!eligible(w))continue
+    const label=parrot?'鹦鹉':'协击'
+    const reason=group?'缝合'+label+' · 第'+(slot+1)+'格':label
+    const twice=(wolf||group)&&w.wind
+    attack(s,w,false,reason)
+    if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒')
+    if(!parrot)frozenAfter.add(w)
    }
-  })
-  if(pending){pending.add(v);return}
-  if(alive(s,v)){
-   freezeUnit(s,v)
+  }
+  if(!pending&&frozenAfter.size){
+   for(const w of frozenAfter)freezeUnit(s,w)
    resolveFreezes()
   }
  }

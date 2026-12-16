@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797390681949"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797391071778"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -487,7 +487,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒", "效果不变"],
 
 ;
 const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
-const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者最终死亡会永久离场，留下可贴附残骸。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，猎豹解冻，猞猁补盾。']
+const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者最终死亡会永久离场，留下可贴附残骸。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，点到缝合部件时整链出击，猎豹解冻，猞猁补盾。']
 accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
 paths.push('浪潮：手牌鱼苗成长9次进化。深渊：每次献祭使场上鱼人永久+1/+1，累计次数强化利维坦。鱼苗和祭品仅由技能产生。')
@@ -1625,9 +1625,8 @@ function duel(p,q,ghost=false){
   }
   if(has(u,47))repeat(u.z,()=>actions.push(()=>{
    if(!live(1-s).length)return
-   const ally=pick(live(s).filter(v=>v!==u&&!v.frozen))
-   if(!ally)return
-   cooperate(s,u,ally);attack(s,ally,false,'鹦鹉')
+   const ally=pick(callTargets(s,u))
+   if(ally)assist(s,u,ally,1,false,null,true)
   }))
  }
  function die(s,u,frame){
@@ -1681,32 +1680,63 @@ function duel(p,q,ghost=false){
    })
   }
  }
- function cooperate(s,u,v){
+ function cooperate(s,u,v,partners=[v]){
   for(const k of [605,905])if(advance(seats[s],k)){
    const n=k===605?3:4
    for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
    note(s,(k===605?'群体意识 · 野兽':'万兽齐心 · 全队')+' 永久 +'+n+'/+'+n)
   }
-  for(let w of skill(s,42)){flash(w,'协同');grow(u,2*w.z);if(v.h>0)grow(v,2*w.z);else buff(v.src,2*w.z);note(s,'群鸣鸟 · 协同双方永久 +'+2*w.z+'/+'+2*w.z)}
+  for(const w of skill(s,42)){
+   flash(w,'协同')
+   for(const member of new Set([u,...partners])){
+    if(member.h>0)grow(member,2*w.z)
+    else buff(member.src,2*w.z)
+   }
+   note(s,'群鸣鸟 · '+(partners.length>1?'发动者和缝合部件':'协同双方')+'永久 +'+2*w.z+'/+'+2*w.z)
+  }
   for(let w of skill(s,50)){flash(w,'协同');
    for(let x of live(s))grow(x,4*w.z)
    note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
   }
  }
- function assist(s,u,v,n,wolf=false,pending=null){
-  if(!alive(s,v)||v.frozen||!live(1-s).length)return
-  repeat(n,()=>{
-   if(!alive(s,v)||v.frozen||!live(1-s).length)return
-   flash(u,'协击');cooperate(s,u,v)
-   const twice=wolf&&v.wind
-   attack(s,v,false,'协击')
-   if(twice&&alive(s,v)&&!v.frozen&&live(1-s).length){
-    attack(s,v,false,'协击 · 风怒')
+ // A stitched formation occupies one selection in a random call. Keep the
+ // slots, not a list of units: replacements inherit the remaining actions.
+ function callTargets(s,source){
+  const targets=new Map()
+  for(const v of live(s)){
+   if(v===source||v.frozen)continue
+   const key=groups[s][v.slot]||v
+   if(!targets.has(key))targets.set(key,v)
+  }
+  return [...targets.values()]
+ }
+ function assist(s,u,v,n,wolf=false,pending=null,parrot=false){
+  if(!v||!live(1-s).length)return
+  const group=groups[s][v.slot]
+  const slots=group?positions.filter(k=>group.has(k)):[v.slot]
+  const frozenAfter=pending||new Set()
+  const eligible=w=>w&&w!==u&&alive(s,w)&&!w.frozen
+  const occupant=k=>group?atSlot(teams[s],k):v
+  for(let round=0;round<n;round++){
+   if(!live(1-s).length||(!parrot&&!alive(s,u)))break
+   const helpers=slots.map(occupant).filter(eligible)
+   if(!helpers.length)break
+   if(!parrot)flash(u,'协击')
+   cooperate(s,u,helpers[0],helpers)
+   for(const slot of slots){
+    if(!live(1-s).length||steps>=240)break
+    const w=occupant(slot)
+    if(!eligible(w))continue
+    const label=parrot?'鹦鹉':'协击'
+    const reason=group?'缝合'+label+' · 第'+(slot+1)+'格':label
+    const twice=(wolf||group)&&w.wind
+    attack(s,w,false,reason)
+    if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒')
+    if(!parrot)frozenAfter.add(w)
    }
-  })
-  if(pending){pending.add(v);return}
-  if(alive(s,v)){
-   freezeUnit(s,v)
+  }
+  if(!pending&&frozenAfter.size){
+   for(const w of frozenAfter)freezeUnit(s,w)
    resolveFreezes()
   }
  }
@@ -3257,7 +3287,7 @@ const gloss={
  复生:'阵亡并结算亡语后，若有空位，以基础攻击力（金色翻倍）和 1 点生命重返战场。本场只能复生一次。',
  嘲讽:'敌人主动攻击时，必须先从有嘲讽的随从中随机选择目标。',
  圣盾:'挡住下一次伤害后消失。这次不会掉血，也不会触发受伤效果。',
- 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。啸月狼指定的协击者也可连击。其他协击和反击不翻倍。',
+ 风怒:'轮到它主动攻击时可连续出手两次，每次重新选择目标并承受反击。第一击后若已离场或被冻结，就没有第二击。啸月狼指定的协击者及整条缝合链出击的风怒部件也可连击。其他协击和反击不翻倍。',
  顺劈:'主动攻击还会伤害目标左右紧邻的格子。空格会阻断顺劈。',
  坚韧:'每次受到的伤害减少 2，至少受到 1 点伤害。',
  冻结:'造成与受到的伤害各减半，下一次正常攻击跳过并解冻。战后清除。',
@@ -3266,7 +3296,7 @@ const gloss={
  脆弱:'战死且没能复生时，这张牌会从你的阵容或手牌永久移除，留下一份残骸。被队友处决也会直接粉碎。出售或熔炼不会留下残骸。',
  残骸:'可贴附给一个友方亡灵的材料，不能独立上阵。普通保留一项、金色两项，从攻击、生命、技能和关键词中抽取。',
  粉碎:'永久移除随从并生成一份残骸。',
- 缝合:'金色巨型须放第一格，之后依次双手顺劈、双躯干风怒、双腿坚韧。开战或战中补齐连续格时成型。换位、召唤和复生均继承所在格的部位，离格失去部位提供的关键词。金色攻血仅开战时结算。部件永久追加亡灵，可兼任下一段头部。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
+ 缝合:'金色巨型须放第一格，之后依次双手顺劈、双躯干风怒、双腿坚韧。开战或战中补齐连续格时成型。换位、召唤和复生均继承所在格的部位，离格失去部位提供的关键词。金色攻血仅开战时结算。部件永久追加亡灵，可兼任下一段头部。野兽召集攻击时整链算一个目标，各部件从左到右出击。整条链由最右存活部件承伤，替其他部件承伤触发一次协同。',
  晶核:'单枚拖到场上友方元素，消耗后永久加上晶核攻血。集齐三枚自动发现一个不高于酒馆星级的元素，攻血取三枚之和。晶核占手牌格，不能上阵或被召唤。',
  进击:'主动攻击时触发，反击不触发。',
  随机关键词:'从圣盾、风怒、坚韧、嘲讽、顺劈、烈毒中随机获得当前没有的效果，招募阶段永久，战斗中仅本场。烈毒权重1，其他各5，消耗后可再次获得。',
@@ -3277,11 +3307,11 @@ const gloss={
  替换:'防守换人时由替补承受攻击。',
  换位:'斥候攻击结算后换人，缩头鱼人在受击前换人。换下者在手牌等待空位。',
  触发:'招募阶段选中场上随从后主动使用，默认每轮一次。',
- 协击:'啸月狼指定最右侧友军，领群狮指定左邻。啸月狼及其协击者结算完风怒再冻结协击者。领群狮的左邻攻击后冻结。不能指定自己或已冻结者，额外攻击不再发动协击。',
+ 协击:'啸月狼指定最右侧友军，领群狮指定左邻。啸月狼及其协击者结算完风怒再冻结协击者。领群狮的左邻攻击后冻结。点到已成型缝合链时，所有可用部件从左到右依次攻击，出手后统一冻结。跳过发动者和已冻结者，不递归发动协击。',
  协防:'领群狮主动攻击时，右邻先冻结，再替它承受本次反击。只保护这一击，算一次援护。',
  援护:'默认保护左邻。金色护幼犬和巨岩象保护两侧。一次伤害只转移一次，不限次数。',
  应援:'其他友军发起攻击时，若攻击力不高于猎隼，本场增加猎隼的攻击力。每只符合条件的猎隼各触发一次协同，反击不触发。',
- 协同作战:'每次应援、协击、鹦鹉驱使攻击或援护触发。应援双方是猎隼和攻击者。协击双方是发动者和攻击者，援护双方是保护者和被保护者。',
+ 协同作战:'每次应援、协击、鹦鹉驱使攻击或援护触发。应援双方是猎隼和攻击者。整条缝合链出击只算一次协击，群鸣鸟强化发动者和参与部件，援护双方是保护者和被保护者。',
  免费刷新:'手动刷新时优先消耗一次，未用完的次数可跨轮保留。',
  开战:'战斗开始、首次正常攻击前触发。',
  回合结束:'招募结束、进入战斗前按左到右的顺序结算。',
