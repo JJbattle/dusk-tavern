@@ -19,7 +19,7 @@ with sync_playwright() as w:
         p.locator('dialog .entry').nth(1).click()
         assert p.evaluate('!m.reserve.length && m.b[1].a===5 && m.b[1].h===4')
         for tier in [1,2,5]:
-            p.evaluate('l=>{start(9);m.l=l;m.market=2;m.heat=1;m.rewards=[900];core(m,3,1);give(m,unit(3));act("deploy",1)}',tier)
+            p.evaluate('l=>{start(9);m.l=l;m.market=2;m.heat=1;m.rewards=[900];core(m,3,1);core(m,1,1);give(m,unit(3));act("deploy",2)}',tier)
             n=2 if tier==1 else 3
             assert p.locator('dialog[open] .cta').count()==n
             assert p.evaluate('new Set(pending.map(v=>v.id)).size')==n

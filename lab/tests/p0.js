@@ -8,12 +8,12 @@ for(const z of [1,2]){
  activate(m,furnace,5,[target])
  assert.equal(m.g,19)
  assert(!m.b.includes(target))
- assert.deepEqual(m.reserve,Array(z).fill({core:true,a:4,h:3}))
+ assert.deepEqual(m.reserve,[{core:true,a:4*z,h:3*z}])
  fresh()
  m.b=[{...unit(15),z},target]
  sell(m,1)
  assert.equal(m.g,20)
- assert.deepEqual(m.reserve,Array(z).fill({core:true,a:4,h:3}))
+ assert.deepEqual(m.reserve,[{core:true,a:4*z,h:3*z}])
  m.reserve=Array.from({length:10},()=>unit(37))
  m.b.push(target,unit(5))
  assert.deepEqual(targets(m,m.b[2],5),[])
@@ -93,7 +93,7 @@ for(const levels of [[1,1],[1,2],[2,1],[2,2]]){
  assert.equal(m.g,20)
  assert.equal(m.trades,1)
  assert.equal(m.free,4) // trader + one recycling event
- assert.deepEqual(m.reserve,Array(Math.max(...levels)).fill({core:true,a:5,h:5}))
+ assert.deepEqual(m.reserve,[{core:true,a:2*Math.max(...levels)+3,h:2*Math.max(...levels)+3}])
  assert.equal(m.coreOffers.length,0)
 }
 fresh()

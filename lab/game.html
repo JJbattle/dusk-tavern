@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797423020092"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797425240513"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -424,9 +424,9 @@ for(let j=0;j<4;j++)for(let x=0;x<480;x++){let y=150+j*39+26*Math.sin(x*.04+j)+9
 const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"],
 [1, "微风精灵", 3, 3, "战吼：本局酒馆元素+1/+1。", "战吼：本局酒馆元素+2/+2。"],
 [2, "流沙商贩", 3, 3, "出售：获得2次免费刷新。", "出售：获得4次免费刷新。"],
-[2, "分流之灵", 3, 2, "战吼：获得2枚1/1晶核。", "战吼：获得2枚2/2晶核。"],
+[2, "分流之灵", 3, 2, "战吼：获得一枚1/1晶核。", "战吼：获得一枚2/2晶核。"],
 [2, "寒晶卫士", 2, 5, "圣盾、嘲讽。受伤时，冻结自身与攻击者。", "圣盾、嘲讽。受伤时，冻结自身与攻击者。"],
-[3, "熔炉之心", 4, 5, "触发（1费）：熔炼一个其他友方元素。", "触发（1费）：熔炼一个其他友方元素，获得两枚晶核。"],
+[3, "熔炉之心", 4, 5, "触发（1费）：熔炼一个其他友方元素。", "触发（1费）：熔炼一个其他友方元素，晶核基础属性翻倍。"],
 [4, "旋流之眼", 3, 5, "主动刷新时，本局酒馆元素+1/+1。", "主动刷新时，本局酒馆元素+2/+2。"],
 [3, "晶石信使", 4, 4, "战吼：获得一个不高于酒馆星级的随机元素。", "战吼：获得两个不高于酒馆星级的随机元素。"],
 [3, "奔流气团", 5, 3, "风怒。攻击时获得一枚2/1晶核。", "风怒。攻击时获得一枚4/2晶核。"],
@@ -436,7 +436,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [4, "镜晶灵", 5, 5, "战吼：选择一个其他友方元素，使其获得酒馆元素增益。", "战吼：选择一个其他友方元素，使其获得双倍酒馆元素增益。"],
 [4, "冰川巨人", 6, 10, "嘲讽。开战：冻结自身。解冻时获得圣盾。", "嘲讽。开战：冻结自身。解冻时获得圣盾。"],
 [5, "日珥君王", 8, 8, "每次购买元素，本局所有元素永久+2/+2。", "每次购买元素，本局所有元素永久+4/+4。"],
-[5, "无尽风暴", 6, 8, "出售元素时，改为熔炼该元素，不获得金币。", "出售元素时，改为将其熔炼为两枚晶核，不获得金币。"],
+[5, "无尽风暴", 6, 8, "出售元素时，改为熔炼该元素，不获得金币。", "出售元素时，改为熔炼该元素，不获得金币。晶核基础属性翻倍。"],
 [5, "群星晶核", 7, 9, "回合结束：所有场上友方元素获得酒馆元素增益。", "回合结束：所有场上友方元素获得两次酒馆元素增益。"],
 [5, "极寒领主", 7, 8, "回合结束：每个冻结商品使自身永久+2/+2。开战：冻结攻击最高的敌军。战斗中每次新冻结随从，自身永久+2/+2。", "回合结束：每个冻结商品使自身永久+2/+2。开战：冻结攻击最高的两个敌军。战斗中每次新冻结随从，自身永久+2/+2。"],
 [1, "碎骨骷髅", 5, 5, "脆弱。", "脆弱。"],
@@ -1011,7 +1011,7 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null,h
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
- if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
+ if(has(u,3))core(p,z,z,b!==p.b)
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
  if(has(u,12)){
   const valid=others.filter(v=>nativeType(v,0)||withSkill(b,9).length)
@@ -1231,10 +1231,21 @@ function attachCore(p,c,v){
  say(p,names[v.id]+' 永久获得 +'+c.a+'/+'+c.h)
  return true
 }
-function smelt(p,u,n){
+function smelt(p,u,z){
  if(prize(p,600))freeRolls(p,'余温回收',2)
  const a=Math.ceil(u.a/2),h=Math.ceil(u.h/2)
- repeat(n,()=>core(p,a,h))
+ core(p,a*z,h*z)
+}
+// Only core fusion discounts the two battlecries that refund fuel.
+function coreChoices(level){
+ const pool=poolTo(level).filter(d=>nativeType(d,0)),out=[]
+ const weight=d=>d.id===3||d.id===7?1:3
+ while(pool.length&&out.length<3){
+  let ticket=R()*pool.reduce((sum,d)=>sum+weight(d),0)
+  const i=pool.findIndex(d=>(ticket-=weight(d))<0)
+  out.push(pool.splice(i,1)[0])
+ }
+ return out
 }
 function core(p,a,h,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
@@ -1245,7 +1256,7 @@ function core(p,a,h,inBattle=false){
  const trio=p.reserve.filter(c=>c.core)
  if(trio.length!==3)return crystal
  p.reserve=p.reserve.filter(c=>!c.core)
- const choices=sample(poolTo(p.l).filter(d=>nativeType(d,0)),3).map(d=>{
+ const choices=coreChoices(p.l).map(d=>{
   const v=unit(d.id)
   v.a=v.h=0
   for(const c of trio)buff(v,c.a,c.h)
@@ -3518,8 +3529,8 @@ const gloss={"战吼": "从手牌打出时触发。",
  "应援": "攻击者本场获得猎隼的攻击力。",
  "协同作战": "协击、实际代为承伤、应援或鹦鹉驱使攻击时触发。",
  "捕猎": "移除指定酒馆随从，永久获得其攻血。",
- "晶核": "生成时获得当时的酒馆元素增益。单枚贴给元素，三枚发现不高于酒馆星级的元素，继承三枚总攻血。",
- "熔炼": "转为晶核，每枚保留一半攻血，向上取整。",
+ "晶核": "生成时获得当时的酒馆元素增益。单枚贴给元素，三枚发现不高于酒馆星级的元素，继承三枚总攻血。晶核发现时，分流之灵和晶石信使的抽取权重为其他牌的1/3。",
+ "熔炼": "转为一枚晶核，攻血减半向上取整。金色熔炼将结果翻倍，再加一次酒馆增益。",
  "酒馆元素增益": "酒馆为当前及后续元素累积的强化，不含日珥君王的全局增益。",
  "免费刷新": "优先消耗免费次数刷新酒馆，可跨轮保留。",
  "登场": "打出、召唤、替换、回归及复生。初始阵容不计。",

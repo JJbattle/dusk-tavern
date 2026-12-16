@@ -327,7 +327,7 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null,h
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
- if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
+ if(has(u,3))core(p,z,z,b!==p.b)
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
  if(has(u,12)){
   const valid=others.filter(v=>nativeType(v,0)||withSkill(b,9).length)
@@ -547,10 +547,21 @@ function attachCore(p,c,v){
  say(p,names[v.id]+' 永久获得 +'+c.a+'/+'+c.h)
  return true
 }
-function smelt(p,u,n){
+function smelt(p,u,z){
  if(prize(p,600))freeRolls(p,'余温回收',2)
  const a=Math.ceil(u.a/2),h=Math.ceil(u.h/2)
- repeat(n,()=>core(p,a,h))
+ core(p,a*z,h*z)
+}
+// Only core fusion discounts the two battlecries that refund fuel.
+function coreChoices(level){
+ const pool=poolTo(level).filter(d=>nativeType(d,0)),out=[]
+ const weight=d=>d.id===3||d.id===7?1:3
+ while(pool.length&&out.length<3){
+  let ticket=R()*pool.reduce((sum,d)=>sum+weight(d),0)
+  const i=pool.findIndex(d=>(ticket-=weight(d))<0)
+  out.push(pool.splice(i,1)[0])
+ }
+ return out
 }
 function core(p,a,h,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
@@ -561,7 +572,7 @@ function core(p,a,h,inBattle=false){
  const trio=p.reserve.filter(c=>c.core)
  if(trio.length!==3)return crystal
  p.reserve=p.reserve.filter(c=>!c.core)
- const choices=sample(poolTo(p.l).filter(d=>nativeType(d,0)),3).map(d=>{
+ const choices=coreChoices(p.l).map(d=>{
   const v=unit(d.id)
   v.a=v.h=0
   for(const c of trio)buff(v,c.a,c.h)
