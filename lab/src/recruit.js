@@ -371,6 +371,7 @@ function gild(p,u,t,place){
   for(let k of ['a','h'])u[k]=Math.max(k==='a'?0:1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
+   inheritTypes(u,v.extraTypes||[])
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
   }
@@ -613,9 +614,10 @@ function shatter(p,u,b,chosen=[],grow=buff){
 function dropBone(p,u,b,chosen=[],grow=buff,shattered=true){
  let options=parts(u),n=Math.max(chosen.length,u.z+(shattered?withSkill(b,29).reduce((s,v)=>s+v.z,0):0))
  let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
- awardBone(p,Object.fromEntries(fields.map(k=>[k,options[k]])),b,grow)
+ awardBone(p,Object.fromEntries(fields.map(k=>[k,options[k]])),b,grow,u)
 }
-function awardBone(p,bone,b,grow){
+function awardBone(p,bone,b,grow,source){
+ bone.种族=permanentTypes(source)
  p.bones.push(bone)
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of linkedTargets(b,sample(b.filter(undead),2)))grow(w,2*v.z)
@@ -623,12 +625,14 @@ function awardBone(p,bone,b,grow){
 function attach(p,i,u){
  if(!u||!canAttach(p,u)||!p.bones[i])return
  const recipients=linkedParts(p.b,u)
- const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[]}=p.bones.splice(i,1)[0]
+ const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[],种族:types=[]}=p.bones.splice(i,1)[0]
  const shield=firstPrize(p,903)
  const doctors=withSkill(p.b,28),kings=withSkill(p.b,35)
  const extra=doctors.reduce((sum,v)=>sum+4*v.z,shield?8:0)
  for(const v of doctors)signal(p,v,'贴附')
  for(const part of recipients){
+  inheritTypes(part,types)
+  imprint(p,part)
   buff(part,a+extra,h+extra)
   if(shield)part.shield=true
   part.skills=[...new Set([...part.skills,...s])]

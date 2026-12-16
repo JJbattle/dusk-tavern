@@ -17,7 +17,14 @@ function unit(id){
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
-const nativeType=(u,t)=>u.t===t||u.id===90&&t<4
+const nativeType=(u,t)=>u.t===t||u.id===90&&t<4||!!u.extraTypes?.includes(t)
+// Only permanent tribes transfer. Neutral is a shop category, not a tribe.
+const permanentTypes=u=>[0,1,2,3].filter(t=>nativeType(u,t)||t===1&&u.undead)
+const tribeLabel=u=>permanentTypes(u).map(t=>tribes[t]).join(' / ')||tribes[u.t]
+function inheritTypes(u,types){
+ const add=types.filter(t=>!nativeType(u,t)&&!(t===1&&u.undead))
+ if(add.length)u.extraTypes=[...(u.extraTypes||[]),...add]
+}
 const undead=u=>nativeType(u,1)||u.undead
 const matches=(p,u,t)=>nativeType(u,t)||t===1&&u.undead||t===0&&withSkill(p.b,9).length>0
 const regular=defs.slice(0,91).map(d=>d.id===55?defs[91]:d)

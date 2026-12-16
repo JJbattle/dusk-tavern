@@ -462,7 +462,7 @@ function duel(p,q,ghost=false){
      const options=parts(dest.src)
      repeat(y.z,()=>{
       const key=pick(Object.keys(options))
-      awardBone(seats[1-side],{[key]:options[key]},linkedLive(1-side),grow)
+      awardBone(seats[1-side],{[key]:options[key]},linkedLive(1-side),grow,dest.src)
      })
      flash(y,'收骸');note(1-side,name(y)+' 击杀'+name(dest)+' · 获得'+y.z+'份残骸')
     }

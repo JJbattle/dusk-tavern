@@ -13,7 +13,7 @@ const gloss={"战吼": "从手牌打出时触发。",
  "开战": "战斗开始时触发。",
  "亡灵被动": "友方亡灵死亡时，其他存活亡灵永久+1攻击。",
  "脆弱": "每次战死留下残骸，无法复生时永久离场。",
- "残骸": "保留原随从的随机属性、技能或关键词，可贴附。普通一项，金色两项。",
+ "残骸": "贴附时额外继承来源的永久种族。属性、技能或关键词随机保留普通一项、金色两项。",
  "粉碎": "永久移除随从，获得残骸。",
  "处决": "消灭友军，触发死亡及脆弱效果。",
  "贴附": "将残骸内容永久赋予目标。",
@@ -82,7 +82,7 @@ function cardDetails(u){
  if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
  const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
- return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribes[u.t]+(u.undead&&u.t!==1?' / 亡灵':'')+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
+ return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
 }
 let tip
 function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
