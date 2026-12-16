@@ -148,7 +148,7 @@ function handSlots(cards=m.reserve,locked=false){
   const action=locked?'aria-disabled="true"':'onclick="inspect(\'reserve\','+idx+')"'
   const state=lockedCard(v)?'🔒 '+(v.unlockRound-round)+'轮':locked&&v?(v.back?'回归中':v.queued?'排队中':''):''
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" ${action}><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved)}<strong>${state||cardName(v)}</strong>${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved)}<strong>${state||cardName(v)}</strong>${v.tripleReward&&v.id===27?'<span class=fryCount>发现×'+(1+(v.extraDiscoveries||0))+'</span>':''}${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -254,7 +254,7 @@ function draw(){
  }
  if(!pending.length&&!m.offer.length&&m.coreOffers.length)pending=m.coreOffers[0]
  if(pending.length){
-  const title=pending===job?.cards?(job.source==='snow'?'雪芯 · 发现元素':(job.source>=600?prizeInfo(job.source)[0]:names[job.source])+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  const title=pending===job?.cards?(job.source==='triple'?'三连发现 · '+pending[0].l+'星':job.source==='snow'?'雪芯 · 发现元素':(job.source>=600?prizeInfo(job.source)[0]:names[job.source])+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
   popup('<h2>'+title+'</h2><p>选择一张随从</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${cardName(u)}</button></div>`).join(''),true)
   return
  }

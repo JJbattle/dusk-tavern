@@ -79,7 +79,7 @@ function cardDetails(u){
  if(u.id===55&&!u.evolved)progress.push('成长 '+(u.fryGrowth||0)+'/9')
  if(has(u,11)&&m?.b.includes(u))progress.push('元素买卖 '+Math.min(6,m.trades)+'/6')
  if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
- if(u.tripleReward)progress.push('首次打出 · 三连发现')
+ if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
  const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
  return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribes[u.t]+(u.undead&&u.t!==1?' / 亡灵':'')+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'

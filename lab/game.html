@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797410538646"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797411417149"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -441,7 +441,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [5, "极寒领主", 7, 8, "回合结束：每个冻结商品使自身永久+2/+2。开战：冻结攻击最高的敌军。战斗中每次新冻结随从，自身永久+2/+2。", "回合结束：每个冻结商品使自身永久+2/+2。开战：冻结攻击最高的两个敌军。战斗中每次新冻结随从，自身永久+2/+2。"],
 [1, "碎骨骷髅", 5, 5, "脆弱。", "脆弱。"],
 [1, "守墓人", 2, 3, "其他友方亡灵死亡时，自身永久+1/+1。", "其他友方亡灵死亡时，自身永久+2/+2。"],
-[2, "小型缝合怪", 3, 4, "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪。", "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪。"],
+[2, "小型缝合怪", 3, 4, "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪，首次打出时发现。", "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪，首次打出时发现。"],
 [2, "断头刽子手", 4, 3, "触发（0费）：处决一个其他友军，自身永久+2/+2。", "触发（0费）：处决一个其他友军，自身永久+4/+4。"],
 [2, "腐朽骑士", 6, 5, "脆弱、圣盾。击杀敌军时，获得其一份残骸。", "脆弱、圣盾。击杀敌军时，获得其两份残骸。"],
 [3, "拾骨者", 4, 5, "获得残骸时，随机两个友方亡灵永久+2/+2。", "获得残骸时，随机两个友方亡灵永久+4/+4。"],
@@ -450,13 +450,13 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [3, "招魂师", 4, 4, "开战：使左邻亡灵获得复生。", "开战：使左右邻亡灵获得复生。"],
 [4, "巨型缝合怪", 5, 8, "与右侧三格缝合，依次赋予风怒、顺劈、坚韧。", "首格起七格缝合。双手顺劈、双躯干风怒、双腿坚韧。开战齐全时全体永久+3/+3。"],
 [4, "缝合博士", 5, 6, "贴附残骸时，目标额外永久+4/+4。", "贴附残骸时，目标额外永久+8/+8。"],
-[4, "碎魂使者", 6, 5, "粉碎时，残骸额外保留一项。", "粉碎时，残骸额外保留两项。"],
+[5, "碎魂使者", 6, 5, "粉碎时，残骸额外保留一项。", "粉碎时，残骸额外保留两项。"],
 [4, "亡骨祭司", 4, 7, "亡灵被动额外触发一次。", "亡灵被动额外触发两次。"],
 [4, "暴走憎恶", 10, 12, "脆弱、烈毒、顺劈。受伤后永久+2攻击。", "脆弱、烈毒、顺劈。受伤后永久+4攻击。"],
 [5, "血肉之主", 8, 8, "触发（1费）：处决一个其他友军，将其攻血随机分配给其余友军两次。", "触发（1费）：处决一个其他友军，将其攻血随机分配给其余友军三次。"],
 [5, "灵魂雕刻师", 6, 8, "触发（1费）：粉碎一个其他友方亡灵，自选一项残骸内容。", "触发（1费）：粉碎一个其他友方亡灵，自选两项残骸内容。"],
 [5, "永夜巫妖", 7, 9, "触发（1费）：恢复一个其他亡灵的主动技能次数，不含同类恢复技能。", "触发（1费）：恢复两个其他亡灵的主动技能次数，不含同类恢复技能。"],
-[5, "万骸之王", 9, 9, "贴附残骸时，随机两个其他友方亡灵额外获得其攻血。", "贴附残骸时，随机四个其他友方亡灵额外获得其攻血。"],
+[4, "万骸之王", 9, 9, "贴附残骸时，随机两个其他友方亡灵额外获得其攻血。", "贴附残骸时，随机四个其他友方亡灵额外获得其攻血。"],
 [1, "护幼犬", 2, 3, "协作：左邻被攻击时，援护它。", "协作：左右邻被攻击时，援护它。"],
 [1, "松果鼠", 2, 2, "战吼：其他友军+1/+2。", "战吼：其他友军+2/+4。"],
 [2, "啸月狼", 3, 3, "协作：进击前，使最右友军协击（自身除外）。", "协作：进击前，使最右友军协击两轮（自身除外）。"],
@@ -1029,11 +1029,17 @@ function arrange(b,reset=false){
  }
  b.sort((x,y)=>x.slot-y.slot)
 }
+function queueTriple(p,count){
+ const pool=tierPool(Math.min(5,p.l+1)).map(d=>d.id)
+ repeat(count,()=>p.payouts.push({key:'triple',pool}))
+}
 function gild(p,u,t,place){
   if(!cpu(p)){
    p.triples.push('金色'+names[u.id]+' · '+place)
    ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
   }
+  // A plain giant can still carry the discovery earned by three small stitchers.
+  if(u.id===27)u.extraDiscoveries=[...t,u].filter(v=>v.tripleReward).length
   u.z=2;u.tripleReward=true
   if(u.id===55){
    u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
@@ -1067,15 +1073,19 @@ function mergeOwned(p){
    const giant=acquire(p,unit(27))
    giant.tripleReward=true
    if(!cpu(p)){
-    p.triples.push(names[27])
+    p.triples.push(names[27]+' · 打出时发现')
     p.tripleFx.push({id:27,name:names[27],tier:4,plain:true,cards:trio.map(v=>({id:20,tier:2,name:names[20]}))})
    }
    if(inHand)p.reserve.push(giant)
-   else{giant.slot=slot;p.b.push(giant);arrange(p.b)}
+   else{giant.tripleReward=false;queueTriple(p,1);giant.slot=slot;p.b.push(giant);arrange(p.b)}
    if(p===m)sel=null
    return mergeOwned(p)
   }
   gild(p,u,pair,inHand?'已入手':'已上阵')
+  if(!inHand&&u.id===27){
+   queueTriple(p,1+(u.extraDiscoveries||0))
+   u.tripleReward=false;u.extraDiscoveries=0
+  }
   delete u.slot
   if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
@@ -1100,6 +1110,11 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
+ if(u.extraDiscoveries){
+  queueTriple(p,u.extraDiscoveries)
+  u.extraDiscoveries=0
+  deliver(p)
+ }
  fishEnter(p,u)
  if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
@@ -2165,8 +2180,11 @@ function useSkills(p){
   if(![41,24,34,63,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
+ // A linked group receives one copy per member, even if the king is elsewhere.
+ const linkBones=p.focus===1&&difficulty!==1&&p.bones.length
+ if(linkBones)arrange(p.b)
  while(p.bones.length){
-  let v=sortBy(p.b.filter(v=>canAttach(p,v)),u=>score(u)+(has(u,35)?100:0)-(u.fragile?50:0))[0]
+  let v=sortBy(p.b.filter(v=>canAttach(p,v)),u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }
@@ -3246,7 +3264,7 @@ function handSlots(cards=m.reserve,locked=false){
   const action=locked?'aria-disabled="true"':'onclick="inspect(\'reserve\','+idx+')"'
   const state=lockedCard(v)?'🔒 '+(v.unlockRound-round)+'轮':locked&&v?(v.back?'回归中':v.queued?'排队中':''):''
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" ${action}><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved)}<strong>${state||cardName(v)}</strong>${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved)}<strong>${state||cardName(v)}</strong>${v.tripleReward&&v.id===27?'<span class=fryCount>发现×'+(1+(v.extraDiscoveries||0))+'</span>':''}${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -3352,7 +3370,7 @@ function draw(){
  }
  if(!pending.length&&!m.offer.length&&m.coreOffers.length)pending=m.coreOffers[0]
  if(pending.length){
-  const title=pending===job?.cards?(job.source==='snow'?'雪芯 · 发现元素':(job.source>=600?prizeInfo(job.source)[0]:names[job.source])+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
+  const title=pending===job?.cards?(job.source==='triple'?'三连发现 · '+pending[0].l+'星':job.source==='snow'?'雪芯 · 发现元素':(job.source>=600?prizeInfo(job.source)[0]:names[job.source])+' · 发现'):pending===m.coreOffers[0]?'晶核发现 · '+pending[0].a+'/'+pending[0].h:m.wakeLeft?'眠月苏醒 · 三星发现 '+(3-m.wakeLeft)+'/2':pendingGold?'三连发现 · '+pending[0].l+'星':'出锅'
   popup('<h2>'+title+'</h2><p>选择一张随从</p>'+pending.map((u,j)=>`<div class=entry>${entry(u,false)}<button class=cta onclick="discover(${j})">选择${cardName(u)}</button></div>`).join(''),true)
   return
  }
@@ -3559,7 +3577,7 @@ function cardDetails(u){
  if(u.id===55&&!u.evolved)progress.push('成长 '+(u.fryGrowth||0)+'/9')
  if(has(u,11)&&m?.b.includes(u))progress.push('元素买卖 '+Math.min(6,m.trades)+'/6')
  if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
- if(u.tripleReward)progress.push('首次打出 · 三连发现')
+ if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
  const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
  return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribes[u.t]+(u.undead&&u.t!==1?' / 亡灵':'')+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'

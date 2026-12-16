@@ -352,11 +352,17 @@ function arrange(b,reset=false){
  }
  b.sort((x,y)=>x.slot-y.slot)
 }
+function queueTriple(p,count){
+ const pool=tierPool(Math.min(5,p.l+1)).map(d=>d.id)
+ repeat(count,()=>p.payouts.push({key:'triple',pool}))
+}
 function gild(p,u,t,place){
   if(!cpu(p)){
    p.triples.push('金色'+names[u.id]+' · '+place)
    ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
   }
+  // A plain giant can still carry the discovery earned by three small stitchers.
+  if(u.id===27)u.extraDiscoveries=[...t,u].filter(v=>v.tripleReward).length
   u.z=2;u.tripleReward=true
   if(u.id===55){
    u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
@@ -390,15 +396,19 @@ function mergeOwned(p){
    const giant=acquire(p,unit(27))
    giant.tripleReward=true
    if(!cpu(p)){
-    p.triples.push(names[27])
+    p.triples.push(names[27]+' · 打出时发现')
     p.tripleFx.push({id:27,name:names[27],tier:4,plain:true,cards:trio.map(v=>({id:20,tier:2,name:names[20]}))})
    }
    if(inHand)p.reserve.push(giant)
-   else{giant.slot=slot;p.b.push(giant);arrange(p.b)}
+   else{giant.tripleReward=false;queueTriple(p,1);giant.slot=slot;p.b.push(giant);arrange(p.b)}
    if(p===m)sel=null
    return mergeOwned(p)
   }
   gild(p,u,pair,inHand?'已入手':'已上阵')
+  if(!inHand&&u.id===27){
+   queueTriple(p,1+(u.extraDiscoveries||0))
+   u.tripleReward=false;u.extraDiscoveries=0
+  }
   delete u.slot
   if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
@@ -423,6 +433,11 @@ function add(p,u,played=true,slot){
  if(played)finishPlay(p,u)
 }
 function finishPlay(p,u){
+ if(u.extraDiscoveries){
+  queueTriple(p,u.extraDiscoveries)
+  u.extraDiscoveries=0
+  deliver(p)
+ }
  fishEnter(p,u)
  if(hasCry(u))signal(p,u,'战吼')
  tribePlay(p,u);battlecry(p,u)
