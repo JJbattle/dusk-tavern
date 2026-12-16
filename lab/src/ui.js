@@ -182,8 +182,9 @@ function previewStitch(board){
   const role=join?'接点':parts[0].part
   const effects=[...new Set(parts.filter(e=>e.key).map(e=>keys[e.key]))]
   const effect=effects.join('·')||(short?'越界':ready?'成型':'待补')
-  const status=short?'左移':entries.length>active.length&&join?'待补':tail?'先承伤':join?'连缝':effects.length?'亡灵':'缝合'
-  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.slot+e.roles.length>7?'右侧空间不足':'战中补齐也生效')+(e.key?'，永久追加亡灵，在格时获得'+keys[e.key]:'')+(e.bonus?'，开战齐全时永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
+  const misplaced=entries.some(e=>e.roles.length===7&&e.slot!==0)
+  const status=misplaced?'移至1格':short?'左移':entries.length>active.length&&join?'待补':tail?'先承伤':join?'连缝':effects.length?'亡灵':'缝合'
+  const tip=entries.map(e=>e.part+' · '+(e.ready?'开战生效':e.roles.length===7&&e.slot!==0?'金色巨型缝合怪必须放在第一格':e.slot+e.roles.length>7?'右侧空间不足':'战中补齐也生效')+(e.key?'，永久追加亡灵，在格时获得'+keys[e.key]:'')+(e.bonus?'，开战齐全时永久 +'+e.bonus+'/+'+e.bonus:'')).join(' / ')
   labels[k]=`<span class="stitchTag ${ready?'linked':'waiting'}" title="${tip}"><span>${role}<span class="stitchEffect">${effect}</span></span><span>${status}${bonus&&!short?'<span class=stitchBonus> +'+bonus+'/+'+bonus+'</span>':''}</span></span>`
  })
  const row=app.querySelector('.board')

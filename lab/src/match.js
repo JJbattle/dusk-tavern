@@ -233,6 +233,9 @@ function bot(p){
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
+ // A golden giant needs all seven slots, ahead of any shorter stitchers.
+ const giant=p.b.findIndex(goldenGiant)
+ if(giant>0)p.b.unshift(...p.b.splice(giant,1))
  arrange(p.b,true)
 }
 function start(hero){

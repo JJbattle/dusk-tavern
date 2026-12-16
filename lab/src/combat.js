@@ -1,5 +1,7 @@
 // Complete segments sharing a member form one chain, in opening slot order.
 const stitchRoles=[['头部',null],['躯干','wind'],['手臂','cleave'],['腿部','tough']]
+const goldStitchRoles=[0,2,2,1,1,3,3].map(i=>stitchRoles[i])
+const goldenGiant=u=>u.z===2&&has(u,27)
 function stitchPlan(board){
  const plans=[]
  let chain=[]
@@ -8,9 +10,9 @@ function stitchPlan(board){
   if(!head)continue
   const size=has(head,27)?4:has(head,20)?2:0
   if(!size)continue
-  const roles=size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
+  const roles=goldenGiant(head)?goldStitchRoles:size===4?stitchRoles:[stitchRoles[0],stitchRoles[3]]
   const parts=roles.map((_,j)=>atSlot(board,slot+j))
-  const ready=parts.every(Boolean)
+  const ready=slot+roles.length<=positions.length&&parts.every(Boolean)
   if(ready){
    if(!chain.includes(head))chain=[]
    for(const part of parts)if(!chain.includes(part))chain.push(part)
@@ -114,7 +116,7 @@ function duel(p,q,ghost=false){
     fitPart(s,w,roles[j],false)
     if(!guest&&bonus)grow(w,bonus)
    })
-   note(s,name(members[0])+(guest?' 补齐缝合 ':' 缝合 ')+members.map(name).join(' → '))
+   note(s,(roles.length===7?'金色巨型缝合怪 · 七格':name(members[0]))+(guest?' 补齐缝合 ':' 缝合 ')+members.map(name).join(' → '))
   }
  }
  // React only to a new freeze. Finish the current damage packet before a counterattack.

@@ -5,8 +5,17 @@ with sync_playwright() as w:
     for width in [390,320,1280]:
         p=b.new_page(viewport=dict(width=width,height=960))
         p.set_content((Path(__file__).resolve().parents[1]/'game.html').read_text())
-        p.evaluate('''()=>{start(9);m.b=[27,1,8,43,20,2].map(unit);m.b[0].z=2;draw()}''')
+        p.evaluate('''()=>{start(9);m.b=[27,1,8,43,20,2].map(unit);draw()}''')
         row=p.locator('.board')
+        p.evaluate("m.b=[27,1,2,3,37,40,7].map(unit);m.b[0].z=2;draw()")
+        assert row.locator('.linked').count()==7
+        assert row.locator('.stitchEffect').all_text_contents()==['成型','顺劈','顺劈','风怒','风怒','坚韧','坚韧']
+        assert row.locator('.stitchBonus').count()==7
+        assert '先承伤' in row.locator('[data-slot="6"]').inner_text()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.evaluate('moveBoard(m.b[0],1);draw()')
+        assert '移至1格' in row.inner_text() and row.locator('.linked').count()==0
+        p.evaluate("m.b=[27,1,8,43,20,2].map(unit);draw()")
         assert row.locator('.linked').count()==6
         assert p.evaluate('!m.b[1].wind&&!m.b[2].cleave&&!m.b[3].tough')
         row.screenshot(path=f'/tmp/stitch{width}.png')

@@ -6,9 +6,8 @@ function battle(board,hand,enemy){
 const striker=(a=5,h=10)=>({...unit(1),a,h})
 // Target the replacement immediately, before fill and before the next natural attack.
 for(const [slot,key] of [[1,'wind'],[2,'cleave'],[3,'tough']]){
- const board=[27,1,1,1].map(unit)
+ const board=[unit(27),unit(1),unit(1),striker(3,6)]
  board[slot]={...unit(57),guard:true}
- board[0].z=2
  const guest=unit(58)
  const r=battle(board,[guest],Array.from({length:4},()=>striker()))
  const f=r.frames[0],v=atSlot(f[0],slot)
@@ -28,7 +27,7 @@ assert.equal(r.frames[1][0][1].id,60)
 assert(r.frames[1][0][1].tough&&r.frames[1][0][1].covered)
 assert.equal(r.frames[1].hits[1].label,'−3')
 // A previously incomplete segment can activate when a fry fills the gap.
-r=battle([{...unit(27),z:2,slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[{...unit(55),evolved:true}],[])
+r=battle([{...unit(27),slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[{...unit(55),evolved:true}],[])
 const line=r.frames.at(-1)[0]
 assert(line[1].wind&&line[2].cleave&&line[3].tough)
 assert.equal(line[0].a,5)
@@ -51,3 +50,41 @@ assert(r.intro.some(x=>x.includes('补齐缝合')))
 assert(r.frames[0][0][2].wind&&r.frames[0][0][4].tough)
 assert.equal(r.frames[0].hits[0].index,5)
 assert.equal(r.frames[0].notes.filter(x=>x.includes('缝合协同')).length,1)
+
+// Golden giant: seven slots in fixed order. A gap or a misplaced head cannot grant a partial bonus.
+const giantBoard=()=>[27,1,2,3,37,40,7].map((id,slot)=>({...unit(id),slot,z:slot?1:2}))
+const roles=['cleave','cleave','wind','wind','tough','tough']
+const whole=giantBoard()
+r=battle(whole,[],[])
+assert(roles.every((key,i)=>r.frames.at(-1)[0][i+1][key]))
+for(const w of whole){
+ assert.equal(w.a,defs[w.id].a+3)
+ assert.equal(w.h,defs[w.id].h+3)
+ assert(undead(w)&&!w.wind&&!w.cleave&&!w.tough)
+}
+const wrong=giantBoard()
+wrong[0].slot=1;wrong[1].slot=0
+r=battle(wrong,[],[])
+assert(!r.intro.some(s=>s.includes('缝合')))
+assert(wrong.every(w=>w.a===defs[w.id].a))
+for(let slot=1;slot<7;slot++){
+ const partial=giantBoard().filter(v=>v.slot!==slot)
+ r=battle(partial,[],[])
+ assert(partial.every(w=>w.a===defs[w.id].a&&!w.undead))
+ const substitute={...unit(55),evolved:true}
+ r=battle(partial,[substitute],[])
+ assert(roles.every((key,i)=>r.frames.at(-1)[0][i+1][key]))
+ assert(substitute.undead&&substitute.a===1)
+ assert(partial.every(w=>w.a===defs[w.id].a))
+}
+r=battle(giantBoard(),[],[striker(100,1000)])
+assert.deepEqual(r.frames.slice(0,-1).map(f=>f.hits.find(h=>h.side===0).index),[6,5,4,3,2,1,0])
+const swapBoard=giantBoard()
+swapBoard[1]={...unit(57),slot:1,guard:true}
+const sub=unit(58)
+r=battle(swapBoard,[sub],Array.from({length:7},()=>striker()))
+assert(r.frames[0][0][1].cleave&&sub.undead&&!sub.cleave)
+assert.equal(r.frames[0][0][1].a,defs[58].a)
+assert.equal(r.frames[0].hits[1].index,6)
+assert.equal(r.frames[0].notes.filter(x=>x.includes('缝合协同')).length,1)
+console.log('golden giant seven-slot stitch passed')

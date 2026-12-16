@@ -82,9 +82,9 @@ duelCase([once],[unit(1)])
 assert.deepEqual([once.a,once.h],[6,4])
 console.log('thunder beast growth ok')
 const head={...unit(27),z:2}
-const group=duelCase([head,unit(1),unit(2),unit(3),unit(20),unit(1)],[]).frames.at(-1)[0]
-assert(group[1].wind&&group[2].cleave&&group[3].tough&&group[5].tough)
+const group=duelCase([head,unit(1),unit(2),unit(3),unit(37),unit(40),unit(7)],[]).frames.at(-1)[0]
+assert(group[1].cleave&&group[2].cleave&&group[3].wind&&group[4].wind&&group[5].tough&&group[6].tough)
 assert.equal(group[1].a,defs[1].a+3)
-assert(m.b[1].undead&&!m.b[1].wind)
-assert.equal(group[5].a,defs[1].a)
+assert(m.b[1].undead&&!m.b[1].cleave)
+assert.equal(group[5].a,defs[40].a+3)
 console.log('stitch groups ok')

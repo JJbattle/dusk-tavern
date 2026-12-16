@@ -27,4 +27,4 @@ const price=u=>u.id===91?2:3
 const cardName=u=>u.evolved?"鱼人侠":names[u.id]
 const tierPool=l=>regular.filter(d=>d.l===l)
 const poolTo=l=>regular.filter(d=>d.l<=l)
-const textFor=u=>u.evolved?'鱼人侠 · 已进化。战斗出现空位时自动登场。可继续接受其他随从强化。':(u.id===55?'成长 '+(u.fryGrowth||0)+'/9 · ':'')+u.skills.map(id=>(id===u.id?'':names[id]+' · ')+defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':'')).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]&&!u.skills.some(id=>defs[id].normal.includes(keys[k])&&id!==27&&id!==26&&id!==44&&id!==49&&id!==13)).map(k=>' '+keys[k]).join('')
+const textFor=u=>u.evolved?'鱼人侠 · 已进化。战斗出现空位时自动登场。可继续接受其他随从强化。':(u.id===55?'成长 '+(u.fryGrowth||0)+'/9 · ':'')+u.skills.map(id=>(id===u.id?'':names[id]+' · ')+(u.z===2&&id===27?defs[id].gold:defs[id].normal+(u.z===2?'（金色变化 '+defs[id].gold+'）':''))).join(' ')+(u.undead?' 亡灵':'')+Object.keys(keys).filter(k=>u[k]&&!u.skills.some(id=>defs[id].normal.includes(keys[k])&&id!==27&&id!==26&&id!==44&&id!==49&&id!==13)).map(k=>' '+keys[k]).join('')
