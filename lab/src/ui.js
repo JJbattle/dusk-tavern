@@ -280,7 +280,7 @@ function options(title,items,label,n,done,selected=[]){
  popup('<h3>'+title+' · 已选 '+selected.length+'/'+Math.min(items.length,n)+'</h3>'+items.map((x,i)=>selected.includes(x)?'':'<button class=entry onclick="takeOption('+i+')">'+label(x)+'</button>').join('')+(selected.length?'<button onclick="takeOption(-1)">完成选择</button>':''))
 }
 function boneMenu(i){
- options('贴附 '+boneText(m.bones[i]),m.b.filter(undead),x=>entry(x,false),1,([x])=>{attach(m,i,x);draw()})
+ options('贴附 '+boneText(m.bones[i]),m.b.filter(v=>canAttach(m,v)),x=>{const parts=linkedParts(m.b,x);return (parts.length>1?'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格':'单体')+entry(x,false)},1,([x])=>{attach(m,i,x);draw()})
 }
 function ability(id){
  const u=m.b[sel]

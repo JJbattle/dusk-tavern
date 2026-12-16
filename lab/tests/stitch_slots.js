@@ -36,6 +36,8 @@ assert(r.intro.some(x=>x.includes('补齐缝合')))
 r=battle([unit(27),unit(1),{...unit(56),wind:true},striker(1,90)],[unit(60)],[striker(1,60)])
 const f=r.frames.find(f=>atSlot(f[0],2)?.id===60)
 assert(f&&atSlot(f[0],2).cleave)
+assert.equal(atSlot(f[0],0).a,defs[27].a+2)
+assert.equal(atSlot(f[0],2).a,defs[60].a+2)
 const movedScout=atSlot(f[0],4)
 assert(movedScout.wind&&!movedScout.cleave)
 // Rebirth in a linked segment preserves the role without a second gold payment.

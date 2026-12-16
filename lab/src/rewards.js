@@ -68,7 +68,7 @@ function questCards(p,k){
 }
 const preyTable=[null,['林间野兔',3,3],['山地羚羊',6,4],['厚皮野猪',4,10],['荒原巨鹿',10,10],['远古猛犸',12,18]]
 function huntPrey(p,hunter,label,a,h){
- buff(hunter,a,h)
+ shareBuff(p.b,hunter,a,h)
  signal(p,hunter,'捕猎')
  advance(p,604)
  const parts=[]

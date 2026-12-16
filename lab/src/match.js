@@ -81,7 +81,7 @@ function useSkills(p){
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
  while(p.bones.length){
-  let v=sortBy(p.b.filter(undead),u=>score(u)+(has(u,35)?100:0)-(u.fragile?50:0))[0]
+  let v=sortBy(p.b.filter(v=>canAttach(p,v)),u=>score(u)+(has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }

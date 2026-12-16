@@ -5,6 +5,11 @@ with sync_playwright() as w:
     for width in [390,320,1280]:
         p=b.new_page(viewport=dict(width=width,height=960))
         p.set_content((Path(__file__).resolve().parents[1]/'game.html').read_text())
+        p.evaluate("()=>{start(9);m.b=[20,1].map(unit);m.bones=[{攻击:5}];draw();boneMenu(0)}")
+        entries=p.locator('dialog[open] button.entry')
+        assert entries.count()==2 and '缝合共享' in entries.last.inner_text()
+        entries.last.click()
+        assert p.evaluate("!m.bones.length&&m.b.every(v=>v.a===defs[v.id].a+5)")
         p.evaluate('''()=>{start(9);m.b=[27,1,8,43,20,2].map(unit);draw()}''')
         row=p.locator('.board')
         p.evaluate("m.b=[27,1,2,3,37,40,7].map(unit);m.b[0].z=2;draw()")

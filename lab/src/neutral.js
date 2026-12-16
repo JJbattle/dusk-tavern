@@ -36,9 +36,10 @@ function setKey(v,k,on=true){
 }
 function neutralTarget(p,id,v,mode,b=p.b,put=x=>give(p,x),grow=buff){
  if(!b.includes(v))return
- switch(id){
+ const hadGuard=!!v.guard
+ const recipients=id===79||id===87?[v]:linkedParts(b,v)
+ for(const v of recipients)switch(id){
  case 72:{
-  const hadGuard=!!v.guard
   setKey(v,'guard',!hadGuard)
   grow(v,hadGuard?2:0,hadGuard?0:2)
   break
@@ -79,24 +80,25 @@ function neutralCry(p,u,id,b,put,grow){
   const k=pick(combatKeys(left).filter(k=>!right[k]))
   if(!k)return
   if(id===78)setKey(left,k,false)
-  setKey(right,k)
+  for(const w of linkedParts(b,right))setKey(w,k)
   say(p,names[right.id]+' 获得'+keys[k])
   break
  }
  case 83:neutralDiscover(p,id,left?neutralPool(p,left,right?.l??4):tierPool(right?.l??4).filter(d=>d.t===4),put);break
- case 84:for(const v of [left,right])if(v){setKey(v,'shield');grow(v,4)}break
+ case 84:for(const v of linkedTargets(b,[left,right])){setKey(v,'shield');grow(v,4)}break
  case 85:{
   const from=pick(others.filter(v=>combatKeys(v).some(k=>others.some(w=>w!==v&&!w[k]))))
   if(!from)return
   const to=pick(others.filter(w=>w!==from&&combatKeys(from).some(k=>!w[k])))
-  for(const k of combatKeys(from))setKey(to,k)
+  for(const w of linkedParts(b,to))for(const k of combatKeys(from))setKey(w,k)
   say(p,names[to.id]+' 复制了'+names[from.id]+'的关键词。')
   break
  }
  case 88:for(const v of others)grow(v,6+3*combatKeys(v).length);break
  case 89:
-  if(left){setKey(left,'shield');grow(left,8)}
-  if(right){setKey(right,'wind');grow(right,8)}
+  for(const w of linkedParts(b,left))setKey(w,'shield')
+  for(const w of linkedParts(b,right))setKey(w,'wind')
+  for(const w of linkedTargets(b,[left,right]))grow(w,8)
   break
  }
 }

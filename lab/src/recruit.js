@@ -200,12 +200,12 @@ function sell(p,i){
 }
 function cast(p,u){
  if(!u||p.g<1||p.casts>=2)return
- spend(p,1);p.casts++;buff(u,1)
+ spend(p,1);p.casts++;shareBuff(p.b,u,1)
 }
 function stars(p){
  if(p.hero!==2||p.used||!p.b.length||p.g<2)return
  p.used=true;spend(p,2)
- for(let i=0;i<p.charges;i++)buff(pick(p.b),1)
+ for(let i=0;i<p.charges;i++)shareBuff(p.b,pick(p.b),1)
 }
 function evolveFry(v){
  v.evolved=true;v.wind=true;v.shield=true
@@ -234,7 +234,7 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
   }
  }
  for(const v of b)if(v!==u){
-  if(has(v,58)){flash(v,'登场');grow(u,v.z)}
+  if(has(v,58)){flash(v,'登场');shareBuff(b,u,v.z,v.z,grow)}
   if(has(v,62)){
    for(const w of hand)if(nativeType(w,3))grow(w,v.z)
    if(hand.some(w=>nativeType(w,3)))flash(v,'登场')
@@ -244,6 +244,7 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
    for(const w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
   }
   if(has(v,65))drum(u,v.z,k=>{
+   for(const w of linkedParts(b,u))w[k]=true
    flash(v,'赋予'+keys[k]);log('鱼群鼓手 · '+cardName(u)+' 获得'+keys[k])
   })
  }
@@ -300,7 +301,10 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null){
  if(has(u,1))heatUp(p,z)
  if(has(u,3))repeat(2,()=>core(p,z,z,b!==p.b))
  if(has(u,7))repeat(z,()=>giveCard(element(p.l)))
- if(has(u,12))grow(pick(others.filter(v=>nativeType(v,0)||withSkill(b,9).length)),Math.ceil((p.market+p.heat)*z/2))
+ if(has(u,12)){
+  const n=Math.ceil((p.market+p.heat)*z/2)
+  shareBuff(b,pick(others.filter(v=>nativeType(v,0)||withSkill(b,9).length)),n,n,grow)
+ }
  if(has(u,37))for(let v of others)grow(v,z,2*z)
  if(has(u,40))for(let v of others)if(nativeType(v,2))grow(v,2*z)
  if(has(u,51))grow(u,0,((adjacent(b,u,-1)?.h||0)+(adjacent(b,u,1)?.h||0))*z)
@@ -473,7 +477,7 @@ const handFull=p=>p.reserve.length+p.coreOffers.length+p.prompts.filter(j=>j.car
 function attachCore(p,c,v){
  if(!c?.core||!p.reserve.includes(c)||!p.b.includes(v)||!isElement(p,v))return false
  p.reserve.splice(p.reserve.indexOf(c),1)
- buff(v,c.a,c.h)
+ shareBuff(p.b,v,c.a,c.h)
  say(p,names[v.id]+' 永久获得 +'+c.a+'/+'+c.h)
  return true
 }
@@ -503,10 +507,10 @@ function closeShop(p){
   }
  }
  const crystal=withSkill(p.b,16).sort((a,b)=>b.z-a.z)[0]
- if(prize(p,603))buff(p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
+ if(prize(p,603))shareBuff(p.b,p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
  if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
 
- if(prize(p,910))buff(p.b.at(-1),6)
+ if(prize(p,910))shareBuff(p.b,p.b.at(-1),6)
  for(let u of p.b){
   if(has(u,11))heatUp(p,(p.trades>=6?4:1)*u.z)
   if(u===crystal)repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
@@ -538,16 +542,28 @@ function shatter(p,u,b,chosen=[],grow=buff){
 function awardBone(p,bone,b,grow){
  p.bones.push(bone)
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
- for(let v of withSkill(b,23))for(let w of sample(b.filter(undead),2))grow(w,2*v.z)
+ for(let v of withSkill(b,23))for(let w of linkedTargets(b,sample(b.filter(undead),2)))grow(w,2*v.z)
 }
 function attach(p,i,u){
- if(!u||!undead(u)||!p.bones[i])return
+ if(!u||!canAttach(p,u)||!p.bones[i])return
+ const recipients=linkedParts(p.b,u)
  const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[]}=p.bones.splice(i,1)[0]
- if(firstPrize(p,903)){buff(u,8);u.shield=true}
- buff(u,a,h);u.skills=[...new Set([...u.skills,...s])]
- for(let k of f)u[k]=true
- for(let v of withSkill(p.b,28)){signal(p,v,'贴附');buff(u,4*v.z)}
- for(let v of withSkill(p.b,35))all(sample(p.b.filter(w=>w!==u&&undead(w)),2*v.z),a,h)
+ const shield=firstPrize(p,903)
+ const doctors=withSkill(p.b,28),kings=withSkill(p.b,35)
+ const extra=doctors.reduce((sum,v)=>sum+4*v.z,shield?8:0)
+ for(const v of doctors)signal(p,v,'贴附')
+ for(const part of recipients){
+  buff(part,a+extra,h+extra)
+  if(shield)part.shield=true
+  part.skills=[...new Set([...part.skills,...s])]
+  for(const k of f)part[k]=true
+  signal(p,part,'残骸')
+ }
+ for(const king of kings){
+  const other=p.b.filter(w=>!recipients.includes(w)&&undead(w))
+  all(linkedTargets(p.b,sample(other,2*king.z)),a,h)
+ }
+ if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
 }
 const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,58:0,63:1,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
@@ -596,7 +612,7 @@ function activate(p,u,id,list,opts=[]){
   return
  }
  if(id===24||id===34){
-  if(id===24){v.fragile=true;if(z===2)v.reborn=true}
+  if(id===24){v.fragile=true;if(z===2)for(const w of linkedParts(p.b,v))w.reborn=true}
   else for(let w of list.slice(0,z))w.used=w.used.filter(k=>k===34)
   return
  }
