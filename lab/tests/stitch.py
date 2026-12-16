@@ -41,7 +41,7 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.evaluate("""()=>{
           m.b=[20,20,27,42,50,3].map(unit);draw()
-          foe.b=[{...unit(1),a:100,h:1000}]
+          R=()=>0;foe.b=Array.from({length:6},()=>({...unit(1),a:100,h:1000}))
         }""")
         assert row.locator('.linked').count()==6
         assert row.inner_text().count('接点')==2

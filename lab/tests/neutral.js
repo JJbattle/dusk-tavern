@@ -4,12 +4,16 @@ assert.deepEqual([1,2,3,4,5].map(l=>tierPool(l).filter(v=>v.t===4).length),[3,4,
 for(let l=1;l<=5;l++){
  m.l=l;stock(m)
  assert.equal(m.shop.length,[0,4,5,5,6,6][l])
- assert.equal(m.shop.filter(u=>u.t===4).length,1)
- const v=m.shop.shift();stock(m,true)
- assert.equal(m.shop.filter(u=>u.t===4).length,1)
- assert(!m.shop.includes(v))
- m.shop=m.shop.filter(u=>u.t!==4);stock(m,true)
- assert.equal(m.shop.filter(u=>u.t===4).length,1)
+ assert(m.shop.every(u=>u.t!==4))
+ const kept=m.shop.slice(2)
+ m.shop=kept.slice()
+ R=()=>.99999
+ stock(m,true)
+ assert.deepEqual(m.shop.slice(0,kept.length),kept)
+ assert.equal(m.shop.filter(u=>u.t===4).length,2)
+ stock(m)
+ assert(m.shop.every(u=>u.t===4))
+ R=()=>0
 }
 function playTool(id,left=1,right=55){
  start(9)

@@ -15,7 +15,7 @@ function chain(shareType){
  const before=m.b.map(v=>v.a)
  duel(m,foe)
  assert.equal(m.progress[605],1)
- assert.deepEqual(m.b.map((v,i)=>v.a-before[i]),Array(7).fill(24))
+ assert.deepEqual(m.b.map((v,i)=>v.a-before[i]),[24,...Array(6).fill(144)])
 }
 chain(false);chain(true)
 autoSim=true;start(9)

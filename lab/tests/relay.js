@@ -63,7 +63,7 @@ assert.equal(d.win,1);assert.equal(rushes(d).length,1)
 d=duelWith([unit(70)],[unit(1)],[foeCard(99,15)])
 assert.equal(d.win,1);assert.equal(rushes(d).length,0)
 // The vacated leg grants Tough before retaliation.
-d=duelWith([unit(20),unit(70)],[unit(69)],[foeCard(9,10)])
+d=duelWith([{...unit(20),h:30},unit(70)],[unit(69)],[foeCard(9,10)])
 assert(rushes(d)[0].tough&&rushes(d)[0].undead)
 assert.equal(rushes(d)[0].h,1)
 // Upstream attacks once more, then returns. The next fish can enter.

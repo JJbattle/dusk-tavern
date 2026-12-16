@@ -22,10 +22,10 @@ for(const [slot,key] of [[1,'wind'],[2,'cleave'],[3,'tough']]){
  assert(returned.undead&&!returned[key])
 }
 // Deathrattle summons a replacement in the same leg. It must take the next hit.
-let r=battle([unit(20),unit(54)],[unit(60)],[striker(5,90)])
+let r=battle([{...unit(20),h:50},unit(54)],[unit(60)],[striker(5,90),striker(5,90)])
 assert.equal(r.frames[1][0][1].id,60)
-assert(r.frames[1][0][1].tough&&r.frames[1][0][1].covered)
-assert.equal(r.frames[1].hits[1].label,'−3')
+assert(r.frames[1][0][1].tough&&r.frames[2][0][1].covered)
+assert.equal(r.frames[2].hits[1].label,'−3')
 // A previously incomplete segment can activate when a fry fills the gap.
 r=battle([{...unit(27),slot:0},{...unit(1),slot:2},{...unit(1),slot:3}],[{...unit(55),evolved:true}],[])
 const line=r.frames.at(-1)[0]
@@ -42,15 +42,15 @@ const movedScout=atSlot(f[0],4)
 assert(movedScout.wind&&!movedScout.cleave)
 // Rebirth in a linked segment preserves the role without a second gold payment.
 const leg={...unit(1),reborn:true}
-r=battle([{...unit(20),z:2},leg],[],[striker(10,60)])
+r=battle([{...unit(20),z:2,h:100},leg],[],[striker(10,60),striker(10,60)])
 assert(r.frames[1][0][1].tough)
 assert.equal(leg.a,defs[1].a+2)
 console.log('replacement, deathrattle, delayed stitch, scout and rebirth passed')
 // Stitch the missing middle of two chains, then route damage across the join.
-r=battle([20,27,null,1,20,1].flatMap((id,slot)=>id==null?[]:[{...unit(id),slot}]),[{...unit(55),evolved:true}],[striker()])
+r=battle([20,27,null,1,20,1].flatMap((id,slot)=>id==null?[]:[{...unit(id),slot}]),[{...unit(55),evolved:true}],Array.from({length:6},()=>striker()))
 assert(r.intro.some(x=>x.includes('补齐缝合')))
 assert(r.frames[0][0][2].wind&&r.frames[0][0][4].tough)
-assert.equal(r.frames[0].hits[0].index,5)
+assert.equal(r.frames[0].hits[1].index,5)
 assert.equal(r.frames[0].notes.filter(x=>x.includes('缝合协同')).length,1)
 
 // Golden giant: seven slots in fixed order. A gap or a misplaced head cannot grant a partial bonus.
@@ -80,7 +80,7 @@ for(let slot=1;slot<7;slot++){
  assert(partial.every(w=>w.a===defs[w.id].a))
 }
 r=battle(giantBoard(),[],[striker(100,1000)])
-assert.deepEqual(r.frames.slice(0,-1).map(f=>f.hits.find(h=>h.side===0).index),[6,5,4,3,2,1,0])
+assert.deepEqual(r.frames.slice(0,-1).map(f=>f[0][f.hits.find(h=>h.side===0).index].slot),[0,6,1,5,2,4,3])
 const swapBoard=giantBoard()
 swapBoard[1]={...unit(57),slot:1,guard:true}
 const sub=unit(58)

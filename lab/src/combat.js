@@ -347,9 +347,20 @@ function duel(p,q,ghost=false){
    }
    note(s,'群鸣鸟 · '+(partners.length>2?'缝合全体':'协同双方')+'永久 +'+2*w.z+'/+'+2*w.z)
   }
-  for(let w of skill(s,50)){flash(w,'协同');
-   for(let x of live(s))grow(x,4*w.z)
-   note(s,'百兽之王 · 全体永久 +'+4*w.z+'/+'+4*w.z)
+  const kings=skill(s,50)
+  if(!kings.length)return
+  // A participating chain shares each living member's award exactly once.
+  const shares=new Map()
+  for(const actor of [u,v]){
+   const parts=linkedParts(teams[s],actor)
+   if(parts.length>1)for(const part of parts)shares.set(part,parts.length)
+  }
+  for(const king of kings){
+   flash(king,'协同')
+   const n=4*king.z
+   for(const x of live(s))grow(x,n*(shares.get(x)||1))
+   const extra=[...new Set(shares.values())].map(k=>' · '+k+'件缝合各 +'+n*k+'/+'+n*k).join('')
+   note(s,'百兽之王 · 全体永久 +'+n+'/+'+n+extra)
   }
  }
  // A random call counts each chain once.
@@ -362,22 +373,21 @@ function duel(p,q,ghost=false){
   }
   return [...targets.values()]
  }
- function assist(s,u,v,n,wolf=false,pending=null,parrot=false){
-  if(!v||!live(1-s).length)return
-  const group=groups[s][v.slot]
-  const eligible=w=>w!==u&&alive(s,w)&&!w.frozen
+ function assist(s,u,w,n,wolf=false,pending=null,parrot=false){
+  if(!w||!live(1-s).length)return
+  const group=groups[s][w.slot]
+  const eligible=()=>w!==u&&alive(s,w)&&!w.frozen
   const frozenAfter=pending||new Set()
   for(let round=0;round<n;round++){
    if(!live(1-s).length||(!parrot&&!alive(s,u)))break
-   const w=group?live(s).find(x=>group.has(x.slot)&&eligible(x)):v
-   if(!w||!eligible(w))break
+   if(!eligible())break
    if(!parrot)flash(u,'协击')
    cooperate(s,u,w)
    const label=parrot?'鹦鹉':'协击'
    const reason=group?'缝合'+label+' · 第'+(w.slot+1)+'格':label
    const twice=wolf&&w.wind
    attack(s,w,false,reason)
-   if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒',null,true)
+   if(twice&&eligible()&&live(1-s).length)attack(s,w,false,reason+' · 风怒',null,true)
    if(!parrot)frozenAfter.add(w)
   }
   if(!pending&&frozenAfter.size){
@@ -397,7 +407,7 @@ function duel(p,q,ghost=false){
    depth++;assist(s,u,adjacent(a,u,-1),1);depth--
   }
   if(!alive(s,u)||!b.length)return
-  const defender=lion&&adjacent(a,u,1)
+  const defender=lion&&!groups[s][u.slot]&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
   if(reason)flash(u,reason)
   if(has(u,8)){
@@ -434,7 +444,8 @@ function duel(p,q,ghost=false){
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const receiver=protector||x
    const chain=groups[side][receiver.slot]
-   const dest=(chain&&line.findLast(w=>w.h>0&&chain.has(w.slot)))||receiver
+   // Attacking parts take their own retaliation, including assisted strikes.
+   const dest=x===u&&own?u:(chain&&line.findLast(w=>w.h>0&&chain.has(w.slot)))||receiver
    const guard=dest!==x&&dest
    if(guard&&y.a>0){
     cooperate(side,guard,x)

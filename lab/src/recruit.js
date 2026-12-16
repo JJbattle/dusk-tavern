@@ -93,21 +93,19 @@ function shopUnit(level,eligible){
  }
  return unit(pool[0].id)
 }
-function newOffer(p,neutral=false){
- const u=shopUnit(p.l,d=>p.pure?d.t===p.focus:(d.t===4)===neutral)
+function newOffer(p){
+ const u=shopUnit(p.l,d=>!p.pure||d.t===p.focus)
  if(nativeType(u,0))buff(u,p.market+p.heat)
  return imprint(p,u,false)
 }
 function stock(p,keep=false,opening=false){
  if(!keep)p.shop=[]
  const kept=p.shop.length
- const missing=!p.pure&&!p.shop.some(u=>u.t===4)
- while(p.shop.length<count(p)-Number(missing))p.shop.push(newOffer(p))
- if(missing)p.shop.push(newOffer(p,true))
+ while(p.shop.length<count(p))p.shop.push(newOffer(p))
  if(opening&&p.hero===5){
   const invested=[0,1,2,3].filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
-   const t=pick(invested),i=p.shop.findIndex((u,k)=>k>=kept&&u.t!==4)
+   const t=pick(invested),i=kept<p.shop.length?kept:-1
    const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
    if(nativeType(v,0))buff(v,p.market+p.heat)
    // A completely frozen shop keeps every card and gets a temporary extra offer.
@@ -152,8 +150,8 @@ function refresh(p){
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
   const source=withSkill(p.b,10).sort((a,b)=>b.z-a.z)[0]
-  if(n>0&&p.shop.some(v=>v.t&&v.t!==4))signal(p,source,'刷新')
-  for(let i=0;i<p.shop.length&&n>0;i++)if(p.shop[i].t&&p.shop[i].t!==4){
+  if(n>0&&p.shop.some(v=>!nativeType(v,0)))signal(p,source,'刷新')
+  for(let i=0;i<p.shop.length&&n>0;i++)if(!nativeType(p.shop[i],0)){
    const v=imprint(p,element(p.l,true),false);buff(v,p.market+p.heat+p.bonus[0]);p.shop[i]=v;n--
   }
  }
