@@ -18,8 +18,8 @@
 
 - 仓库公开后，启动器匿名读取 GitHub 上 main 分支的 lab/game.html。不会要求 GitHub 账号、密钥或仓库写权限。顶栏显示运行版本的 Git 文件哈希前八位。
 - 更新通过文件哈希校验和启动试运行后才会应用。网络不可用、GitHub 限流、仓库私有或新版损坏时优先使用浏览器缓存，若无缓存则使用内置版本。可点「直接进入游戏」跳过等待。
-- 对局期间可点「版本更新」手动检查。只有确认立即载入才会中断当前对局。缓存不等于改写磁盘文件，移动 HTML、切换浏览器或无痕模式可能丢失缓存。对局进度不跨页面保存。
-- 发布游戏更新时在 lab 目录运行 `python build.py`，把 game.html、index.html、tavern.zip 和源码一起推到 main。启动器本身的改动需要重新下载。运行 `python tests/launcher.py` 可用本地模拟响应验证升级及回退，需要 Playwright 和 Chromium。
+- 在选英雄大厅点击「版本更新」检查，通过校验后会直接载入新版。对局中检查会保留当前进度，点「立即载入新版」并确认后才会中断当前对局。缓存不等于改写磁盘文件，移动 HTML、切换浏览器或无痕模式可能丢失缓存。对局进度不跨页面保存。
+- 发布游戏更新时在 lab 目录运行 `python build.py`，把 game.html、index.html、tavern.zip 和源码一起推到 main。启动器本身的改动需要重新下载一次 ZIP，解压后使用其中的新 HTML。运行 `python tests/launcher.py` 可用本地模拟响应验证升级及回退，需要 Playwright 和 Chromium。
 
 ## 看牌和使用技能
 

@@ -149,8 +149,20 @@ function dropCard(d,el){
  draw()
 }
 let drag=null,scrollFrame
+// Treat narrow gutters between board cells as part of the nearest slot.
+function dropTarget(x,y){
+ const el=document.elementFromPoint(x,y)
+ if(!el?.matches('.board'))return el
+ let best=el,distance=Infinity
+ for(const cell of el.querySelectorAll('[data-slot]')){
+  const r=cell.getBoundingClientRect()
+  const dx=Math.abs(x-(r.left+r.right)/2)
+  if(y>=r.top&&y<=r.bottom&&dx<distance){best=cell;distance=dx}
+ }
+ return best
+}
 function hoverDrop(){
- const el=document.elementFromPoint(drag.x,drag.y)
+ const el=dropTarget(drag.x,drag.y)
  app.querySelector('.over')?.classList.remove('over')
  const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline')
  if(dest)dest.classList.add('over')
@@ -170,7 +182,9 @@ function hoverDrop(){
 }
 function follow(){
  if(!drag?.ghost)return
- const onTarget=drag.zone==='b'&&document.elementFromPoint(drag.x,drag.y)?.closest('.shop,.shopline')
+ const target=dropTarget(drag.x,drag.y)
+ // A horizontal reorder near either screen edge must not scroll the row away.
+ const onTarget=drag.zone==='b'&&(Math.abs(drag.y-drag.y0)<24||target?.closest('.board,.shop,.shopline'))
  const top=app.querySelector(".power")?.getBoundingClientRect().bottom||0
  const dy=onTarget?0:drag.y<Math.max(65,top+28)?-15:drag.y>innerHeight-65?15:0
  if(dy){window.scrollBy(0,dy);hoverDrop()}
@@ -206,7 +220,7 @@ function endDrag(e){
  app.querySelectorAll('.coreTarget').forEach(el=>el.classList.remove('coreTarget'))
  d.el.classList.remove('lifting');app.querySelector('.over')?.classList.remove('over')
  if(e.type==='pointerup'&&!busy&&m[d.zone].includes(d.u)){
-  dropCard(d,document.elementFromPoint(e.clientX,e.clientY))
+  dropCard(d,dropTarget(e.clientX,e.clientY))
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)

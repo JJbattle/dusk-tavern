@@ -282,6 +282,7 @@ function bot(p){
  arrange(p.b,true)
 }
 function start(hero){
+ if(!autoSim&&parent!==window)parent.postMessage('dusk-match-v1','*')
  if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
  const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
  players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:startingHealth,l:1,c:5,b:[]}))

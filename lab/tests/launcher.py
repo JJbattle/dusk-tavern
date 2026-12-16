@@ -26,7 +26,7 @@ def api(route):
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path=shutil.which('chromium'))
     for width in [390,1300]:
-        p=browser.new_page(viewport=dict(width=width,height=860))
+        p=browser.new_page(viewport=dict(width=width,height=860),has_touch=width<500,is_mobile=width<500)
         p.set_default_timeout(6000)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
@@ -54,8 +54,19 @@ with sync_playwright() as w:
         mode='new';p.locator('#manage').click();p.locator('#check').click()
         p.locator('#apply').wait_for(state='visible')
         assert p.frames[-1].locator('.board').count()==1
-        p.on('dialog',lambda d:d.accept())
+        p.locator('#apply').click()
+        assert '确认结束' in p.locator('#apply').inner_text()
+        assert p.frames[-1].locator('.board').count()==1
         p.locator('#apply').click();p.locator('#settings').wait_for(state='hidden')
         check(new)
+        # A manual check in the lobby switches immediately, without a reload.
+        p.locator('#manage').click();p.locator('#forget').click()
+        p.locator("#msg").filter(has_text="已清除").wait_for()
+        mode='offline';p.reload();check(old)
+        mode='new';p.locator('#manage').click();p.locator('#check').click()
+        p.locator('#settings').wait_for(state='hidden')
+        check(new)
+        assert len(p.frames)==2
+        assert p.frames[-1].locator('meta[name=dusk-build]').get_attribute('content')==str(int(re.search(rb'dusk-build" content="(\d+)',game)[1])+1)
         print(width,'passed')
         p.close()

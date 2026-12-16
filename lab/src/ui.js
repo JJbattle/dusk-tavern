@@ -38,6 +38,7 @@ function popup(s,force=false,wide=false){
 }
 let heroChoices
 function choose(){
+ if(parent!==window)parent.postMessage('dusk-lobby-v1','*')
  busy=false;sel=null
  heroChoices=sample(heroes.slice(0,9).map((_,i)=>i),3)
  renderLobby()

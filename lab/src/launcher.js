@@ -5,6 +5,12 @@ const bundled={sha:'__HASH__',data:$('included').textContent,build:__BUILD__}
 const namespace='dusk-launcher-v1:'+location.pathname
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true})
 let current,latest,working=false,flight,booting=true,aborted=false
+let activeFrame,inLobby=false,confirmSha=null
+window.addEventListener('message',e=>{
+ if(!activeFrame||e.source!==activeFrame.contentWindow)return
+ if(e.data==='dusk-match-v1')inLobby=false
+ if(e.data==='dusk-lobby-v1')inLobby=true
+})
 function status(text){
  $('msg').textContent=text
  $('status').textContent=(current?current.sha.slice(0,8)+' · ':'')+text
@@ -51,11 +57,16 @@ function mount(pkg,replace){
   frame.title='暮星酒馆';frame.setAttribute('sandbox','allow-scripts')
   frame.hidden=true
   function cleanup(){clearTimeout(deadline);window.removeEventListener('message',onReady)}
+  let lobby=false
   function onReady(e){
-   if(e.source!==frame.contentWindow||e.data!=='dusk-ready-v1')return
+   if(e.source!==frame.contentWindow)return
+   if(e.data==='dusk-lobby-v1'){lobby=true;return}
+   if(e.data!=='dusk-ready-v1')return
    cleanup()
-   if(replace){
-    $('stage').replaceChildren(frame)
+   if((replace||inLobby)&&!(replace==='auto'&&aborted)){
+    // Keep the validated iframe connected. Reinserting it restarts srcdoc.
+    for(const child of [...$('stage').children])if(child!==frame)child.remove()
+    activeFrame=frame;inLobby=lobby
     frame.hidden=false;current=pkg
    }else frame.remove()
    resolve()
@@ -93,26 +104,36 @@ function lock(flag){
 async function update(automatic){
  if(working)return
  if(!crypto.subtle){status('浏览器无法校验更新，使用本地版本');return}
- lock(true);status('正在检查 GitHub…')
+ resetApply();lock(true);status('正在检查 GitHub…')
  try{
   const pkg=await remote(latest)
   if(aborted&&automatic)return
   if(pkg.build<latest.build)throw Error('远端版本较旧')
-  if(pkg.sha!==latest.sha)await mount(pkg,false)
+  const changed=current&&pkg.sha!==current.sha
+  if(automatic?pkg.sha!==latest.sha:changed)await mount(pkg,automatic?'auto':false)
   if(aborted&&automatic)return
   latest=pkg
   let warning=''
   try{await store('put','package',pkg)}catch{warning=' · 本次未保存缓存'}
-  status((current&&latest.sha!==current.sha?'新版已就绪，可立即载入或下次打开生效':'已是最新版本')+warning)
+  status((current&&latest.sha!==current.sha?'新版已就绪，可立即载入或下次打开生效':changed?'已载入新版':'已是最新版本')+warning)
+  if(changed&&current.sha===pkg.sha)$('settings').close()
  }catch(e){
   status((aborted&&automatic?'已跳过更新':e.message)+' · 保留本地版本')
  }finally{lock(false);status($('msg').textContent)}
 }
+function resetApply(){confirmSha=null;$('apply').textContent='立即载入新版'}
+$('settings').onclose=resetApply
 $('manage').onclick=()=>{if(!booting)$('settings').showModal()}
 $('close').onclick=()=>$('settings').close()
 $('check').onclick=()=>update(false)
 $('apply').onclick=async()=>{
- if(working||!latest||!confirm('载入新版会结束当前对局，确定继续？'))return
+ if(working||!latest)return
+ if(!inLobby&&confirmSha!==latest.sha){
+  confirmSha=latest.sha
+  $('apply').textContent='确认结束对局并更新'
+  status('立即载入会结束当前对局。也可以关闭此窗口继续游戏。')
+  return
+ }
  lock(true)
  try{await mount(latest,true);$('settings').close();status('已载入新版')}
  catch{status('新版启动失败，已保留当前对局')}
@@ -137,7 +158,7 @@ async function boot(){
  if(!aborted)await update(true)
  else status('已跳过更新，使用本地版本')
  let text=$('msg').textContent
- try{await mount(latest,true)}catch{
+ try{if(!current)await mount(latest,true)}catch{
   latest=bundled;await mount(bundled,true);text='启动失败，已退回内置版本'
  }
  booting=false;$('manage').disabled=false;status(text)
