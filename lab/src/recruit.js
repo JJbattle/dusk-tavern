@@ -51,7 +51,7 @@ function newTurn(p){
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
  p.mark=null
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){delete u.diving;u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0]
@@ -143,6 +143,8 @@ function rest(p){
  spend(p,1);p.bank=p.g;p.g=0
  return true
 }
+const diver=p=>[...p.reserve,...p.b].find(v=>v.diving)
+const mealStats=(p,u)=>p.shop.reduce(([a,h],v)=>[a+v.a*u.z,h+v.h*u.z],[0,0])
 function refresh(p){
  if(p.free){
   p.ledger.unshift('第 '+round+' 轮 · 使用 '+p.credits.shift()+' −1')
@@ -150,6 +152,14 @@ function refresh(p){
  }
  else if(p.g)spend(p,1)
  else return
+ const beast=diver(p)
+ if(beast){
+  const [a,h]=mealStats(p,beast)
+  delete beast.diving
+  buff(beast,a,h)
+  signal(p,beast,'吞噬',{a,h,items:p.shop.map(v=>v.id)})
+  say(p,'深海巨兽吞噬 '+p.shop.length+' 个商品，永久 +'+a+'/+'+h)
+ }
  stock(p);p.rolls++
  if(p.rolls<=2){
   let n=Math.max(0,...withSkill(p.b,10).map(v=>2*v.z))-p.shop.filter(v=>nativeType(v,0)).length
@@ -241,7 +251,7 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
   }
   if(has(v,68)){
    flash(v,'登场')
-   for(const w of [...b,...hand])if(nativeType(w,3))grow(w,2*v.z)
+   for(const w of [...b,...hand])if(nativeType(w,3))grow(w,v.z)
   }
   if(has(v,65))drum(u,v.z,k=>{
    for(const w of linkedParts(b,u))w[k]=true
@@ -250,7 +260,7 @@ function fishEnter(p,u,b=p.b,hand=p.reserve,grow=buff,flash=(v,label)=>signal(p,
  }
 }
 function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
- if(!b.includes(v))return false
+ if(!b.includes(v)||v.id===69)return false
  const fishTarget=nativeType(v,3),a=v.a*n,h=v.h*n
  // Snapshot before moving the target or resolving the seer and ambusher.
  const whales=[...b,...hand,...p.shop].filter(w=>w.id===69)
@@ -270,7 +280,7 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
   if(!combatReturn)signal(p,whale,'深渊 +'+a+'/+'+h)
  }
  const seers=withSkill(b,71)
- const gain=n*seers.reduce((sum,w)=>sum+3*w.z,0)
+ const gain=n*seers.reduce((sum,w)=>sum+w.z,0)
  if(gain)for(const w of b)if(nativeType(w,3))grow(w,gain)
  if(!combatReturn){
   for(const w of seers)signal(p,w,'踹下深渊')
@@ -278,11 +288,9 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
  }
  return true
 }
+const ambushTarget=(u,v)=>v&&v!==u&&v.z===1&&!has(v,60)&&v.id!==69
 function ambush(p,u,v,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
- if(!v||v===u||v.z!==1||has(v,60))return
- if(!kickToAbyss(p,v,1,b,grow,combatReturn,hand))return
- grow(u,3*u.z)
- if(nativeType(v,3))grow(v,3*u.z)
+ if(ambushTarget(u,v))kickToAbyss(p,v,1,b,grow,combatReturn,hand)
 }
 const canReturn=(u,v)=>v!==u&&v?.z===1
 function returnFriend(p,u,v,skill=u.id){
@@ -301,17 +309,11 @@ function battlecry(p,u,b=p.b,giveCard=v=>give(p,v),grow=buff,combatReturn=null,h
  const others=b.filter(x=>x!==u),z=u.z
  for(const id of u.skills)if(id>=72&&id<90&&id!==74)neutralCry(p,u,id,b,giveCard,grow)
  if(has(u,60)){
-  const valid=others.filter(v=>v.z===1&&!has(v,60)&&(!nativeType(v,3)||combatReturn||!handFull(p)))
+  const valid=others.filter(v=>ambushTarget(u,v)&&(!nativeType(v,3)||combatReturn||!handFull(p)))
   if(!valid.length)say(p,'没有可用目标，手满时无法回收鱼人。')
   else if(combatReturn)ambush(p,u,pick(valid),b,grow,combatReturn,hand)
   else if(cpu(p))ambush(p,u,sortBy(valid,v=>(nativeType(v,3)?1000:0)-score(v))[0])
   else p.prompts.push({source:60,actor:u,valid})
- }
- if(has(u,69)&&p.shop.length){
-  const a=p.sacrifices*p.shop.length*z
-  if(!combatReturn)signal(p,u,'吞噬',{a,h:a,items:p.shop.map(v=>v.id)})
-  grow(u,a);p.shop=[];if(p===m)freeze=false
-  say(p,'利维坦吞噬酒馆，永久 +'+a+'/+'+a)
  }
  if(has(u,54))repeat(z,()=>giveCard(unit(55)))
  if(has(u,1))heatUp(p,z)
@@ -347,8 +349,9 @@ function gild(p,u,t,place){
    u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
    if(u.fryGrowth>=9)evolveFry(u)
   }
-  for(let k of ['a','h'])u[k]=Math.max(1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
+  for(let k of ['a','h'])u[k]=Math.max(k==='a'?0:1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
+   if(v.diving)u.diving=true
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
@@ -581,12 +584,13 @@ function attach(p,i,u){
  }
  if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
 }
-const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,58:0,63:1,90:2,91:1,92:0}
+const costs={5:0,21:0,24:1,32:1,33:1,34:1,41:1,58:1,63:1,69:4,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
 function targets(p,u,id){
+ if(id===69)return handFull(p)||diver(p)?[]:[u]
  if(id===91)return p.b.length<7?[u]:[]
- if(id===92)return nativeType(u,3)&&handFull(p)?[]:[u]
- if(id===58)return p.b.filter(v=>v!==u&&v.z===1&&(!nativeType(v,3)||!handFull(p)))
+ if(id===92)return u.id===69||nativeType(u,3)&&handFull(p)?[]:[u]
+ if(id===58)return p.b.filter(v=>v!==u&&v.id!==69&&v.z===1&&(!nativeType(v,3)||!handFull(p)))
  if(id===90)return [...p.b.filter(v=>v!==u),...p.shop]
  if(id===63)return handFull(p)?[]:p.b.filter(v=>canReturn(u,v,63))
  if(id===5&&handFull(p))return []
@@ -602,6 +606,11 @@ function activate(p,u,id,list,opts=[]){
  const z=u.z,v=list[0]
  signal(p,u,'发动')
  spend(p,cost(p,id));u.used.push(id)
+ if(id===69){
+  moveToHand(p,u);u.diving=true
+  say(p,'深海巨兽已潜伏，本轮下次主动刷新时吞噬剩余商品。')
+  return
+ }
  if(id===91){
   for(let i=0;i<z&&p.b.length<7;i++){
    const token=acquire(p,imprint(p,unit(92)))

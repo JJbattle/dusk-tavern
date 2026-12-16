@@ -28,10 +28,16 @@ with sync_playwright() as w:
         assert p.evaluate("m.reserve[0].id===92&&m.reserve[0].z===2")
         for z in [1,2]:
             p.emulate_media(reduced_motion='no-preference' if z==1 else 'reduce')
-            p.evaluate("""z=>{start(9);m.sacrifices=20;m.reserve=[{...unit(69),z}];m.shop=[1,2,3,4,72].map(unit);draw();act('deploy',0)}""",z)
-            assert p.evaluate('!m.shop.length&&m.b[0].a')==8+100*z
+            p.evaluate("""z=>{start(9);m.g=5;m.reserve=[{...unit(69),z}];m.shop=[1,2,3,4,72].map(unit);draw();act('deploy',0)}""",z)
+            assert p.evaluate("m.shop.length===5")
+            ability(0,69)
+            assert p.evaluate("m.g===1&&diver(m)===m.reserve[0]")
+            a,h=p.evaluate("mealStats(m,diver(m))")
+            assert f"+{a}/+{h}" in p.locator('.due').last.inner_text()
+            p.locator('button[onclick="act(\'roll\')"]').click()
+            assert p.evaluate('!m.g&&m.reserve[0].a')==8+a
             assert p.locator(".abyss .prey").count()==(5 if z==1 else 0)
-            assert f"永久 +{100*z}/+{100*z}" in p.locator(".abyss strong").inner_text()
+            assert f"永久 +{a}/+{h}" in p.locator(".abyss strong").inner_text()
         assert not errors, errors
         p.close()
     browser.close()

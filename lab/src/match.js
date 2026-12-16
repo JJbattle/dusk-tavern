@@ -21,7 +21,7 @@ function planValue(p,u){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
   if(u.id===67&&p.b.some(caller))n+=9
-  if(u.id===69&&!p.b.includes(u))n+=2*p.sacrifices*Math.max(0,p.shop.length-Number(p.shop.includes(u)))
+  if(u.id===69)n+=12+Math.min(24,p.sacrifices*2)
   if(u.id===91&&p.b.length<6)n+=6
  }
  if(p.hero===5&&p.shop.includes(u)&&nativeType(u,p.focus)){
@@ -63,8 +63,15 @@ function useSkills(p){
  for(let u of p.b.slice())for(let id of u.skills)if(id in costs&&!u.used.includes(id)){
   let list=sortBy(targets(p,u,id),v=>-score(v)+(v.fragile?15:0))
   if(id===63){
-   const candidates=list.filter(v=>v.id===69?p.sacrifices&&p.shop.length:reusableCry(v)||fishPlan(p)&&p.b.length>=6&&v.id===67)
+   const candidates=list.filter(v=>reusableCry(v)||fishPlan(p)&&p.b.length>=6&&v.id===67)
    list=[bounceTarget(p,candidates)].filter(Boolean)
+  }
+  if(id===69){
+   if(list.length&&p.g>=cost(p,id)+(p.free?0:1)&&p.shop.length>=3){
+    activate(p,u,id,[u])
+    if(u.diving)refresh(p)
+   }
+   continue
   }
   if(id===91||id===92){
    if(list.length)activate(p,u,id,[u])

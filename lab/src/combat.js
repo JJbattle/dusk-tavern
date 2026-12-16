@@ -513,7 +513,14 @@ function duel(p,q,ghost=false){
  while((charges.length||actions.length||teams.every(b=>b.length))&&steps<240){
   if(charges.length){resolveCharges();continue}
   if(actions.length){actions.shift()();continue}
-  const a=teams[turn],u=a.find(v=>v.slot>=cursor[turn])||a[0]
+  // A 0-attack offering can guard, but waits for an attack buff before swinging.
+  const ready=v=>v.id!==92||v.a>0||v.frozen
+  const a=teams[turn].filter(ready)
+  if(!a.length){
+   if(!teams[1-turn].some(ready))break
+   turn=1-turn;continue
+  }
+  const u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
   const twice=u.wind&&!u.frozen
   // Delay only the wolf's own freeze until its windfury sequence ends.

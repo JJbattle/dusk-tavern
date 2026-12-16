@@ -56,7 +56,7 @@ m.b=[unit(14)];m.g=10;m.shop=[unit(0),unit(1),unit(2)]
 for(let v of m.shop.slice())buy(m,v)
 assert.equal(m.heat,11)
 duelCase([unit(68)],[giant(1,50)],[{...unit(55),evolved:true},unit(60)])
-assert.equal(m.reserve[1].a,6)
+assert.equal(m.reserve[1].a,5)
 R=()=>0
 duelCase([unit(56),unit(65)],[giant(1,1,3)],[unit(60),unit(69)])
 assert.equal(m.b[1].a,4)

@@ -8,14 +8,14 @@ const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  let tag=normal.match(/战吼|亡语|进击|脆弱|风怒|嘲讽|登场|开战|回合结束|出售|刷新|缝合|手牌/)?.[0]||'被动'
  if([5,21,24,32,33,34,41,58,90,91,92].includes(id))tag='主动'
- if(id===63)tag="主动"
+ if(id===63||id===69)tag="主动"
  if(id===54)tag="战吼·亡语"
  return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id>=91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)
 function unit(id){
  const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
- for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
+ for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64,92],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
