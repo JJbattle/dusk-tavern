@@ -40,14 +40,14 @@ ambush(m,m.b[0],m.b[1])
 assert.equal(m.reserve[0].a,11)
 assert.equal(m.reserve[1].a,4)
 console.log('abyss transfers, returns, destruction, self-target, hand cap and gold passed')
-// The battle-triggered ambush buffs hand copies and their real sources once.
+// Chimera no longer invokes the ambush at combat start.
 start(9);R=()=>0
 m.b=[unit(54),unit(60),unit(52)]
 m.reserve=[unit(69)];m.shop=[unit(69)];foe.b=[]
 duel(m,foe)
-assert.equal(m.sacrifices,1)
-assert.equal(m.reserve[0].a,11)
-assert.equal(m.shop[0].a,11)
+assert.equal(m.sacrifices,0)
+assert.equal(m.reserve[0].a,8)
+assert.equal(m.shop[0].a,8)
 start(9)
 m.b=[unit(92)];foe.b=[unit(92)]
 assert(m.b[0].guard&&m.b[0].a===0&&m.b[0].h===2)

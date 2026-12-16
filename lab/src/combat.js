@@ -324,20 +324,12 @@ function duel(p,q,ghost=false){
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
    if(has(u,11)||has(u,16))flash(u,'回合结束')
-   if(has(u,13)||has(u,17)||has(u,52))flash(u,'开战')
+   if(has(u,13)||has(u,17))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
    if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
    if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>deathIds.has(k))&&!w.reborn),u.z)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
-   if(has(u,52))repeat(u.z,()=>{
-    const left=adjacent(b,u,-1)
-    if(left&&hasCry(left))flash(left,'战吼')
-    if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
-     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
-     remove(s,v);hands[s].push(v);note(s,name(v)+' 回手');return true
-    },hands[s])
-    if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
-   })
+
   }
  }
  function cooperate(s,u,v){
@@ -385,7 +377,7 @@ function duel(p,q,ghost=false){
    const reason=group?'缝合'+label+' · 第'+(w.slot+1)+'格':label
    const twice=wolf&&w.wind
    attack(s,w,false,reason)
-   if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒')
+   if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒',null,true)
    if(!parrot)frozenAfter.add(w)
   }
   if(!pending&&frozenAfter.size){
@@ -393,7 +385,7 @@ function duel(p,q,ghost=false){
    resolveFreezes()
   }
  }
- function attack(s,u,natural=true,reason='',pending=null){
+ function attack(s,u,natural=true,reason='',pending=null,second=false){
   if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
@@ -426,7 +418,9 @@ function duel(p,q,ghost=false){
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
-  if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
+  const chimera=has(u,52)
+  if(chimera&&!second)flash(u,'顺劈')
+  if(u.cleave||(chimera&&!second))for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   let killedTarget=false
   const hits=[],hurt=[]
   if(reason)note(s,reason)
@@ -477,6 +471,11 @@ function duel(p,q,ghost=false){
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
    hits.push({side,poisoned,broken:shield&&dmg>0,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
+  }
+  // The first hit and retaliation resolve at full strength before the freeze.
+  if(chimera&&second&&alive(1-s,v)){
+   flash(u,'冻结');freezeUnit(1-s,v)
+   note(s,name(u)+' · 冻结'+name(v))
   }
   for(let [w,y,side] of hurt){
    if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
@@ -537,7 +536,7 @@ function duel(p,q,ghost=false){
   const pending=twice&&has(u,38)?new Set():null
   attack(turn,u,true,'',pending)
   resolveCharges()
-  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending)
+  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending,true)
   if(pending?.size){
    for(const helper of pending)freezeUnit(turn,helper)
    resolveFreezes()

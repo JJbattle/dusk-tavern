@@ -26,6 +26,7 @@ function planValue(p,u){
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
+ if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
@@ -112,21 +113,6 @@ function useSkills(p){
   if(!v)break
   attach(p,0,v)
  }
-}
-// Keep the rest of the formation intact. Prefer a matching pair of neighbors.
-function placeChimera(p){
- const bird=p.b.find(v=>has(v,52))
- if(!bird||p.b.some(v=>has(v,20)||has(v,27)))return
- const others=p.b.filter(v=>v!==bird)
- const fits=i=>Number(!!others[i-1]&&hasCry(others[i-1]))+
-  Number(!!others[i]?.skills.some(id=>deathIds.has(id)))
- const start=p.b.indexOf(bird)
- let best=start
- for(let i=0;i<=others.length;i++){
-  if(others[i-1]?.id===45||others[i]?.id===45)continue
-  if(fits(i)>fits(best))best=i
- }
- if(best!==start){others.splice(best,0,bird);p.b=others}
 }
 function bot(p){
  if(p.hero===8&&round<3)return
@@ -266,19 +252,18 @@ function bot(p){
  }
  if(p.focus===2&&difficulty!==1&&p.b.some(v=>v.id===38)){
   const candidates=p.b.filter(v=>![38,45,47,53,42,50,49,36,46,51].includes(v.id))
-  const striker=sortBy(candidates,v=>v.a*(v.cleave?2:1)+(v.shield?5:0))[0]
+  const striker=sortBy(candidates,v=>v.a*(v.cleave||has(v,52)?2:1)+(v.shield?5:0))[0]
   if(striker){p.b.splice(p.b.indexOf(striker),1);p.b.push(striker)}
  }
  if(p.focus===2&&difficulty!==1&&p.b.length>=3){
   const lion=p.b.find(v=>v.id===45)
   if(lion){
    const others=p.b.filter(v=>v!==lion)
-   const left=sortBy(others,v=>v.a*(v.cleave?2:1))[0]
+   const left=sortBy(others,v=>v.a*(v.cleave||has(v,52)?2:1))[0]
    const right=sortBy(others.filter(v=>v!==left),v=>v.h+(v.tough?5:0)+(v.shield?8:0))[0]
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
- if(difficulty!==1)placeChimera(p)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))

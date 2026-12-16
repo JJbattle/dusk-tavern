@@ -31,5 +31,9 @@ with sync_playwright() as w:
   assert p.evaluate('m.b[2].a')==8
   p.evaluate('book(3,true)')
   assert '鱼人侠' in p.locator('.book').inner_text()
+  for gold in ('true','false'):
+   p.evaluate('book(2,'+gold+')')
+   card=p.locator('.book [data-book="52"]')
+   assert card.locator('p').inner_text()=='风怒。第一击顺劈，第二击冻结主目标。'
   assert not errors, errors
   p.close()

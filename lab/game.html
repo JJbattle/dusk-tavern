@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797411720601"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797423020092"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -473,7 +473,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [4, "雪原猞猁", 6, 7, "协作：其他友军解冻时，使其获得本场圣盾。", "协作：其他友军解冻时，使其获得本场圣盾。"],
 [5, "百兽之王", 9, 9, "协同作战时，所有场上友军永久+4/+4。", "协同作战时，所有场上友军永久+8/+8。"],
 [5, "巨岩象", 5, 7, "坚韧。协作：援护左右邻。战吼：获得相邻随从的生命。亡语：自身永久+8/+8。", "坚韧。协作：援护左右邻。战吼：获得相邻随从的双倍生命。亡语：自身永久+16/+16。"],
-[5, "双首奇美拉", 7, 8, "开战：触发左邻战吼、右邻亡语。", "开战：触发左邻战吼、右邻亡语各两次。"],
+[5, "双首奇美拉", 7, 8, "风怒。第一击顺劈，第二击冻结主目标。", "风怒。第一击顺劈，第二击冻结主目标。"],
 [5, "疾风猎豹", 8, 8, "风怒。协作：其他友军被冻结时，立即攻击一次，再使其解冻，双方永久+4/+4。", "风怒。协作：其他友军被冻结时，立即攻击一次，再使其解冻，双方永久+8/+8。"],
 [1, "吹哨鱼人", 3, 1, "战吼：获得一张胆小的鱼苗。亡语：随机召唤一个手牌鱼人。", "战吼：获得两张胆小的鱼苗。亡语：随机召唤两个手牌鱼人。"],
 [1, "胆小的鱼苗", 1, 3, "在手牌中，其他鱼人登场时永久+1/+1。成长9次后进化。", "在手牌中，其他鱼人登场时永久+2/+2。成长9次后进化，额外获得坚韧。"],
@@ -525,13 +525,13 @@ const deathIds=new Set([47,51,54,61,66,70])
 const teamwork=new Set([36,38,45,46,47,48,49,51,53])
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
- const tag=teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,63,90,91,92].includes(id)?'主动':[13,17,26,44,52].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,59].includes(id)?'进击':'被动'
+ const tag=teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,63,90,91,92].includes(id)?'主动':[13,17,26,44].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,52,59].includes(id)?'进击':'被动'
  return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id===91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)
 function unit(id){
  const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
- for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64,92],wind:[0,8,25,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
+ for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,64,92],wind:[0,8,25,52,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
@@ -1837,20 +1837,12 @@ function duel(p,q,ghost=false){
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
    if(has(u,11)||has(u,16))flash(u,'回合结束')
-   if(has(u,13)||has(u,17)||has(u,52))flash(u,'开战')
+   if(has(u,13)||has(u,17))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
    if(has(u,26))for(let v of [adjacent(b,u,-1),u.z===2&&adjacent(b,u,1)])if(v&&undead(v)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
    if(has(u,44))for(let v of sample(b.filter(w=>w.skills.some(k=>deathIds.has(k))&&!w.reborn),u.z)){flash(u,'开战');for(const w of linkedParts(b,v))w.reborn=true}
-   if(has(u,52))repeat(u.z,()=>{
-    const left=adjacent(b,u,-1)
-    if(left&&hasCry(left))flash(left,'战吼')
-    if(adjacent(b,u,-1))battlecry(seats[s],adjacent(b,u,-1),b,v=>produce(s,v),grow,v=>{
-     if(!v||hands[s].length+seats[s].reserve.filter(c=>c.core||lockedCard(c)).length>=10)return
-     remove(s,v);hands[s].push(v);note(s,name(v)+' 回手');return true
-    },hands[s])
-    if(adjacent(b,u,1))rattle(s,adjacent(b,u,1))
-   })
+
   }
  }
  function cooperate(s,u,v){
@@ -1898,7 +1890,7 @@ function duel(p,q,ghost=false){
    const reason=group?'缝合'+label+' · 第'+(w.slot+1)+'格':label
    const twice=wolf&&w.wind
    attack(s,w,false,reason)
-   if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒')
+   if(twice&&eligible(w)&&live(1-s).length)attack(s,w,false,reason+' · 风怒',null,true)
    if(!parrot)frozenAfter.add(w)
   }
   if(!pending&&frozenAfter.size){
@@ -1906,7 +1898,7 @@ function duel(p,q,ghost=false){
    resolveFreezes()
   }
  }
- function attack(s,u,natural=true,reason='',pending=null){
+ function attack(s,u,natural=true,reason='',pending=null,second=false){
   if(!alive(s,u)||!live(1-s).length||steps++>=240||depth>12)return
   if(u.frozen){if(natural){note(s,name(u)+' 跳过攻击');thaw(s,u)}return}
   const a=teams[s],b=teams[1-s],i=a.indexOf(u)
@@ -1939,7 +1931,9 @@ function duel(p,q,ghost=false){
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
-  if(u.cleave)for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
+  const chimera=has(u,52)
+  if(chimera&&!second)flash(u,'顺劈')
+  if(u.cleave||(chimera&&!second))for(let w of [adjacent(b,v,-1),adjacent(b,v,1)])if(w)packets.push([1-s,w,u])
   let killedTarget=false
   const hits=[],hurt=[]
   if(reason)note(s,reason)
@@ -1990,6 +1984,11 @@ function duel(p,q,ghost=false){
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
    hits.push({side,poisoned,broken:shield&&dmg>0,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
+  }
+  // The first hit and retaliation resolve at full strength before the freeze.
+  if(chimera&&second&&alive(1-s,v)){
+   flash(u,'冻结');freezeUnit(1-s,v)
+   note(s,name(u)+' · 冻结'+name(v))
   }
   for(let [w,y,side] of hurt){
    if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
@@ -2050,7 +2049,7 @@ function duel(p,q,ghost=false){
   const pending=twice&&has(u,38)?new Set():null
   attack(turn,u,true,'',pending)
   resolveCharges()
-  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending)
+  if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending,true)
   if(pending?.size){
    for(const helper of pending)freezeUnit(turn,helper)
    resolveFreezes()
@@ -2113,6 +2112,7 @@ function planValue(p,u){
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
+ if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
   if(caller(u)&&!p.b.some(v=>v!==u&&caller(v)))n+=12
@@ -2199,21 +2199,6 @@ function useSkills(p){
   if(!v)break
   attach(p,0,v)
  }
-}
-// Keep the rest of the formation intact. Prefer a matching pair of neighbors.
-function placeChimera(p){
- const bird=p.b.find(v=>has(v,52))
- if(!bird||p.b.some(v=>has(v,20)||has(v,27)))return
- const others=p.b.filter(v=>v!==bird)
- const fits=i=>Number(!!others[i-1]&&hasCry(others[i-1]))+
-  Number(!!others[i]?.skills.some(id=>deathIds.has(id)))
- const start=p.b.indexOf(bird)
- let best=start
- for(let i=0;i<=others.length;i++){
-  if(others[i-1]?.id===45||others[i]?.id===45)continue
-  if(fits(i)>fits(best))best=i
- }
- if(best!==start){others.splice(best,0,bird);p.b=others}
 }
 function bot(p){
  if(p.hero===8&&round<3)return
@@ -2353,19 +2338,18 @@ function bot(p){
  }
  if(p.focus===2&&difficulty!==1&&p.b.some(v=>v.id===38)){
   const candidates=p.b.filter(v=>![38,45,47,53,42,50,49,36,46,51].includes(v.id))
-  const striker=sortBy(candidates,v=>v.a*(v.cleave?2:1)+(v.shield?5:0))[0]
+  const striker=sortBy(candidates,v=>v.a*(v.cleave||has(v,52)?2:1)+(v.shield?5:0))[0]
   if(striker){p.b.splice(p.b.indexOf(striker),1);p.b.push(striker)}
  }
  if(p.focus===2&&difficulty!==1&&p.b.length>=3){
   const lion=p.b.find(v=>v.id===45)
   if(lion){
    const others=p.b.filter(v=>v!==lion)
-   const left=sortBy(others,v=>v.a*(v.cleave?2:1))[0]
+   const left=sortBy(others,v=>v.a*(v.cleave||has(v,52)?2:1))[0]
    const right=sortBy(others.filter(v=>v!==left),v=>v.h+(v.tough?5:0)+(v.shield?8:0))[0]
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
- if(difficulty!==1)placeChimera(p)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))

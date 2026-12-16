@@ -27,13 +27,13 @@ with sync_playwright() as w:
             pick=p.evaluate('pending[1].id')
             p.locator('dialog .cta').nth(1).click()
             assert p.evaluate('m.reserve.map(v=>v.id)')==[pick]
-        p.evaluate('''()=>{start(9);m.l=3;round=5;m.b=[unit(3),unit(52)];core(m,2,3);
+        p.evaluate('''()=>{start(9);m.l=3;round=5;m.b=[unit(8),unit(1)];foe.b=[{...unit(1),a:0,h:10}];core(m,2,3);
           busy=true;duel(m,foe);busy=false;prep()}''')
         assert p.evaluate('m.coreOffers.length===1 && m.offer.length===4')
         p.locator('.prizegrid button').first.click()
         assert '晶核发现' in p.locator('dialog h2').inner_text()
         p.locator('dialog .cta').first.click()
-        assert p.evaluate('m.reserve.length===1&&m.reserve[0].a===4&&m.reserve[0].h===5&&!m.coreOffers.length')
+        assert p.evaluate('m.reserve.length===1&&m.reserve[0].a===6&&m.reserve[0].h===5&&!m.coreOffers.length')
         p.close()
     b.close()
 print('cores ok')
