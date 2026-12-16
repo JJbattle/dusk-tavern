@@ -3,13 +3,16 @@ R=()=>0
 for(const lethal of [false,true]){
  autoSim=true;start(9);autoSim=false
  const skull=unit(18),caster=unit(26)
+ m.rewards=[602]
  m.b=[skull,caster]
  foe.b=[{...unit(1),a:8,h:lethal?10:5}]
  const result=duel(m,foe),notes=result.frames.slice(0,-1).flatMap(f=>f.notes)
  assert(result.frames[0][0][0].revive)
  assert(!result.frames[0].notes.some(n=>n.includes('粉碎')))
  assert.equal(notes.filter(n=>n.includes('粉碎')).length,+lethal)
- assert.equal(m.bones.length,+lethal)
+ assert.equal(m.bones.length,1+Number(lethal))
+ assert.equal(m.inheritance,Number(lethal))
+ assert.equal(notes.filter(n=>n.includes('获得残骸')).length,m.bones.length)
  assert.equal(m.b.includes(skull),!lethal)
  assert.deepEqual([caster.a,caster.h],[4+1+Number(lethal),4])
  console.log(notes,m.bones.length)

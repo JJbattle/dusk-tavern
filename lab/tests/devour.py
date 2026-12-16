@@ -20,7 +20,7 @@ with sync_playwright() as w:
         ability(0,91)
         assert p.evaluate("!m.g&&m.b[1].id===92")
         ability(1,92)
-        assert p.evaluate("m.sacrifices===1&&m.b.length===1&&m.b[0].a===2&&m.reserve[0].id===92")
+        assert p.evaluate("m.sacrifices===1&&m.b.length===1&&m.b[0].a===4&&!m.reserve.length")
         assert '踹下深渊 1 次' in p.locator('.abyssCount').inner_text()
         p.emulate_media(reduced_motion='reduce')
         p.evaluate("()=>{m.g=1;m.reserve=[];m.b=[91,92,92].map(unit);arrange(m.b);draw()}")

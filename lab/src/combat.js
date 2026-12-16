@@ -305,6 +305,10 @@ function duel(p,q,ghost=false){
   }
   rattle(s,u)
   if(u.reborn&&teams[s].length<7){
+   if(u.fragile){
+    dropBone(owner,u.src,linkedLive(s),[],grow,false)
+    note(s,name(u)+' 战死，获得残骸')
+   }
    if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])

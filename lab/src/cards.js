@@ -1,8 +1,8 @@
 const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
-const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者最终死亡会永久离场，留下可贴附残骸。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，缝合链优先由头部出击、尾部承伤，猎豹解冻，猞猁补盾。']
+const paths=['微风养货架，熔炉收回旧随从。单枚晶核贴给元素，三枚发现元素。','每有友方亡灵死亡，其余存活友方亡灵永久 +1 攻击，不加生命。脆弱者每次战死留下残骸，未复生才永久离场。','猎隼应援、协击和援护都能触发协同。狼让最右侧先攻后冻结，缝合链优先由头部出击、尾部承伤，猎豹解冻，猞猁补盾。']
 accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立')
-paths.push('浪潮：手牌鱼苗成长9次进化。深渊：踹下深渊时，己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手，非鱼人消灭。鱼苗和祭品仅由技能产生。')
+paths.push('浪潮：手牌鱼苗成长9次进化。深渊：踹下深渊时，己方场上、手牌和当前酒馆里的每只深海巨兽永久获得目标的攻击与生命。鱼人回手并永久+1/+1，非鱼人消灭并使场上友方鱼人永久+2/+2。鱼苗和祭品仅由技能产生。')
 paths.push('中立随从不占四族商品位。战吼改造永久保留，出售后仍能领取延迟收益。原初融合怪同时属于四族。')
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
@@ -10,7 +10,7 @@ const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
  if([5,21,24,32,33,34,41,58,90,91,92].includes(id))tag='主动'
  if(id===63||id===69)tag="主动"
  if(id===54)tag="战吼·亡语"
- return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id>=91?3:Math.min(4,Math.floor(id/18)),tag}
+ return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id===91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)
 function unit(id){

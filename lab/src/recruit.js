@@ -280,11 +280,12 @@ function kickToAbyss(p,v,n=1,b=p.b,grow=buff,combatReturn=null,hand=p.reserve){
   if(!combatReturn)signal(p,whale,'深渊 +'+a+'/+'+h)
  }
  const seers=withSkill(b,71)
- const gain=n*seers.reduce((sum,w)=>sum+w.z,0)
- if(gain)for(const w of b)if(nativeType(w,3))grow(w,gain)
+ const gain=n*(fishTarget?1:2)*seers.reduce((sum,w)=>sum+w.z,1)
+ if(fishTarget)grow(v,gain)
+ else for(const w of b)if(nativeType(w,3))grow(w,gain)
  if(!combatReturn){
   for(const w of seers)signal(p,w,'踹下深渊')
-  say(p,cardName(v)+' 被踹下深渊，'+(fishTarget?'回到手牌':'已消灭')+(whales.length?' · '+whales.length+' 只深海巨兽各 +'+a+'/+'+h:''))
+  say(p,cardName(v)+' 被踹下深渊，'+(fishTarget?'回手 +'+gain+'/+'+gain:'已消灭 · 场上鱼人 +'+gain+'/+'+gain)+(whales.length?' · '+whales.length+' 只深海巨兽各 +'+a+'/+'+h:''))
  }
  return true
 }
@@ -553,9 +554,12 @@ function parts(u){
  return result
 }
 function shatter(p,u,b,chosen=[],grow=buff){
- let options=parts(u),n=Math.max(chosen.length,u.z+withSkill(b,29).reduce((s,v)=>s+v.z,0))
- let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  if(prize(p,602)){advance(p,602);p.inheritance++}
+ dropBone(p,u,b,chosen,grow)
+}
+function dropBone(p,u,b,chosen=[],grow=buff,shattered=true){
+ let options=parts(u),n=Math.max(chosen.length,u.z+(shattered?withSkill(b,29).reduce((s,v)=>s+v.z,0):0))
+ let fields=chosen.concat(sample(Object.keys(options).filter(k=>!chosen.includes(k)),n-chosen.length))
  awardBone(p,Object.fromEntries(fields.map(k=>[k,options[k]])),b,grow)
 }
 function awardBone(p,bone,b,grow){
