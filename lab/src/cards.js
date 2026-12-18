@@ -47,3 +47,5 @@ function textFor(u){
  const body=u.skills.map(id=>(id===u.id?'':names[id]+' · ')+skillText(u,id)).join(' ')
  return body
 }
+
+const homecoming=u=>u.id===110?'抱墩布回窝':u.id===50?'回窝':''

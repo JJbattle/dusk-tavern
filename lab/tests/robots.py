@@ -60,6 +60,14 @@ with sync_playwright() as w:
         assert p.evaluate("""()=>{const img=document.querySelector(".starScene img"); return img.decode().then(()=>img.naturalWidth===384 && img.src!==document.querySelector(".team .starPortrait").src)}""")
         p.evaluate("show(0)")
         assert not p.locator(".starScene").count()
+        p.evaluate("""()=>{m.b=[unit(110)];foe.b=[{...unit(50),a:999,h:1}];
+          replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
+        assert '抱墩布回窝' in p.locator('.homecoming').all_inner_texts()
+        assert '敌方百兽之王 回窝' in p.locator('.deathText').inner_text()
+        assert '阵亡' not in p.locator('.deathText').inner_text()
+        p.evaluate('show(replay.frames.length-1)')
+        assert '抱墩布回窝' in p.locator('.arena').inner_text()
+        assert p.evaluate("departureText([[{id:110,h:0}],[{id:94,h:0}]])").endswith('阵亡　敌方瞌睡小铁皮')
         assert not errors,errors
         p.close()
         print(width,'OK')

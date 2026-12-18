@@ -47,6 +47,18 @@ function battlePanel(result){
  <p>只计实际伤害，不含破盾、溢出和烈毒消灭的剩余生命。永久成长统计战斗期间带回阵容或手牌的增益，不含粉碎的随从。</p>
  ${report.map(({rows},i)=>`<table><thead><tr><th>${i?'敌方':'我方'}</th><th>伤害</th><th>承伤</th><th>永久攻/血</th></tr></thead><tbody>${sortBy(rows,r=>r.dealt).map(r=>`<tr><td>${title(r)}${r.kills?' ☠':''}</td><td>${r.dealt}</td><td>${r.taken}</td><td>+${r.attack}/+${r.health}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`
 }
+function departureText(frame){
+ const lines=[],fallen=[]
+ for(const side of [0,1])for(const u of frame[side]){
+  if(u.h!==0)continue
+  const who=(side?'敌方':'我方')+cardName(u)
+  if(u.revive)lines.push(who+' 复生')
+  else if(homecoming(u))lines.push(who+' '+homecoming(u))
+  else fallen.push(who)
+ }
+ if(fallen.length)lines.push('阵亡　'+fallen.join('、'))
+ return lines.join(' · ')
+}
 function show(n,auto=false){
 hideTip()
 clearTimeout(timer)
@@ -68,12 +80,12 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 步　${f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 步　${f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
 ${payLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...f.notes.filter(highlighted)])}
 ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
-${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
+${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · '+departureText(x):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
  const reveal=()=>{
   showSignals(f.signals||[],f)

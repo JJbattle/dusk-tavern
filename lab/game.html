@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797610538017"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797610888739"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -509,6 +509,8 @@ html:has(.power){scroll-padding-top:110px}
 
 .team .restGrowth{position:absolute;z-index:13;pointer-events:none;left:0;top:26%;width:100%;padding:3px 0;text-align:center;white-space:pre;line-height:1.2;font-size:clamp(10px,15cqw,16px);font-weight:800;color:#a3ffdf;background:linear-gradient(#104155f5,#1c2355f5);border-block:1px solid #76ffea;box-shadow:0 0 12px #52ffda85;text-shadow:0 1px 2px #101321}
 
+.panel .team .graveMark.homecoming{background:#241343f5;color:#ffe6a4;border-color:#ffc96a;max-width:100%;padding:2px;white-space:normal;line-height:1.25;transform:none;top:40%;z-index:15;font-size:clamp(10px,14cqw,15px);text-wrap:balance}
+
 </style>
 <template id="welcome"><style>
 .inn{position:fixed;inset:0;isolation:isolate;background:#100d26;color:#fff2d9;overflow:auto;text-align:center;font:16px/1.6 system-ui,sans-serif;z-index:20;display:flex;align-items:center}
@@ -723,6 +725,8 @@ function textFor(u){
  const body=u.skills.map(id=>(id===u.id?'':names[id]+' · ')+skillText(u,id)).join(' ')
  return body
 }
+
+const homecoming=u=>u.id===110?'抱墩布回窝':u.id===50?'回窝':''
 
 ;
 // Keep neutral IDs 8–10 stable. Robot rewards use slots 11 and 12.
@@ -2203,7 +2207,7 @@ function duel(p,q,ghost=false){
   if(u.reborn&&teams[s].length<7){
    if(u.fragile){
     dropBone(owner,u.src,linkedLive(s),[],grow,false)
-    note(s,name(u)+' 战死，获得残骸')
+    note(s,name(u)+' '+(homecoming(u)||'战死')+'，获得残骸')
    }
    if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
@@ -2211,7 +2215,7 @@ function duel(p,q,ghost=false){
    flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
    for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
-   shatter(owner,u.src,linkedLive(s),[],grow);note(s,name(u)+' 粉碎，获得残骸')
+   shatter(owner,u.src,linkedLive(s),[],grow);note(s,name(u)+' '+(homecoming(u)||'粉碎')+'，获得残骸')
   }
  }
  function open(s){
@@ -3797,7 +3801,7 @@ function cards(a,shop=false){
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card ${u.idle?"loafing":u.idle===false?"working":""} tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card ${u.idle?"loafing":u.idle===false?"working":""} tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?'<span class="graveMark'+(homecoming(u)&&!u.revive?' homecoming':'')+'">'+(u.revive?'复生 · ♥1':homecoming(u)||'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -4475,6 +4479,18 @@ function battlePanel(result){
  <p>只计实际伤害，不含破盾、溢出和烈毒消灭的剩余生命。永久成长统计战斗期间带回阵容或手牌的增益，不含粉碎的随从。</p>
  ${report.map(({rows},i)=>`<table><thead><tr><th>${i?'敌方':'我方'}</th><th>伤害</th><th>承伤</th><th>永久攻/血</th></tr></thead><tbody>${sortBy(rows,r=>r.dealt).map(r=>`<tr><td>${title(r)}${r.kills?' ☠':''}</td><td>${r.dealt}</td><td>${r.taken}</td><td>+${r.attack}/+${r.health}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`
 }
+function departureText(frame){
+ const lines=[],fallen=[]
+ for(const side of [0,1])for(const u of frame[side]){
+  if(u.h!==0)continue
+  const who=(side?'敌方':'我方')+cardName(u)
+  if(u.revive)lines.push(who+' 复生')
+  else if(homecoming(u))lines.push(who+' '+homecoming(u))
+  else fallen.push(who)
+ }
+ if(fallen.length)lines.push('阵亡　'+fallen.join('、'))
+ return lines.join(' · ')
+}
 function show(n,auto=false){
 hideTip()
 clearTimeout(timer)
@@ -4496,12 +4512,12 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 步　${f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 步　${f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
 ${payLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...f.notes.filter(highlighted)])}
 ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
-${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
+${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · '+departureText(x):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
  const reveal=()=>{
   showSignals(f.signals||[],f)

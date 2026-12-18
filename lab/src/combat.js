@@ -330,7 +330,7 @@ function duel(p,q,ghost=false){
   if(u.reborn&&teams[s].length<7){
    if(u.fragile){
     dropBone(owner,u.src,linkedLive(s),[],grow,false)
-    note(s,name(u)+' 战死，获得残骸')
+    note(s,name(u)+' '+(homecoming(u)||'战死')+'，获得残骸')
    }
    if(frame)frame.revive=true
    u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
@@ -338,7 +338,7 @@ function duel(p,q,ghost=false){
    flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
    for(let a of [owner.b,owner.reserve])if(a.includes(u.src))a.splice(a.indexOf(u.src),1)
-   shatter(owner,u.src,linkedLive(s),[],grow);note(s,name(u)+' 粉碎，获得残骸')
+   shatter(owner,u.src,linkedLive(s),[],grow);note(s,name(u)+' '+(homecoming(u)||'粉碎')+'，获得残骸')
   }
  }
  function open(s){
