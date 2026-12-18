@@ -14,7 +14,7 @@ with sync_playwright() as w:
         assert p.locator('.book .preview').count()==18
         assert '暮星' in p.locator('.book').inner_text()
         p.locator('dialog .close').click()
-        p.evaluate("""()=>{start(9);m.b=[unit(93),unit(110)];m.b[0].task=3;m.b[1].task=1;arrange(m.b);draw()}""")
+        p.evaluate("""()=>{start(9);m.b=[unit(93),unit(110)];m.b[0].task=4;m.b[1].task=1;arrange(m.b);draw()}""")
         p.locator('.board [data-slot="0"]').click()
         p.locator('button').filter(has_text='计划手册').click()
         p.locator('dialog .close').click()
@@ -33,6 +33,14 @@ with sync_playwright() as w:
         assert '持有计划' in p.locator('.event').inner_text()
         p.locator('footer button').filter(has_text='直接结算').click()
         assert '协作传递' in p.locator('.arena').inner_text()
+        p.evaluate("""()=>{m.b=[94,93,50,11].map(unit);arrange(m.b);m.trades=6;closeShop(m);
+          foe.b=[Object.assign(unit(1),{h:100,a:0})];replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
+        assert '免费升至' in p.locator('.jobList').inner_text()
+        assert '地火巨像' in p.locator('.payLog').inner_text()
+        assert p.locator('.kingGift').all_inner_texts()==['+4/+4']*4
+        assert p.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
+        p.locator('footer button').filter(has_text='直接结算').click()
+        assert '墩布协同' in p.locator('.summary .payLog').inner_text()
         assert not errors,errors
         p.close()
         print(width,'OK')

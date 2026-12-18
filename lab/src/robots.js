@@ -1,7 +1,7 @@
 // Card IDs 93–110 are stable save/catalog identifiers. Only native tasks advance.
 const workKeys=['design','revise','execute']
 Object.assign(keys,{design:'构思',revise:'修正',execute:'执行'})
-const robotGoals=[3,2,3,5,5,8,4,1,12,5,15,6,3,20,12,10,15,2]
+const robotGoals=[4,4,6,6,6,8,8,1,8,10,10,10,10,10,8,6,10,2]
 const robotGoal=u=>robotGoals[u.id-93]
 const machine=u=>nativeType(u,5)
 const original=u=>u.src||u
@@ -27,18 +27,12 @@ function mergeRobots(u,pair){
  for(const v of trio)for(const id of v.skills)if(id!==u.id)
   ranks[id]=Math.max(ranks[id]||0,skillRank(v,id))
  u.ranks=ranks
- if(u.t===5)u.task=trio.reduce((n,v)=>n+v.task,0)
+ if(u.t===5)u.task=Math.min(u.l<5?robotGoal(u):Infinity,trio.reduce((n,v)=>n+v.task,0))
  u.boost=trio.reduce((n,v)=>n+(v.boost||0),0)
  u.projects=trio.flatMap(v=>v.projects||[])
 }
 const growthListeners=new WeakMap()
 function robotGrowth(v){growthListeners.get(v)?.(v)}
-function watchGrowth(p){
- for(const v of p.b)growthListeners.set(v,x=>{
-  if(!p.b.includes(x))return
-  for(const w of p.b)if(w.id===101||w.id===106||w===x&&w.id===97)taskStep(w)
- })
-}
 function taskStep(u){
  const v=original(u)
  if(v.l<5)v.task=Math.min(robotGoal(v),v.task+1)
@@ -53,16 +47,24 @@ function cycleRobot(p,u,board,gain,log){
  if(v.t!==5||v.l!==5)return
  while(v.task>=robotGoal(v)){
   v.task-=robotGoal(v)
+  v.cycles=(v.cycles||0)+1
   const bots=board.filter(machine)
-  if(v.id===107)for(const w of bots)gain(w,3)
+  let prizeText=robotPrize(v)
+  if(v.id===107)for(const w of bots)gain(w,6)
   if(v.id===108){
    const w=pick(bots.filter(w=>workKeys.some(k=>!w[k])))
-   if(w)setKey(w,pick(workKeys.filter(k=>!w[k])))
-   else for(const w of bots)gain(w,5)
+   if(w){
+    const key=pick(workKeys.filter(k=>!w[k]))
+    setKey(w,key)
+    prizeText=(w.slot+1)+'号 '+cardName(w)+' 永久获得'+keys[key]
+   }else{
+    for(const w of bots)gain(w,5)
+    prizeText='存活机器人永久 +5/+5'
+   }
   }
   if(v.id===109)v.boost=(v.boost||0)+1
   if(v.id===110)robotReward(p,110)
-  log(names[v.id]+' · 循环奖励达成')
+  log(names[v.id]+' · 循环达成 · '+prizeText)
  }
 }
 function promotionCount(p,u){
@@ -89,10 +91,9 @@ function promoteRobot(p,u,v,keep){
  }
  v.slot=u.slot
  p.b[p.b.indexOf(u)]=acquire(p,v)
- watchGrowth(p)
  imprint(p,v)
  if(prize(p,612))buff(v,4)
- for(const w of others)if(w.id===105||w.id===110){
+ for(const w of others)if(w.id===110){
   taskStep(w)
   cycleRobot(p,w,p.b,buff,s=>say(p,s))
  }
@@ -121,9 +122,9 @@ const blueprints=[
  ['team','协作','名友军获得本场圣盾',0]
 ]
 const projects=[
- ['kill',20,'击杀','全队永久获得随机关键词'],
- ['death',30,'阵亡','全队永久+10/+10'],
- ['team',40,'协作','发现五星机器人']
+ ['kill',6,'击杀','全队永久获得随机关键词'],
+ ['death',10,'阵亡','全队永久+10/+10'],
+ ['team',12,'协作','发现五星机器人']
 ]
 function projectLabel(x){
  const [,goal,label,reward]=projects[x.kind]
@@ -157,30 +158,39 @@ function factory(p,live,grow,cooperate,log,flash){
  function payout(x){
   const [, , ,multi]=blueprints[x.kind],n=multi*x.power
   if(!multi){
-   for(const v of sample(live().filter(v=>!v.shield),Math.ceil(x.power/2)))v.shield=true
-   return
+   const targets=sample(live().filter(v=>!v.shield),Math.ceil(x.power/2))
+   for(const v of targets)v.shield=true
+   return targets
   }
   const targets=[1,7].includes(x.kind)?live():x.kind===5?bots():
     sample(x.kind===2?bots():live(),x.kind===4?2:1)
   for(const w of targets)(x.save||[2,3].includes(x.kind)?grow:buff)(w,n,x.kind>=6?0:n)
+  return targets
  }
  function settle(x){
   let completed=false
   while(items.includes(x)&&x.done>=x.need){
    completed=true
    const loop=blueprints[x.kind][4]
-   log('兑现 · '+blueprintLabel(x)+(x.extra?' ×'+(1+x.extra):''))
+   const label=blueprints[x.kind][1]+' '+x.done+'/'+x.need
    if(loop)x.done-=x.need
    else items.splice(items.indexOf(x),1)
-   repeat(1+x.extra,()=>payout(x));x.extra=0
+   const times=1+x.extra
+   x.extra=0
+   repeat(times,()=>{
+    const targets=payout(x)
+    const n=blueprints[x.kind][3]*x.power
+    const effect=n?(x.save||[2,3].includes(x.kind)?'永久':'本场')+' +'+n+(x.kind>=6?'攻击':'/+'+n):'本场圣盾'
+    log('兑现 · '+cardName(x.owner)+' · '+label+' → '+(targets.length?(targets.length===live().length?'全体存活友军':targets.map(v=>v.slot+1).join('、')+'号位')+' '+effect:'无有效目标'))
+   })
    const owner=x.owner,n=skillRank(owner,93)
    if(n){
     if(live().includes(owner))grow(owner,n)
     else buff(original(owner),n)
    }
-   credit(98);credit(109)
+   for(const v of p.b)if(v.t===5&&v.l<5&&v.id!==100)taskStep(v)
+   credit(109)
    if(advance(p,611))grow(pick(bots()),3)
-   if(x.level>=4)credit(102)
    for(const w of workers(101))grow(pick(bots()),skillRank(w,101))
   }
   return completed
@@ -193,7 +203,6 @@ function factory(p,live,grow,cooperate,log,flash){
   running=true
   while(events.length){
    const e=events.shift()
-   if(e.type==='team')credit(96)
    for(const w of workers(100))for(const x of [...(original(w).projects||[])]){
     const [key,goal]=projects[x.kind]
     if(e.type===key&&++x.done>=goal)finishProject(w,x)
@@ -203,15 +212,12 @@ function factory(p,live,grow,cooperate,log,flash){
   running=false
  }
  function observe(w){
-  growthListeners.set(w,()=>{credit(101);event('growth')})
+  growthListeners.set(w,()=>event('growth'))
   growthListeners.set(original(w),()=>{
-   if(w.id===97)tick(w)
-   credit(106)
-   if(!live().includes(w)){credit(101);event('growth')}
+   if(!live().includes(w))event('growth')
   })
  }
  function proposed(w){
-  if(w.id===93)tick(w)
   credit(107)
  }
  function append(w,level){
@@ -252,8 +258,6 @@ function factory(p,live,grow,cooperate,log,flash){
    x.need=Math.max(1,old-(parallel||1))
    x.power+=skillRank(w,95)
    if(!x.doubled&&has(w,108)){x.extra=skillRank(w,108);x.doubled=true}
-   if(w.id===99&&old>1&&x.need===1)tick(w)
-   if(w.id===95||w.id===103)tick(w)
    credit(108)
    log(cardName(w)+' 修正 · '+blueprintLabel(x))
    if(settle(x)&&has(w,99))todo.push(...sample(items.filter(y=>y!==x&&!todo.includes(y)),skillRank(w,99)))
@@ -263,7 +267,6 @@ function factory(p,live,grow,cooperate,log,flash){
  function execute(w){
   const n=1+Number(!!firstPrize(p,911,3))+2*skillRank(w,109)+(original(w).boost||0)
   flash(w,'执行');log(cardName(w)+' 执行 +'+n)
-  if(w.id===94||w.id===104)tick(w)
   if(has(w,94)){
    if(live().includes(w))grow(w,skillRank(w,94),0)
    else buff(original(w),skillRank(w,94),0)
@@ -314,3 +317,6 @@ function factory(p,live,grow,cooperate,log,flash){
  live().forEach(observe)
  return {begin,end,event,leave,observe,snapshot}
 }
+
+const robotJob=u=>u.id===100?'完成长期计划':u.l<5?'团队兑现':['团队提出','团队修正','团队兑现','队友晋升'][u.id-107]
+const robotPrize=u=>u.l<5?'免费升至★'+(u.l+1):['存活机器人永久 +6/+6','补工作关键词，齐全则机器人永久 +5/+5','执行永久 +1 进度','发现机器人，任务预填一半'][u.id-107]

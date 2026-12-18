@@ -447,3 +447,27 @@ html:has(.power){scroll-padding-top:110px}
  .playfield .shopline{margin-top:0}
  .playfield .line{min-height:40px;padding-block:3px}
 }
+
+.jobList,.payLog{margin:6px 0;padding:6px 9px;background:#141329;border:1px solid #414465;border-left:3px solid #64cdd7;border-radius:8px;font-size:13px;line-height:1.5;color:#d9dbf8;text-align:left;overflow-wrap:anywhere}
+.jobList>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));column-gap:12px}
+.jobList b,.payLog b{color:#9deef2}
+.jobList strong{color:#ffda86}
+.jobList .ready,.jobList .ready b{color:#93f7b4}
+.payLog{border-left-color:#edbd72;color:#ffe6ba;max-height:8em;overflow:auto}
+.summary .payLog{max-height:none}
+.panel :is(.board,.team) .card .robotProgress small{display:block!important;font-size:clamp(9px,10cqw,12px)}
+.card .kingGift{position:absolute;top:35%;left:50%;transform:translateX(-50%);z-index:11;background:#093a38;border:1px solid #75faaa;color:#baffc0;white-space:nowrap;border-radius:5px;padding:1px 2px;font:bold clamp(9px,13cqw,17px) sans-serif;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .kingGift{animation:kingGlow 1.2s ease-out both}
+ @keyframes kingGlow{from{opacity:0;top:41%}35%{opacity:1;box-shadow:0 0 15px #66ffad}to{top:32%;opacity:0}}
+}
+@media(max-width:620px){
+ .jobList,.payLog{font-size:11px;padding:4px 5px}
+ .arena .panel:has(.team) .jobList{max-height:7em;overflow:auto}
+ .card .robotProgress progress{height:3px}
+}
+@media(max-width:620px){
+ .arena .panel:has(.team) .combatHand{order:3}
+ .arena .panel:has(.team) .jobList{max-height:12em}
+ .arena .panel:has(.team) footer{position:sticky;bottom:0;background:#1e1832;z-index:15;padding:6px 0}
+}

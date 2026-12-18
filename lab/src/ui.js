@@ -158,7 +158,7 @@ function cards(a,shop=false){
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(u.plan?"计划":!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?' · '+u.task+'/'+robotGoal(u):' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -246,6 +246,7 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
+ ${jobList(m.b)}
  <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
@@ -391,7 +392,7 @@ function resolveTarget(i,mode){
 
 function robotAction(u){
  const label=u.l===5?'循环':'晋升'
- return '<button onclick="robotGuide()">计划手册</button><span>'+label+'任务 '+u.task+'/'+robotGoal(u)+'</span>'+
+ return '<button onclick="robotGuide()">计划手册</button><span>'+label+' · '+robotJob(u)+' '+u.task+'/'+robotGoal(u)+' → '+robotPrize(u)+'</span>'+
   (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
 }
 function robotGuide(){
@@ -428,4 +429,21 @@ function offerPromotion(){
  window.showUpgrades=()=>popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>选择新机体，再选择继承内容。</p>'+
   choices.map((v,j)=>'<button class=entry onclick="pickUpgrade('+j+')">'+entry(v)+'</button>').join(''),true)
  showUpgrades()
+}
+
+// Keep progress on the card even when narrow screens hide the tribe line.
+function jobMeter(u){
+ if(u.t!==5)return ''
+ const goal=robotGoal(u),ready=robotReady(u)
+ return `<span class="giantProgress robotProgress ${ready?'done':''}"><small>${ready?'可晋升':u.task+'/'+goal}</small><progress max="${goal}" value="${u.task}"></progress></span>`
+}
+function jobList(board){
+ const jobs=board.filter(v=>v.t===5)
+ if(!jobs.length)return ''
+ const lines=jobs.map(v=>{
+  const goal=robotGoal(v)
+  const count=(v.from!=null&&v.from!==v.task?v.from+'→':'')+v.task+'/'+goal
+  return `<div class="${robotReady(v)?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${robotJob(v)} <strong>${count}${v.completed?' · 达成×'+v.completed:''}</strong> → ${robotPrize(v)}${(v.projects||[]).map(x=>'<br>'+projectLabel(x)).join('')}</div>`
+ })
+ return '<div class="jobList"><b>机器人任务 · '+(busy?'本场进度':'跨回合累计，点亮后选中晋升')+'</b><div>'+lines.join('')+'</div></div>'
 }

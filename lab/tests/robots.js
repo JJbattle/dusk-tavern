@@ -34,7 +34,7 @@ function setup(ids){
  const {f,b,passes}=setup([98,96,97,104])
  f.begin(b[0]);b[0].h=0;f.leave(b[0],true);f.end(b[0])
  assert.deepEqual(passes,[[98,96]])
- assert.equal(b[2].task,1)
+ assert.equal(b[2].task,0)
  b[1].h=0;f.leave(b[1],true)
  b[2].h=0;f.leave(b[2],true)
  assert.equal(b[3].task,1)
@@ -42,7 +42,7 @@ function setup(ids){
 {
  R=()=>.01
  const {f,b}=setup([110,108,109])
- b[2].task=14;b[1].task=9
+ b[2].task=9;b[1].task=5
  f.begin(b[0])
  assert.match(f.snapshot(b[0]),/6级/)
  assert.equal(b[1].task,0)
@@ -53,8 +53,8 @@ function setup(ids){
 {
  R=()=>.51
  const {f,b}=setup([100,93])
- f.begin(b[0]);repeat(29,()=>f.event('death'));f.end(b[0])
- assert.equal(b[0].projects[0].done,29)
+ f.begin(b[0]);repeat(9,()=>f.event('death'));f.end(b[0])
+ assert.equal(b[0].projects[0].done,9)
  const next=factory(m,()=>b,buff,()=>{},()=>{},()=>{})
  next.event('death')
  assert.equal(b[0].projects.length,0)
@@ -64,7 +64,7 @@ function setup(ids){
 {
  start(9)
  const u=unit(93),v=unit(95)
- u.z=2;u.task=3;u.shield=true
+ u.z=2;u.task=4;u.shield=true
  m.b=[u,unit(110),unit(105)];arrange(m.b);m.b[1].task=1
  assert.equal(promotionCount(m,u),2)
  assert(promoteRobot(m,u,v,['技能','关键词']))
@@ -74,7 +74,7 @@ function setup(ids){
  assert.equal(m.reserve.length,1)
  assert.equal(m.reserve[0].task,Math.ceil(robotGoal(m.reserve[0])/2))
  assert.equal(m.g,3)
- v.task=1
+ v.task=4
  give(m,Object.assign(unit(95),{task:2}));give(m,unit(95))
  const gold=m.reserve.find(x=>x.id===95&&x.z===2)
  assert(gold.design&&gold.shield&&gold.revise&&robotReady(gold))
@@ -83,9 +83,9 @@ function setup(ids){
 }
 {
  start(9);m.b=[unit(101),unit(97),unit(106),unit(74)];newTurn(m)
- assert.deepEqual(m.b.slice(0,3).map(x=>x.task),[3,1,3])
+ assert.deepEqual(m.b.slice(0,3).map(x=>x.task),[0,0,0])
  m.b=[unit(93)];assert.deepEqual(offers(m,6).slice(0,2).sort(),[611,612])
- m.b[0].task=3;m.b[0].a=50
+ m.b[0].task=4;m.b[0].a=50
  assert(promoteRobot(m,m.b[0],unit(96),['身材']))
  assert.equal(m.b[0].a,53)
  assert(!m.b[0].design&&!has(m.b[0],93))
@@ -98,6 +98,29 @@ function setup(ids){
  assert.equal(m.b[0].task,1)
  assert.equal(m.b[1].task,1)
  assert.equal(battle.frames.flatMap(x=>x.notes||[]).filter(x=>x.includes('协作传递')).length,1)
+ autoSim=true
+}
+{
+ const {f,b}=setup([94,97,98,100,105,107])
+ b[1].h=0
+ b[5].task=7
+ f.begin(b[0]);f.end(b[0])
+ assert.deepEqual(b.map(v=>v.task),[1,1,1,0,1,0])
+ assert.equal(b[5].a,11)
+ assert.deepEqual(b.map(robotGoal),[4,6,8,1,10,8])
+}
+{
+ start(9);autoSim=false;R=()=>.51
+ m.b=[94,93,50,11].map(unit);arrange(m.b);m.trades=6
+ foe.b=[Object.assign(unit(1),{h:1000,a:0})]
+ closeShop(m)
+ const result=duel(m,foe),first=result.frames[0]
+ assert.match(result.endEffects[0],/地火巨像.*永久 \+4\/\+4/)
+ assert.equal(first.jobs[0].task,1)
+ assert.equal(first[0][0].task,1)
+ assert.deepEqual(first.kings[0].gains,[[0,4],[1,4],[2,4],[3,4]])
+ assert(first.notes.some(x=>x.includes('兑现 ·')))
+ assert(result.jobs[0].task>first.jobs[0].task)
  autoSim=true
 }
 console.log('Robot plans, transfer, projects, inheritance and task checks passed')

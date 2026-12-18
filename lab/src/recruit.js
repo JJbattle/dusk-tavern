@@ -38,7 +38,6 @@ function initHero(p,id){
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
- watchGrowth(p)
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
@@ -418,14 +417,13 @@ function mergeOwned(p){
   delete u.slot
   if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
-  watchGrowth(p)
   if(p===m)sel=null
  }
 }
 function add(p,u,played=true,slot){
  arrange(p.b)
  delete u.handSlot
- u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b);watchGrowth(p)
+ u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b)
  if(u.id===9)for(const w of [...p.b,...p.reserve])sunlight(p,w)
  else sunlight(p,u)
  if(!played)mergeOwned(p)
@@ -590,21 +588,40 @@ function core(p,a,h,inBattle=false){
  return crystal
 }
 function closeShop(p){
+ p.endEffects=[]
+ function apply(source,action){
+  if(cpu(p))return action()
+  const before=p.b.map(v=>[v,v.a,v.h])
+  action()
+  const groups=new Map()
+  for(const [v,a,h] of before){
+   if(v.a===a&&v.h===h)continue
+   const key='+'+(v.a-a)+'/+'+(v.h-h)
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(v.slot+1)
+  }
+  for(const [gain,slots] of groups)p.endEffects.push(source+' → '+(slots.length===before.length?'全场友军':slots.join('、')+'号位')+' 永久 '+gain)
+ }
+ const label=(u,id)=>(u.slot+1)+'号 '+names[id]
  if(p===m&&freeze&&p.shop.length&&p.frostSettled!==round){
   p.frostSettled=round
   for(const lord of withSkill(p.b,17)){
    const gain=2*p.shop.length
-   buff(lord,gain)
+   apply(label(lord,17),()=>buff(lord,gain))
    signal(p,lord,'冻结 +'+gain+'/+'+gain)
   }
  }
- if(prize(p,603))shareBuff(p.b,p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4)
- if(prize(p,606)&&!fish(p).length)give(p,unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id))
-
- if(prize(p,910))shareBuff(p.b,p.b.at(-1),6)
+ if(prize(p,603))apply('守墓契约',()=>shareBuff(p.b,p.b.filter(undead).sort((a,b)=>a.h-b.h)[0],2,4))
+ if(prize(p,606)&&!fish(p).length){
+  const v=unit(pick(tierPool(2).filter(d=>nativeType(d,3))).id)
+  const full=handFull(p)
+  give(p,v)
+  if(!cpu(p))p.endEffects.push('预备队 → '+cardName(v)+(full?'（手牌已满，溢出）':' 入手'))
+ }
+ if(prize(p,910))apply('压阵',()=>shareBuff(p.b,p.b.at(-1),6))
  for(let u of p.b){
-  if(has(u,11))all(p.b,(p.trades>=6?4:1)*u.z)
-  if(has(u,16))repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat))
+  if(has(u,11))apply(label(u,11),()=>all(p.b,(p.trades>=6?4:1)*u.z))
+  if(has(u,16))apply(label(u,16),()=>repeat(u.z,()=>all(p.b.filter(v=>isElement(p,v)),p.market+p.heat)))
  }
 }
 const deathAttack=b=>1+withSkill(b,30).reduce((s,u)=>s+u.z,0)

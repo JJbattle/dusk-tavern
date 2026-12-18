@@ -3,7 +3,7 @@ const gloss={
  "构思":"即使计划已有条目，仍添加一条。75%同星级，25%高一级，最高6级。",
  "修正":"行动中随机降低一个未完成条目的要求1点，最低1。达标立即兑现。",
  "执行":"主动行动结束时推进全部未完成条目1点。自然事件也可直接完成条目。",
- "晋升":"任务跨回合保留。完成后招募阶段免费发现高一星机器人，原位变身，选择保留身材、关键词或技能。",
+ "晋升":"团队每兑现一个普通条目，参战的常规一至四星机器人各记一次，阵亡也计入。残次品单独完成长期计划。进度跨回合保留。完成后招募阶段免费发现高一星机器人，原位变身，选择保留身材、关键词或技能。",
  "循环":"五星任务自动重复结算，余量保留。","战吼": "从手牌打出时触发。",
  "亡语": "战死时触发，先于复生结算。",
  "进击": "主动攻击时触发。",
@@ -83,7 +83,7 @@ function cardDetails(u){
  const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
  if(u.frozen)flags.push('冻结')
  const progress=[]
- if(u.t===5)progress.push((u.l===5?'循环任务 ':robotReady(u)?'可晋升 ':'晋升任务 ')+u.task+'/'+robotGoal(u))
+ if(u.t===5)progress.push((u.l===5?'循环任务 ':robotReady(u)?'可晋升 ':'晋升任务 ')+robotJob(u)+' '+u.task+'/'+robotGoal(u)+' → '+robotPrize(u))
  if(u.boost)progress.push('执行额外 +'+u.boost)
  if(u.plan)progress.push(u.plan)
  for(const x of u.projects||[])progress.push(projectLabel(x))

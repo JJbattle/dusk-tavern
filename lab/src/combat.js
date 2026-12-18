@@ -60,7 +60,20 @@ function heroYield(p,loot){
 }
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
- let signals=[]
+ let signals=[],kingsLog=[]
+ const roster=record?p.b.filter(v=>v.t===5):[]
+ const startTasks=roster.map(v=>v.task),startCycles=roster.map(v=>v.cycles||0)
+ function flushKings(f){
+  f.kings.push(...kingsLog);kingsLog=[]
+ }
+ function snapshotTasks(f){
+  if(!f)return
+  f.jobs=roster.map((v,i)=>({...v,from:startTasks[i],completed:(v.cycles||0)-startCycles[i],projects:v.projects?.map(x=>({...x}))}))
+  for(const w of f.flat())if(w.t===5){
+   w.task=w.src.task;w.boost=w.src.boost
+   w.projects=w.src.projects?.map(x=>({...x}))
+  }
+ }
  const flash=(u,label)=>{if(record)signals.push({u:u.src,label})}
  let notes=intro,steps=0,depth=0
  const note=(s,msg)=>{if(record)notes.push((s?'敌':'我')+' · '+msg)}
@@ -358,11 +371,13 @@ function duel(p,q,ghost=false){
    if(parts.length>1)for(const part of parts)shares.set(part,parts.length)
   }
   for(const king of kings){
-   flash(king,'协同')
+   flash(king,'墩布 · 协同')
    const n=4*king.z
    for(const x of live(s))grow(x,n*(shares.get(x)||1))
    const extra=[...new Set(shares.values())].map(k=>' · '+k+'件缝合各 +'+n*k+'/+'+n*k).join('')
-   note(s,'百兽之王 · 全体永久 +'+n+'/+'+n+extra)
+   const text='墩布 · '+(king.slot+1)+'号百兽之王 · '+name(u)+' × '+name(v)+' → 全体永久 +'+n+'/+'+n+extra
+   if(record)kingsLog.push({s,text,gains:live(s).map(x=>[x.slot,n*(shares.get(x)||1)])})
+   note(s,text)
   }
  }
  // A random call counts each chain once.
@@ -507,7 +522,7 @@ function duel(p,q,ghost=false){
   }
   if(record){
    const f=teams.map((t,k)=>t.map(x=>({...x,h:Math.max(0,x.h),task:x.src.task,plan:factories[k]?.snapshot(x),projects:x.src.projects?.map(y=>({...y}))})))
-   f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
+   f.kings=kingsLog;kingsLog=[];f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
    for(let h of hits){
@@ -526,7 +541,7 @@ function duel(p,q,ghost=false){
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record){frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
+  if(record){flushKings(frames.at(-1));snapshotTasks(frames.at(-1));frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
   resolveFreezes()
  }
  stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
@@ -560,11 +575,17 @@ function duel(p,q,ghost=false){
   }
   factories[turn]?.end(u)
   if(record&&factories[turn]&&frames.length>firstFrame){
+   flushKings(frames.at(-1))
+   snapshotTasks(frames.at(-1))
    frames.at(-1).notes.push(...notes);notes=[]
    frames.at(-1).signals.push(...signals);signals=[]
    frames.at(-1).progress={...p.progress}
   }
   turn=1-turn
+ }
+ if(record&&frames.length){
+  snapshotTasks(frames.at(-1))
+  flushKings(frames.at(-1))
  }
  if(record&&notes.length)(frames.at(-1)?.notes||intro).push(...notes)
  // Snapshot permanent gains before post-combat triples change identities and stats.
@@ -578,7 +599,6 @@ function duel(p,q,ghost=false){
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
   for(const v of [...seat.b,...seat.reserve])growthListeners.delete(v)
-  watchGrowth(seat)
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
    const choice=sortBy(options,v=>value(seat,v))[0]
@@ -592,5 +612,5 @@ function duel(p,q,ghost=false){
  let damage=0
  if(win>=0){damage=Math.min(damageCap(round),seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
  else if(round>18){p.h-=5;seats[1].h-=5}
- return {frames,intro,win,damage,report,cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
+ return {frames,intro,win,damage,report,endEffects:p.endEffects||[],jobs:frames.at(-2)?.jobs||roster,cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
 }
