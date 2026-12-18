@@ -200,6 +200,16 @@ function chooseShape(j,keep){
  finishChange(m,job.v,job.choices[j],keep)
  info.close();draw()
 }
+const compactRecruit=matchMedia('(max-width:850px)')
+function positionHand(){
+ const field=app.querySelector('.recruitTable .playfield')
+ if(!field)return
+ const hand=app.querySelector('.recruitTable .commandRow')
+ if(compactRecruit.matches)field.querySelector('.boardActions').after(hand)
+ else field.after(hand)
+ field.setAttribute('aria-label',compactRecruit.matches?'酒馆、阵容与手牌':'酒馆与阵容')
+}
+compactRecruit.addEventListener('change',positionHand)
 function draw(){
  if(tripleAnimating)return
  if(m.shape){
@@ -236,12 +246,13 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
+ positionHand()
  snowDiscover(m)
  previewStitch(m.b)
  app.querySelector(".playfield").scrollTop=offset

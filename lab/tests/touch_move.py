@@ -8,8 +8,7 @@ with sync_playwright() as w:
         p=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,is_mobile=True)
         p.set_content((Path(__file__).resolve().parents[1]/'game.html').read_text())
         p.evaluate('()=>{start(9);m.b=[unit(1),unit(3)];draw()}')
-        if height<400:
-            p.locator('.board').evaluate("e=>e.scrollIntoView({block:'center'})")
+        p.locator('.board').evaluate("e=>e.scrollIntoView({block:'center'})")
         session=p.context.new_cdp_session(p)
         def center(n):
             r=p.locator(f'.board [data-slot="{n}"]').bounding_box()

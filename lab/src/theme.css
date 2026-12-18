@@ -401,7 +401,7 @@ html:has(.power){scroll-padding-top:110px}
  .card .giantProgress small span{display:none}
 }
 
-/* Recruitment keeps the hero, standings and hand outside the scrolling table. */
+/* Only desktop keeps the hand outside the scrolling table. */
 #app:has(>.recruitTable){height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:6px 0 max(9px,env(safe-area-inset-bottom))}
 #app:has(>.recruitTable) .power{margin-bottom:6px;padding-block:5px;max-height:30dvh;overflow:auto}
 .recruitTable{display:grid;grid-template-columns:204px minmax(0,1fr);gap:10px;min-height:0}
@@ -424,7 +424,7 @@ html:has(.power){scroll-padding-top:110px}
  .recruitTable aside>div:first-child,.recruitTable aside p,.recruitTable .rank>:is(div,i,small){display:none}
  .recruitTable .rank{flex-direction:column;justify-content:center;gap:0;height:clamp(44px,9dvh,66px);font-size:11px;padding:1px}
  .recruitTable .rank img{width:27px}
- .recruitTable .panel{padding-inline:4px}
+ .recruitTable .panel{padding-inline:4px;grid-template-rows:minmax(0,1fr) auto}
  .playfield{padding-inline:4px}
  .recruitTable .commandRow .hand>div{gap:3px;margin:0}
  .recruitTable .panel .commandRow .hand :is(.held,.vacant){height:72px}
