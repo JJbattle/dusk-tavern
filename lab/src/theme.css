@@ -497,3 +497,5 @@ html:has(.power){scroll-padding-top:110px}
 .starEmblem b{font-size:clamp(18px,4.6vmin,30px);background:linear-gradient(90deg,transparent,#27184c 14% 86%,transparent);padding:6px 1em;letter-spacing:.05em}
 .starEmblem small{font-size:clamp(13px,3vmin,18px);color:#a6fff2;margin-top:5px}
 .starScene i{position:absolute;left:calc(50% - 20px);top:calc(42% - 20px);font:40px/1 serif;color:#fff5ac;text-shadow:0 0 6px white,0 0 17px #ffc34b}
+
+.team .restGrowth{position:absolute;z-index:13;pointer-events:none;left:0;top:26%;width:100%;padding:3px 0;text-align:center;white-space:pre;line-height:1.2;font-size:clamp(10px,15cqw,16px);font-weight:800;color:#a3ffdf;background:linear-gradient(#104155f5,#1c2355f5);border-block:1px solid #76ffea;box-shadow:0 0 12px #52ffda85;text-shadow:0 1px 2px #101321}

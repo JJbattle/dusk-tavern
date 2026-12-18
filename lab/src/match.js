@@ -27,6 +27,7 @@ function planValue(p,u){
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
  if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)*3+u.skills.length*3+([107,110,101,108].includes(u.id)?12:0)
+ if(has(u,105)&&promotionCount(p)<3)n+=Math.min(15,p.b.filter(v=>robotReady(v)).length*7)
  if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8

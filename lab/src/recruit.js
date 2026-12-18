@@ -106,7 +106,7 @@ function stock(p,keep=false,opening=false){
   const invested=tribeIds.filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=kept<p.shop.length?kept:-1
-   const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
+   const v=imprint(p,shopUnit(p.l,d=>printedType(d,t)),false)
    if(nativeType(v,0))buff(v,p.market+p.heat)
    // A completely frozen shop keeps every card and gets a temporary extra offer.
    if(i<0)p.shop.push(v)
@@ -465,7 +465,7 @@ function takeDiscovery(j){
 function snowDiscover(p){
  while(p.snowDue&&!handFull(p)){
   p.snowDue--
-  neutralDiscover(p,'snow',poolTo(5).filter(d=>d.t===0),v=>give(p,v))
+  neutralDiscover(p,'snow',poolTo(5).filter(d=>printedType(d,0)),v=>give(p,v))
  }
 }
 function buy(p,u){
@@ -534,7 +534,7 @@ function finishChange(p,v,u,keep){
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
 const isElement=(p,u)=>matches(p,u,0)
-const element=(l,shop=false)=>shop?shopUnit(l,d=>d.t===0):unit(pick(poolTo(l).filter(d=>nativeType(d,0))).id)
+const element=(l,shop=false)=>shop?shopUnit(l,d=>printedType(d,0)):unit(pick(poolTo(l).filter(d=>nativeType(d,0))).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}

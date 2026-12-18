@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797610190800"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797610538017"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -507,6 +507,8 @@ html:has(.power){scroll-padding-top:110px}
 .starEmblem small{font-size:clamp(13px,3vmin,18px);color:#a6fff2;margin-top:5px}
 .starScene i{position:absolute;left:calc(50% - 20px);top:calc(42% - 20px);font:40px/1 serif;color:#fff5ac;text-shadow:0 0 6px white,0 0 17px #ffc34b}
 
+.team .restGrowth{position:absolute;z-index:13;pointer-events:none;left:0;top:26%;width:100%;padding:3px 0;text-align:center;white-space:pre;line-height:1.2;font-size:clamp(10px,15cqw,16px);font-weight:800;color:#a3ffdf;background:linear-gradient(#104155f5,#1c2355f5);border-block:1px solid #76ffea;box-shadow:0 0 12px #52ffda85;text-shadow:0 1px 2px #101321}
+
 </style>
 <template id="welcome"><style>
 .inn{position:fixed;inset:0;isolation:isolate;background:#100d26;color:#fff2d9;overflow:auto;text-align:center;font:16px/1.6 system-ui,sans-serif;z-index:20;display:flex;align-items:center}
@@ -652,23 +654,23 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [5, "原初融合怪", 8, 8, "全种族。圣盾、风怒。触发（2费）：吞噬一个其他友军或酒馆随从，获得其攻血。", "全种族。圣盾、风怒。触发（2费）：吞噬一个其他友军或酒馆随从，获得其攻血。"],
 [1, "深渊侍从", 2, 2, "购买仅需2费。触发（1费）：召唤一个深渊祭品。", "购买仅需2费。触发（1费）：召唤两个深渊祭品。"],
 [1, "深渊祭品", 0, 2, "无种族。嘲讽。触发（0费）：将自身踹下深渊。", "无种族。嘲讽。触发（0费）：将自身踹下深渊，结算两次。"],
-[1, "实习设计师", 2, 1, "摸鱼至：敌方攻击。开工：自己和右邻本场+1/+1。", "摸鱼至：敌方攻击。开工：自己和右邻本场+2/+2。", ["enemy", 1, 2, "敌方攻击", ""]],
-[1, "拧螺丝的小铁皮", 1, 2, "摸鱼至：自己摸鱼一次。开工：本场+1/+1。", "摸鱼至：自己摸鱼一次。开工：本场+2/+2。", ["rest", 1, 2, "自己摸鱼一次", ""]],
-[2, "校对员", 2, 2, "摸鱼至：友军受到伤害。开工：自己与受伤者本场+1/+1。", "摸鱼至：友军受到伤害。开工：自己与受伤者本场+2/+2。", ["hurt", 1, 3, "友军受到伤害", ""]],
-[2, "快递机器人", 2, 3, "摸鱼至：队友攻击。开工：与攻击者协作，双方本场+1/+1。", "摸鱼至：队友攻击。开工：与攻击者协作，双方本场+2/+2。", ["attack", 1, 3, "队友攻击", ""]],
-[2, "零件回收器", 2, 3, "摸鱼至：队友阵亡。开工：永久获得阵亡者基础攻血的50%（向上取整）。", "摸鱼至：队友阵亡。开工：永久获得阵亡者基础攻血的100%（向上取整）。", ["death", 1, 3, "队友阵亡", ""]],
-[3, "双线程处理器", 4, 3, "开战暂回手，队友首次攻击或摸鱼后补位。摸鱼至：友军登场。开工：自己与登场者本场+2/+2。", "开战暂回手，队友首次攻击或摸鱼后补位。摸鱼至：友军登场。开工：自己与登场者本场+4/+4。", ["enter", 1, 4, "友军登场", "开战暂回手，队友首次攻击或摸鱼后补位。"]],
-[3, "返工专家", 4, 3, "摸鱼至：队友开工。开工：自己和该队友本场+2/+2。", "摸鱼至：队友开工。开工：自己和该队友本场+4/+4。", ["work", 1, 4, "队友开工", ""]],
-[3, "固执的残次品", 1, 6, "嘲讽。摸鱼至：自己受伤存活。开工：本场+2/+3并获得圣盾。", "嘲讽。摸鱼至：自己受伤存活。开工：本场+4/+6并获得圣盾。", ["hurtSelf", 1, 4, "自己受伤存活", "嘲讽。"]],
-[3, "质检员", 2, 4, "协作：援护左邻。摸鱼至：友方协作。开工：存活友军本场+1/+1。", "协作：援护左邻。摸鱼至：友方协作。开工：存活友军本场+2/+2。", ["team", 1, 4, "友方协作", "协作：援护左邻。"]],
-[4, "蓝图绘制仪", 4, 3, "摸鱼至：敌方攻击2次。开工：获得一枚4/4晶核，自己永久+4/+4。", "摸鱼至：敌方攻击2次。开工：获得一枚8/8晶核，自己永久+8/+8。", ["enemy", 2, 4, "敌方攻击2次", ""]],
-[4, "并行计算机", 3, 5, "摸鱼至：两名队友开工。开工：存活机器人永久+1/+1。", "摸鱼至：两名队友开工。开工：存活机器人永久+2/+2。", ["work", 2, 4, "两名队友开工", ""]],
-[4, "加班狂", 5, 3, "摸鱼至：队友攻击2次。开工：本场+4/+4并获得风怒。", "摸鱼至：队友攻击2次。开工：本场+8/+8并获得风怒。", ["attack", 2, 4, "队友攻击2次", ""]],
-[4, "人事主管", 3, 4, "摸鱼至：队友摸鱼。开工：自己和该队友本场+3/+3。", "摸鱼至：队友摸鱼。开工：自己和该队友本场+6/+6。", ["restOther", 1, 4, "队友摸鱼", ""]],
-[4, "记忆存储器", 4, 5, "摸鱼至：队友阵亡2次。开工：存活友军永久+1/+1。", "摸鱼至：队友阵亡2次。开工：存活友军永久+2/+2。", ["death", 2, 4, "队友阵亡2次", ""]],
-[5, "首席架构师", 5, 8, "摸鱼至：两名队友开工。开工：存活机器人永久+3/+3。", "摸鱼至：两名队友开工。开工：存活机器人永久+6/+6。", ["work", 2, 0, "两名队友开工", ""]],
-[5, "完美主义者", 5, 7, "开战冻结最左敌人。摸鱼至：任意随从被冻结。开工：存活友军永久+2/+2，自己获得本场圣盾。", "开战冻结最左敌人。摸鱼至：任意随从被冻结。开工：存活友军永久+4/+4，自己获得本场圣盾。", ["freeze", 1, 0, "任意随从被冻结", "开战冻结最左敌人。"]],
-[5, "最终执行者", 7, 6, "摸鱼至：敌方随从阵亡。开工：永久+5/+5，本场获得顺劈。", "摸鱼至：敌方随从阵亡。开工：永久+10/+10，本场获得顺劈。", ["kill", 1, 0, "敌方随从阵亡", ""]],
+[1, "右舷哨兵", 2, 1, "摸鱼至：敌方攻击。开工：自己和右邻本场+1/+1。", "摸鱼至：敌方攻击。开工：自己和右邻本场+2/+2。", ["enemy", 1, 2, "敌方攻击", ""]],
+[1, "瞌睡小铁皮", 1, 2, "摸鱼至：自己摸鱼一次。开工：本场+1/+1。", "摸鱼至：自己摸鱼一次。开工：本场+2/+2。", ["rest", 1, 2, "自己摸鱼一次", ""]],
+[2, "急救机", 2, 2, "摸鱼至：友军受到伤害。开工：自己与受伤者本场+1/+1。", "摸鱼至：友军受到伤害。开工：自己与受伤者本场+2/+2。", ["hurt", 1, 3, "友军受到伤害", ""]],
+[2, "协击猎犬", 2, 3, "摸鱼至：队友攻击。开工：与攻击者协作，双方本场+1/+1。", "摸鱼至：队友攻击。开工：与攻击者协作，双方本场+2/+2。", ["attack", 1, 3, "队友攻击", ""]],
+[2, "拾骸机", 2, 3, "摸鱼至：队友阵亡。开工：永久获得阵亡者基础攻血的50%（向上取整）。", "摸鱼至：队友阵亡。开工：永久获得阵亡者基础攻血的100%（向上取整）。", ["death", 1, 3, "队友阵亡", ""]],
+[3, "深潜机鱼", 4, 3, "开战暂回手，队友首次攻击或摸鱼后补位。摸鱼至：友军登场。开工：自己与登场者本场+2/+2。", "开战暂回手，队友首次攻击或摸鱼后补位。摸鱼至：友军登场。开工：自己与登场者本场+4/+4。", ["enter", 1, 4, "友军登场", "开战暂回手，队友首次攻击或摸鱼后补位。"]],
+[3, "接力助手", 4, 3, "摸鱼至：队友开工。开工：自己和该队友本场+2/+2。", "摸鱼至：队友开工。开工：自己和该队友本场+4/+4。", ["work", 1, 4, "队友开工", ""]],
+[3, "反应装甲", 1, 6, "嘲讽。摸鱼至：自己受伤存活。开工：本场+2/+3并获得圣盾。", "嘲讽。摸鱼至：自己受伤存活。开工：本场+4/+6并获得圣盾。", ["hurtSelf", 1, 4, "自己受伤存活", "嘲讽。"]],
+[3, "左翼盾犀", 2, 4, "协作：援护左邻。摸鱼至：友方协作。开工：存活友军本场+1/+1。", "协作：援护左邻。摸鱼至：友方协作。开工：存活友军本场+2/+2。", ["team", 1, 4, "友方协作", "协作：援护左邻。"]],
+[4, "晶核锻炉", 4, 3, "摸鱼至：敌方攻击2次。开工：获得一枚4/4晶核，自己永久+4/+4。", "摸鱼至：敌方攻击2次。开工：获得一枚8/8晶核，自己永久+8/+8。", ["enemy", 2, 4, "敌方攻击2次", ""]],
+[4, "并联增幅器", 3, 5, "摸鱼至：两名队友开工。开工：存活机器人永久+1/+1。", "摸鱼至：两名队友开工。开工：存活机器人永久+2/+2。", ["work", 2, 4, "两名队友开工", ""]],
+[4, "双旋突击机", 5, 3, "摸鱼至：队友攻击2次。开工：本场+4/+4并获得风怒。", "摸鱼至：队友攻击2次。开工：本场+8/+8并获得风怒。", ["attack", 2, 4, "队友攻击2次", ""]],
+[4, "晋升教官", 3, 4, "在场时，友方机器人晋升可继承两类。摸鱼至：队友摸鱼。开工：自己和该队友本场+3/+3。", "在场时，友方机器人晋升继承全部三类。摸鱼至：队友摸鱼。开工：自己和该队友本场+6/+6。", ["restOther", 1, 4, "队友摸鱼", "在场时，友方机器人晋升可继承两类。"]],
+[4, "悼亡钟", 4, 5, "摸鱼至：队友阵亡2次。开工：存活友军永久+1/+1。", "摸鱼至：队友阵亡2次。开工：存活友军永久+2/+2。", ["death", 2, 4, "队友阵亡2次", ""]],
+[5, "全域增幅器", 5, 8, "摸鱼至：两名队友开工。开工：存活机器人永久+3/+3。", "摸鱼至：两名队友开工。开工：存活机器人永久+6/+6。", ["work", 2, 0, "两名队友开工", ""]],
+[5, "霜锁哨塔", 5, 7, "开战冻结最左敌人。摸鱼至：任意随从被冻结。开工：存活友军永久+2/+2，自己获得本场圣盾。", "开战冻结最左敌人。摸鱼至：任意随从被冻结。开工：存活友军永久+4/+4，自己获得本场圣盾。", ["freeze", 1, 0, "任意随从被冻结", "开战冻结最左敌人。"]],
+[5, "破阵斩机", 7, 6, "摸鱼至：敌方随从阵亡。开工：永久+5/+5，本场获得顺劈。", "摸鱼至：敌方随从阵亡。开工：永久+10/+10，本场获得顺劈。", ["kill", 1, 0, "敌方随从阵亡", ""]],
 [5, "暮星", 3, 7, "摸鱼至：暮星感到快乐（永久满足）。开工：本场全队机器人立即开工，正常攻击。每次主动行动前仍获摸鱼成长。", "摸鱼至：暮星感到快乐（永久满足）。开工：本场全队机器人立即开工，正常攻击。每次主动行动前仍获双倍摸鱼成长。", ["joy", 1, 0, "暮星感到快乐（永久满足）", ""]]]
 
 ;
@@ -694,7 +696,10 @@ function unit(id){
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
-const nativeType=(u,t)=>u.t===t||u.id===90&&tribeIds.includes(t)||!!u.extraTypes?.includes(t)
+// A chassis owns its second tribe. Copying its skill does not copy its body.
+const secondTribe={96:2,97:1,98:3,101:2,102:0,106:1,108:0}
+const printedType=(u,t)=>u.t===t||secondTribe[u.id]===t
+const nativeType=(u,t)=>printedType(u,t)||u.id===90&&tribeIds.includes(t)||!!u.extraTypes?.includes(t)
 // Only permanent tribes transfer. Neutral is a shop category, not a tribe.
 const permanentTypes=u=>tribeIds.filter(t=>nativeType(u,t)||t===1&&u.undead)
 const tribeLabel=u=>permanentTypes(u).map(t=>tribes[t]).join(' / ')||tribes[u.t]
@@ -780,7 +785,7 @@ function deliver(p){
  }
 }
 function questCards(p,k){
- const pool=k===601?poolTo(p.l).filter(d=>d.t===0):tierPool(Math.min(5,p.l+1))
+ const pool=k===601?poolTo(p.l).filter(d=>printedType(d,0)):tierPool(Math.min(5,p.l+1))
  p.payouts.push({key:k,pool:pool.map(d=>d.id)})
  if(k===601)p.payouts.push('core')
  deliver(p)
@@ -954,7 +959,7 @@ function stock(p,keep=false,opening=false){
   const invested=tribeIds.filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=kept<p.shop.length?kept:-1
-   const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
+   const v=imprint(p,shopUnit(p.l,d=>printedType(d,t)),false)
    if(nativeType(v,0))buff(v,p.market+p.heat)
    // A completely frozen shop keeps every card and gets a temporary extra offer.
    if(i<0)p.shop.push(v)
@@ -1313,7 +1318,7 @@ function takeDiscovery(j){
 function snowDiscover(p){
  while(p.snowDue&&!handFull(p)){
   p.snowDue--
-  neutralDiscover(p,'snow',poolTo(5).filter(d=>d.t===0),v=>give(p,v))
+  neutralDiscover(p,'snow',poolTo(5).filter(d=>printedType(d,0)),v=>give(p,v))
  }
 }
 function buy(p,u){
@@ -1382,7 +1387,7 @@ function finishChange(p,v,u,keep){
 const repeat=(n,f)=>{for(let i=0;i<n;i++)f(i)}
 const withSkill=(b,id)=>b.filter(u=>has(u,id))
 const isElement=(p,u)=>matches(p,u,0)
-const element=(l,shop=false)=>shop?shopUnit(l,d=>d.t===0):unit(pick(poolTo(l).filter(d=>nativeType(d,0))).id)
+const element=(l,shop=false)=>shop?shopUnit(l,d=>printedType(d,0)):unit(pick(poolTo(l).filter(d=>nativeType(d,0))).id)
 function limit(u,id,n){return (u.counts[id]=(u.counts[id]||0)+1)<=n}
 function give(p,u,inBattle=false){
  if(handFull(p)){say(p,'手牌已满，产牌溢出');return}
@@ -1721,7 +1726,8 @@ function initRobot(u){
 function robotText(u,id){
  const text=defs[id][skillRank(u,id)===2?'gold':'normal']
  if(id===jobId(u))return text
- return (skillRank(u,id)===2?'金色 · ':'')+([101,108].includes(id)?rows[id][6][4]:'')+'开工：'+text.split('开工：').at(-1)
+ const passive=id===105?text.split('摸鱼至')[0]:[101,108].includes(id)?rows[id][6][4]:''
+ return (skillRank(u,id)===2?'金色 · ':'')+passive+'开工：'+text.split('开工：').at(-1)
 }
 function mergeRobots(u,pair){
  const trio=[u,...pair]
@@ -1732,13 +1738,16 @@ function mergeRobots(u,pair){
  u.ranks=ranks
  if(u.t===5)u.task=Math.min(robotGoal(u),trio.reduce((n,v)=>n+v.task,0))
 }
-const promotionCount=()=>1
+function promotionCount(p){
+ return 1+Math.max(0,...p.b.map(v=>skillRank(v,105)))
+}
 function promotionChoices(u){
  return sample(defs.filter(d=>d.t===5&&d.l===u.l+1),3).map(d=>unit(d.id))
 }
 function promoteRobot(p,u,v,keep){
  if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
-    keep.length>promotionCount(p,u)||keep.some(k=>!inheritance.includes(k)))return false
+    new Set(keep).size!==keep.length||keep.length>promotionCount(p)||
+    promotionCount(p)===3&&keep.length!==3||keep.some(k=>!inheritance.includes(k)))return false
  if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels;v.sun=u.sun}
  if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
  if(keep.includes('技能')){
@@ -1756,7 +1765,7 @@ function promoteRobot(p,u,v,keep){
  return true
 }
 function promoteAI(p){
- for(const u of p.b.slice().filter(robotReady)){
+ for(const u of p.b.slice().filter(robotReady).sort((a,b)=>skillRank(a,105)-skillRank(b,105))){
   const v=sortBy(promotionChoices(u),w=>value(p,w))[0]
   const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
   promoteRobot(p,u,v,sortBy(inheritance,k=>weights[k]).slice(0,promotionCount(p,u)))
@@ -1839,9 +1848,21 @@ function workshop(p,live,grow,cooperate,log,flash){
   const skip=!!w.idle
   if(skip||aura&&machine(w)){
    const n=(aura||!w.rested)?w.l*(aura||1)+(prize(p,912)?1:0):0
-   if(n)grow(w,n)
-   flash(w,skip?'摸鱼':'暮星')
-   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?' · 永久 +'+n+'/+'+n:''))
+   let keyword=''
+   if(n){
+    grow(w,n)
+    if(!w.restBonus){
+     w.restBonus=true
+     const pool=['tough','wind','shield','cleave'].filter(k=>!w[k])
+     if(pool.length){
+      const k=pick(pool)
+      w[k]=true
+      keyword=keys[k]
+     }
+    }
+    flash(w,{growth:n,keyword,command:!!aura})
+   }else flash(w,'摸鱼')
+   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?' · 永久 +'+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
    if(skip){w.rested=true;event('rest',w)}
   }
   return skip
@@ -2535,6 +2556,7 @@ function planValue(p,u){
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
  if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)*3+u.skills.length*3+([107,110,101,108].includes(u.id)?12:0)
+ if(has(u,105)&&promotionCount(p)<3)n+=Math.min(15,p.b.filter(v=>robotReady(v)).length*7)
  if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
@@ -3519,10 +3541,21 @@ function showSignals(events,frame){
    }
   }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
   else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
-  const text=[...new Set(labels)].map(k=>{
+  const bonus=labels.find(k=>k?.growth)
+  if(el&&bonus){
+   const tag=document.createElement('span')
+   tag.className='restGrowth'
+   tag.textContent=(bonus.command?'暮星':'摸鱼')+'\n+'+bonus.growth+'/+'+bonus.growth+(bonus.keyword?'\n'+bonus.keyword:'')
+   el.append(tag)
+   if(!reduced())tag.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.18},{opacity:1,offset:.85},{opacity:0}],1380/speed)
+   if(playing)setTimeout(()=>tag.remove(),1380/speed)
+  }
+  const text=[...new Set(labels.filter(k=>!k?.growth||!el))].map(k=>{
+   if(k?.growth)return "永久 +"+k.growth+"/+"+k.growth+(k.keyword?" · 本场"+k.keyword:"")
    const n=labels.filter(l=>l===k).length
    return n>1?k+'×'+n:k
   }).join(' · ')
+  if(!text)continue
   if(!el){
    const target=app.querySelector(frame?'.triggers':'.power')
    if(!target)continue
@@ -3669,7 +3702,7 @@ function entry(u){
  return `<div class=preview data-book="${u.id}" data-gold="${Number(u.z===2)}" data-evolved="${Number(!!u.evolved)}" style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id,u.evolved)}</span><div><b>${u.z===2?'金色 · ':''}${cardName(u)}</b>　<small>${'★'.repeat(u.l)} · ${tribeLabel(u)}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${rich(textFor(u))}</p></div></div>`
 }
 function book(t=0,gold=false){
- const list=defs.filter(d=>d.t===t).map(d=>catalogUnit(d.id,gold))
+ const list=defs.filter(d=>printedType(d,t)).map(d=>catalogUnit(d.id,gold))
  if(t===3)list.push(catalogUnit(55,gold,true))
  popup('<h2>随从图鉴</h2><section class=tabs>'+tribes.map((s,j)=>'<button class="'+(t===j?'chosen':'')+'" onclick="book('+j+','+gold+')">'+s+'</button>').join('')+'<button class=gold onclick="book('+t+','+!gold+')">'+(gold?'查看普通':'查看金色')+'</button></section><p>'+paths[t]+'</p><div class=book>'+list.filter(u=>!gold||u.id!==20).map(u=>'<details><summary>'+entry(u)+'</summary>'+keywordRows(related(u))+'</details>').join('')+'</div>',false,true)
 }
@@ -4016,9 +4049,10 @@ function offerPromotion(){
  window.pickUpgrade=j=>{
   const v=choices[j]
   const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.map(i=>(skillRank(u,i)===2?'金色':'')+names[i]).join('、')]
-  const selected=[]
+  const selected=limit===3?[0,1,2]:[]
   function render(){
    window.toggleUpgrade=i=>{
+    if(limit===3)return
     if(selected.includes(i))selected.splice(selected.indexOf(i),1)
     else if(selected.length<limit)selected.push(i)
     render()
@@ -4028,8 +4062,8 @@ function offerPromotion(){
     sel=m.b.includes(v)?m.b.indexOf(v):null
     info.close();draw()
    }
-   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。只继承所选一项，摸鱼条件换成新卡的。</p>'+
-    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
+   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。'+(limit===3?'金色晋升教官 · 自动继承全部。':limit===2?'晋升教官 · 可多选一类。':'选择一类继承。')+'换用新机体的种族和摸鱼条件。</p>'+
+    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(limit===3||!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
     '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
   }
   render()
@@ -4061,16 +4095,16 @@ function jobList(board,mode='shop',command=0){
    mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):''):jobStatus(v)
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
+ const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }
 
 ;
 const gloss={
  "暮星感到快乐":"设计师把我做进了酒馆。永久满足，开战即生效。",
- "摸鱼":"开战时等待卡面条件。轮到自己仍在等待，跳过主动攻击，每战首次永久获得等同星级的攻血。能反击和协击。",
+ "摸鱼":"开战时等待卡面条件。轮到自己仍在等待，跳过主动攻击，每战首次永久获得等同星级的攻血。每战首次摸鱼成长还从未持有的坚韧、风怒、圣盾、顺劈中随机获得一个，仅本场有效。能反击和协击。",
  "开工":"条件达成立即触发一次，之后正常行动，不补发攻击。复生、回归不重置。",
- "晋升":"每战开工一次计1点。达标后选中随从，免费发现高一星机器人并原位变身。身材、关键词、技能三选一，换用新机体的条件。",
+ "晋升":"每战开工一次计1点。达标后选中随从，免费发现高一星机器人并原位变身。身材、关键词、技能通常选一类。晋升教官在场选两类，金色教官全继承。换用新机体的条件。",
  "战吼": "从手牌打出时触发。",
  "亡语": "战死时触发，先于复生结算。",
  "进击": "主动攻击时触发。",

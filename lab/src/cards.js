@@ -20,7 +20,10 @@ function unit(id){
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
-const nativeType=(u,t)=>u.t===t||u.id===90&&tribeIds.includes(t)||!!u.extraTypes?.includes(t)
+// A chassis owns its second tribe. Copying its skill does not copy its body.
+const secondTribe={96:2,97:1,98:3,101:2,102:0,106:1,108:0}
+const printedType=(u,t)=>u.t===t||secondTribe[u.id]===t
+const nativeType=(u,t)=>printedType(u,t)||u.id===90&&tribeIds.includes(t)||!!u.extraTypes?.includes(t)
 // Only permanent tribes transfer. Neutral is a shop category, not a tribe.
 const permanentTypes=u=>tribeIds.filter(t=>nativeType(u,t)||t===1&&u.undead)
 const tribeLabel=u=>permanentTypes(u).map(t=>tribes[t]).join(' / ')||tribes[u.t]

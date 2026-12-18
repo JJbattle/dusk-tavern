@@ -76,10 +76,21 @@ function showSignals(events,frame){
    }
   }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
   else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
-  const text=[...new Set(labels)].map(k=>{
+  const bonus=labels.find(k=>k?.growth)
+  if(el&&bonus){
+   const tag=document.createElement('span')
+   tag.className='restGrowth'
+   tag.textContent=(bonus.command?'暮星':'摸鱼')+'\n+'+bonus.growth+'/+'+bonus.growth+(bonus.keyword?'\n'+bonus.keyword:'')
+   el.append(tag)
+   if(!reduced())tag.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.18},{opacity:1,offset:.85},{opacity:0}],1380/speed)
+   if(playing)setTimeout(()=>tag.remove(),1380/speed)
+  }
+  const text=[...new Set(labels.filter(k=>!k?.growth||!el))].map(k=>{
+   if(k?.growth)return "永久 +"+k.growth+"/+"+k.growth+(k.keyword?" · 本场"+k.keyword:"")
    const n=labels.filter(l=>l===k).length
    return n>1?k+'×'+n:k
   }).join(' · ')
+  if(!text)continue
   if(!el){
    const target=app.querySelector(frame?'.triggers':'.power')
    if(!target)continue

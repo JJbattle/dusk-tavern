@@ -58,7 +58,7 @@ function deliver(p){
  }
 }
 function questCards(p,k){
- const pool=k===601?poolTo(p.l).filter(d=>d.t===0):tierPool(Math.min(5,p.l+1))
+ const pool=k===601?poolTo(p.l).filter(d=>printedType(d,0)):tierPool(Math.min(5,p.l+1))
  p.payouts.push({key:k,pool:pool.map(d=>d.id)})
  if(k===601)p.payouts.push('core')
  deliver(p)

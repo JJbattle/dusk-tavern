@@ -26,8 +26,20 @@ with sync_playwright() as w:
         p.locator('dialog .entry').nth(2).click()
         p.locator('dialog button').filter(has_text='确认晋升').click()
         assert p.evaluate("()=>m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
+        for rank in (1,2):
+            p.evaluate("""z=>{m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;
+                arrange(m.b);sel=0;draw();offerPromotion();pickUpgrade(0)}""",rank)
+            if rank==1:
+                p.locator('dialog .entry').nth(0).click()
+                p.locator('dialog .entry').nth(2).click()
+            assert p.locator('dialog .entry.cta').count()==rank+1
+            p.locator('dialog button').filter(has_text='确认晋升').click()
+            assert p.evaluate("has(m.b[0],94)&&m.b[0].l===2")
+            assert p.evaluate("!!m.b[0].shield")==(rank==2)
         p.evaluate("""()=>{m.b=[96,94,99].map(unit);foe.b=[{...unit(1),h:70,a:0}];
           busy=true;replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0,true)}""")
+        assert '+' in p.locator('.restGrowth').first.inner_text()
+        assert '本场' in p.locator('.payLog').inner_text()
         assert '摸鱼' in p.locator('.event').inner_text()
         assert p.locator('.team .loafing').count()==3
         p.evaluate("show(2)")

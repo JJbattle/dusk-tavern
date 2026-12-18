@@ -13,7 +13,8 @@ function initRobot(u){
 function robotText(u,id){
  const text=defs[id][skillRank(u,id)===2?'gold':'normal']
  if(id===jobId(u))return text
- return (skillRank(u,id)===2?'金色 · ':'')+([101,108].includes(id)?rows[id][6][4]:'')+'开工：'+text.split('开工：').at(-1)
+ const passive=id===105?text.split('摸鱼至')[0]:[101,108].includes(id)?rows[id][6][4]:''
+ return (skillRank(u,id)===2?'金色 · ':'')+passive+'开工：'+text.split('开工：').at(-1)
 }
 function mergeRobots(u,pair){
  const trio=[u,...pair]
@@ -24,13 +25,16 @@ function mergeRobots(u,pair){
  u.ranks=ranks
  if(u.t===5)u.task=Math.min(robotGoal(u),trio.reduce((n,v)=>n+v.task,0))
 }
-const promotionCount=()=>1
+function promotionCount(p){
+ return 1+Math.max(0,...p.b.map(v=>skillRank(v,105)))
+}
 function promotionChoices(u){
  return sample(defs.filter(d=>d.t===5&&d.l===u.l+1),3).map(d=>unit(d.id))
 }
 function promoteRobot(p,u,v,keep){
  if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
-    keep.length>promotionCount(p,u)||keep.some(k=>!inheritance.includes(k)))return false
+    new Set(keep).size!==keep.length||keep.length>promotionCount(p)||
+    promotionCount(p)===3&&keep.length!==3||keep.some(k=>!inheritance.includes(k)))return false
  if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels;v.sun=u.sun}
  if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
  if(keep.includes('技能')){
@@ -48,7 +52,7 @@ function promoteRobot(p,u,v,keep){
  return true
 }
 function promoteAI(p){
- for(const u of p.b.slice().filter(robotReady)){
+ for(const u of p.b.slice().filter(robotReady).sort((a,b)=>skillRank(a,105)-skillRank(b,105))){
   const v=sortBy(promotionChoices(u),w=>value(p,w))[0]
   const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
   promoteRobot(p,u,v,sortBy(inheritance,k=>weights[k]).slice(0,promotionCount(p,u)))
@@ -131,9 +135,21 @@ function workshop(p,live,grow,cooperate,log,flash){
   const skip=!!w.idle
   if(skip||aura&&machine(w)){
    const n=(aura||!w.rested)?w.l*(aura||1)+(prize(p,912)?1:0):0
-   if(n)grow(w,n)
-   flash(w,skip?'摸鱼':'暮星')
-   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?' · 永久 +'+n+'/+'+n:''))
+   let keyword=''
+   if(n){
+    grow(w,n)
+    if(!w.restBonus){
+     w.restBonus=true
+     const pool=['tough','wind','shield','cleave'].filter(k=>!w[k])
+     if(pool.length){
+      const k=pick(pool)
+      w[k]=true
+      keyword=keys[k]
+     }
+    }
+    flash(w,{growth:n,keyword,command:!!aura})
+   }else flash(w,'摸鱼')
+   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?' · 永久 +'+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
    if(skip){w.rested=true;event('rest',w)}
   }
   return skip

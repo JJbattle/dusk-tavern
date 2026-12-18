@@ -98,4 +98,39 @@ for(const z of [1,2]){
  const gold=m.reserve.find(w=>w.id===96&&w.z===2)
  assert(robotReady(gold)&&skillRank(gold,93)===2)
 }
+
+
+for(const [id,t] of [[96,2],[97,1],[98,3],[101,2],[102,0],[106,1],[108,0]]){
+ assert(nativeType(defs[id],t)&&machine(unit(id)))
+ assert.deepEqual(permanentTypes(unit(id)),[t,5])
+}
+{
+ const r=fightBots([110,102],[wall()])
+ const forge=m.b[1],a=forge.a,c=m.reserve.find(v=>v.core)
+ assert(c&&attachCore(m,c,forge))
+ assert.equal(forge.a,a+c.a)
+ const events=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===forge&&x.label.growth)
+ assert(events.length>1)
+ assert.equal(events.filter(x=>x.label.keyword).length,1)
+ assert(!forge.tough&&!forge.wind&&!forge.shield&&!forge.cleave)
+}
+for(const z of [1,2]){
+ autoSim=true;start(9)
+ const old=unit(94),v=unit(96),coach=unit(105)
+ coach.z=z;old.shield=true;old.task=2
+ m.b=[old,coach,unit(105)];arrange(m.b)
+ assert.equal(promotionCount(m),z+1)
+ assert(promoteRobot(m,old,v,z===1?['身材','技能']:inheritance))
+ assert.equal(!!v.shield,z===2)
+ assert(has(v,94)&&v.a===old.a+defs[96].a)
+}
+
+{
+ autoSim=true;start(9)
+ const coach=unit(105),v=unit(107)
+ coach.task=4;coach.z=2;m.b=[coach]
+ assert(promoteRobot(m,coach,v,inheritance))
+ assert.equal(promotionCount(m),3)
+ assert(textFor(v).includes('全部三类'))
+}
 console.log('18 robot cards, work chains, hand return, stalemate, captain, promotion and triples passed')

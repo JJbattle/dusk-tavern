@@ -63,7 +63,7 @@ function entry(u){
  return `<div class=preview data-book="${u.id}" data-gold="${Number(u.z===2)}" data-evolved="${Number(!!u.evolved)}" style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id,u.evolved)}</span><div><b>${u.z===2?'金色 · ':''}${cardName(u)}</b>　<small>${'★'.repeat(u.l)} · ${tribeLabel(u)}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${rich(textFor(u))}</p></div></div>`
 }
 function book(t=0,gold=false){
- const list=defs.filter(d=>d.t===t).map(d=>catalogUnit(d.id,gold))
+ const list=defs.filter(d=>printedType(d,t)).map(d=>catalogUnit(d.id,gold))
  if(t===3)list.push(catalogUnit(55,gold,true))
  popup('<h2>随从图鉴</h2><section class=tabs>'+tribes.map((s,j)=>'<button class="'+(t===j?'chosen':'')+'" onclick="book('+j+','+gold+')">'+s+'</button>').join('')+'<button class=gold onclick="book('+t+','+!gold+')">'+(gold?'查看普通':'查看金色')+'</button></section><p>'+paths[t]+'</p><div class=book>'+list.filter(u=>!gold||u.id!==20).map(u=>'<details><summary>'+entry(u)+'</summary>'+keywordRows(related(u))+'</details>').join('')+'</div>',false,true)
 }
@@ -410,9 +410,10 @@ function offerPromotion(){
  window.pickUpgrade=j=>{
   const v=choices[j]
   const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.map(i=>(skillRank(u,i)===2?'金色':'')+names[i]).join('、')]
-  const selected=[]
+  const selected=limit===3?[0,1,2]:[]
   function render(){
    window.toggleUpgrade=i=>{
+    if(limit===3)return
     if(selected.includes(i))selected.splice(selected.indexOf(i),1)
     else if(selected.length<limit)selected.push(i)
     render()
@@ -422,8 +423,8 @@ function offerPromotion(){
     sel=m.b.includes(v)?m.b.indexOf(v):null
     info.close();draw()
    }
-   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。只继承所选一项，摸鱼条件换成新卡的。</p>'+
-    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
+   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。'+(limit===3?'金色晋升教官 · 自动继承全部。':limit===2?'晋升教官 · 可多选一类。':'选择一类继承。')+'换用新机体的种族和摸鱼条件。</p>'+
+    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(limit===3||!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
     '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
   }
   render()
@@ -455,6 +456,6 @@ function jobList(board,mode='shop',command=0){
    mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):''):jobStatus(v)
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
+ const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }
