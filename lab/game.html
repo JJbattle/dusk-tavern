@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797574422020"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797575019092"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -408,6 +408,53 @@ html:has(.power){scroll-padding-top:110px}
 @media(max-width:680px){
  .card .giantProgress small{font-size:10px}
  .card .giantProgress small span{display:none}
+}
+
+/* Recruitment keeps the hero, standings and hand outside the scrolling table. */
+#app:has(>.recruitTable){height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:6px 0 max(9px,env(safe-area-inset-bottom))}
+#app:has(>.recruitTable) .power{margin-bottom:6px;padding-block:5px;max-height:30dvh;overflow:auto}
+.recruitTable{display:grid;grid-template-columns:204px minmax(0,1fr);gap:10px;min-height:0}
+.recruitTable aside{display:block;overflow:auto;padding-block:6px}
+.recruitTable .panel{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;padding:4px 10px 6px}
+.playfield{overflow:auto;overscroll-behavior:contain;padding:4px 8px 12px;scrollbar-color:#957196 #241b35;scrollbar-width:thin}
+.playfield section:empty{display:none}
+.playfield>.detailGrid{background:#191328;padding:12px;border-radius:12px}
+.recruitTable .commandRow{padding:5px 0}
+.recruitTable .commandRow .hand>b{font-size:13px;margin:0 0 3px}
+.recruitTable footer{margin:0;min-height:0;padding:4px 0;flex-wrap:nowrap}
+.recruitTable footer .cta{white-space:nowrap;padding:8px 24px}
+.recruitTable #hint{max-height:3em;overflow:auto;font-size:13px}
+@media(min-width:851px){
+ .recruitTable .commandRow .hand>div{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+}
+@media(max-width:850px){
+ .recruitTable{grid-template-columns:46px minmax(0,1fr);gap:4px}
+ .recruitTable aside{padding:3px 1px;text-align:center;scrollbar-width:none}
+ .recruitTable aside>div:first-child,.recruitTable aside p,.recruitTable .rank>:is(div,i,small){display:none}
+ .recruitTable .rank{flex-direction:column;justify-content:center;gap:0;height:clamp(44px,9dvh,66px);font-size:11px;padding:1px}
+ .recruitTable .rank img{width:27px}
+ .recruitTable .panel{padding-inline:4px}
+ .playfield{padding-inline:4px}
+ .recruitTable .commandRow .hand>div{gap:3px;margin:0}
+ .recruitTable .panel .commandRow .hand :is(.held,.vacant){height:72px}
+ .recruitTable .hand .held img{width:21px}
+ .recruitTable footer .cta{padding:8px 12px}
+ .recruitTable #hint{font-size:11px}
+}
+@media(max-height:560px){
+ .recruitTable .commandRow .hand>div{display:flex;overflow-x:auto;gap:4px}
+ .recruitTable .panel .commandRow .hand :is(.held,.vacant){flex:1 0 54px;height:50px}
+ .recruitTable .hand .held img,.recruitTable .hand .held b,.recruitTable .hand .held .seals{display:none}
+ .recruitTable .commandRow .hand>b{display:none}
+ .recruitTable footer .cta{padding:5px 14px;font-size:14px}
+}
+.recruitTable footer .cta{margin-left:auto}
+.recruitTable footer #hint{order:0;margin:0;min-width:0;width:auto}
+@media(min-width:851px) and (max-height:850px){
+ .playfield .row :is(.card,.slot){max-width:clamp(90px,14dvh,118px)}
+ .playfield .row{padding-block:6px}
+ .playfield .shopline{margin-top:0}
+ .playfield .line{min-height:40px;padding-block:3px}
 }
 
 </style>
@@ -3806,9 +3853,12 @@ function draw(){
  if(m.hero===8&&round<3){
   app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
+ const previous=app.querySelector('.playfield')
+ const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
+ const rankOffset=app.querySelector('aside')?.scrollTop||0
  app.innerHTML=`${heroBar()}
- <article><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
- <div class=panel>
+ <article class=recruitTable><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
+ <div class=panel><div class=playfield data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
@@ -3821,13 +3871,15 @@ function draw(){
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
  <section class=line>${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
- <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  ${u?cardDetails(u):''}
- <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer>
  <section class=tableLinks>${extras()}</section>
- <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div></article>`
+ <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
+ <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
+ <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  snowDiscover(m)
  previewStitch(m.b)
+ app.querySelector(".playfield").scrollTop=offset
+ app.querySelector("aside").scrollTop=rankOffset
  showSignals(pendingSignals.get(m)||[])
  pendingSignals.delete(m)
  if(m.tripleFx?.length){
@@ -4200,9 +4252,12 @@ function follow(){
  const target=dropTarget(drag.x,drag.y)
  // A horizontal reorder near either screen edge must not scroll the row away.
  const onTarget=drag.zone==='b'&&(Math.abs(drag.y-drag.y0)<24||target?.closest('.board,.shop,.shopline'))
- const top=app.querySelector(".power")?.getBoundingClientRect().bottom||0
- const dy=onTarget?0:drag.y<Math.max(65,top+28)?-15:drag.y>innerHeight-65?15:0
- if(dy){window.scrollBy(0,dy);hoverDrop()}
+ const field=app.querySelector('.playfield')
+ if(!field)return
+ const {top,bottom,height}=field.getBoundingClientRect()
+ const edge=Math.min(44,height/4)
+ const dy=onTarget||target?.closest('.hand')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
+ if(dy){field.scrollTop+=dy;hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }
 app.addEventListener('dragstart',e=>e.preventDefault())

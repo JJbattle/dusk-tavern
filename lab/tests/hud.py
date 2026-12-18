@@ -11,8 +11,8 @@ with sync_playwright() as w:
         for hero in range(10):
             page.evaluate('h=>{start(h);m.g=10;draw()}', hero)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width, hero)
-        page.evaluate('()=>{start(4);m.g=10;draw();scrollTo(0,document.body.scrollHeight)}')
-        assert page.evaluate('scrollY>0')
+        page.evaluate('()=>{start(4);m.g=10;draw();const field=document.querySelector(".playfield");field.scrollTop=field.scrollHeight}')
+        assert page.evaluate('scrollY===0&&document.querySelector(".playfield").scrollTop>0')
         assert 0 <= page.locator('.power').bounding_box()['y'] < 12
         if width <= 850:
             page.locator('.readPower').click()
