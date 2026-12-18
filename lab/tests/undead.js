@@ -14,10 +14,10 @@ for(const lethal of [false,true]){
  assert.equal(m.inheritance,Number(lethal))
  assert.equal(notes.filter(n=>n.includes('获得残骸')).length,m.bones.length)
  assert.equal(m.b.includes(skull),!lethal)
- assert.deepEqual([caster.a,caster.h],[4+1+Number(lethal),4])
+ assert.deepEqual([caster.a,caster.h],[defs[26].a+1+Number(lethal),defs[26].h])
  console.log(notes,m.bones.length)
 }
 autoSim=true;start(9)
 m.b=[21,18,19,30].map(unit)
 activate(m,m.b[0],21,[m.b[1]])
-assert.deepEqual(m.b.map(v=>[v.a,v.h]),[[8,5],[5,4],[6,7]])
+assert.deepEqual(m.b.map(v=>[v.a,v.h]),[[8,defs[21].h+2],[5,defs[19].h+1],[6,7]])

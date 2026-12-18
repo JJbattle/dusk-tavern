@@ -8,7 +8,7 @@ const striker=(a=5,h=10)=>({...unit(1),a,h})
 for(const [slot,key] of [[1,'wind'],[2,'cleave'],[3,'tough']]){
  const board=[unit(27),unit(1),unit(1),striker(3,6)]
  board[slot]={...unit(57),guard:true}
- const guest=unit(58)
+ const guest={...unit(58),h:4} // survives the first 3 damage to test the return slot
  const r=battle(board,[guest],Array.from({length:4},()=>striker()))
  const f=r.frames[0],v=atSlot(f[0],slot)
  assert.equal(v.id,58)

@@ -3,13 +3,13 @@ accents.push('#51d8ff','#ffda75')
 tribes.push('鱼人','中立','机器人')
 accents.push('#78ebe0')
 const tribeIds=[0,1,2,3,5]
-const paths=["培养酒馆，熔炼晶核，不断获取更强的随从。", "利用死亡与残骸强化军团，缝合强大的怪物。", "通过站位、协击和援护，让随从协同作战。", "培养手牌援军，通过轮换和献祭取得优势。", "提供属性强化、关键词改造和随从获取能力。","从左向右传递计划，每次成功传递算一次协作。完成任务后，选中随从即可免费晋升。"]
+const paths=["培养酒馆，熔炼晶核，不断获取更强的随从。", "利用死亡与残骸强化军团，缝合强大的怪物。", "通过站位、协击和援护，让随从协同作战。", "培养手牌援军，通过轮换和献祭取得优势。", "提供属性强化、关键词改造和随从获取能力。","摸鱼时跳过攻击并成长。满足条件立即开工，累计工作可免费晋升。"]
 const cryIds=new Set([1,3,7,12,37,40,51,54,60,69,...Array.from({length:18},(_,i)=>72+i).filter(i=>i!==74)])
 const deathIds=new Set([47,51,54,61,66,70])
 const teamwork=new Set([36,38,45,46,47,48,49,51,53,63])
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
- const tag=id>=93?(l===5?'循环':'晋升'):teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,90,91,92].includes(id)?'主动':[13,17,26,44].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,52,59].includes(id)?'进击':'被动'
+ const tag=id>=93?(l===5?'开工':'晋升'):teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,90,91,92].includes(id)?'主动':[13,17,26,44].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,52,59].includes(id)?'进击':'被动'
  return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id>=93?5:id===91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)

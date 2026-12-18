@@ -156,9 +156,9 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(u.plan?"计划":!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
+ const badge=(!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card ${u.idle?"loafing":u.idle===false?"working":""} tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -396,16 +396,12 @@ function resolveTarget(i,mode){
  sel=null;draw()
 }
 
-function robotAction(u){
- const label=u.l===5?'循环':'晋升'
- return '<button onclick="robotGuide()">计划手册</button><span>'+label+' · '+robotJob(u)+' '+u.task+'/'+robotGoal(u)+' → '+robotPrize(u)+'</span>'+
-  (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
+function promotionText(u){
+ return '开工 '+u.task+'/'+robotGoal(u)+' · '+(robotReady(u)?'可晋升':'再开工 '+(robotGoal(u)-u.task)+' 次升至★'+(u.l+1))
 }
-function robotGuide(){
- popup('<h2>计划手册</h2><p>'+gloss.计划+'</p>'+keywordRows(['构思','修正','执行','协作','晋升','循环'])+
-  '<h3>公共条目 · 1 至 6 级</h3><p>每两级要求增加一次，1–2 级需 1 次，3–4 级需 2 次，5–6 级需 3 次。仅记录提出后的友方事件。工作指构思、修正或执行。</p>'+
-  blueprints.map(([,label,effect,n,loop])=>'<div class=meaning><b>'+label+(loop?' · 重复':'')+'</b>'+(n?effect+' +'+n+' × 效果等级':'3级起 · 每两级为一名友军加圣盾，向上取整')+'</div>').join('')+
-  '<h3>固执的残次品</h3>'+projects.map(([,n,label,effect])=>'<p>'+label+' '+n+' 次 · '+effect+'</p>').join(''),false,true)
+function robotAction(u){
+ return (u.l<5?'<span>'+promotionText(u)+'</span>':'')+
+  (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
 }
 function offerPromotion(){
  const u=m.b[sel]
@@ -426,7 +422,7 @@ function offerPromotion(){
     sel=m.b.includes(v)?m.b.indexOf(v):null
     info.close();draw()
    }
-   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。未选择的培养成果将丢失。</p>'+
+   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。只继承所选一项，摸鱼条件换成新卡的。</p>'+
     labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
     '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
   }
@@ -438,18 +434,27 @@ function offerPromotion(){
 }
 
 // Keep progress on the card even when narrow screens hide the tribe line.
-function jobMeter(u){
- if(u.t!==5)return ''
- const goal=robotGoal(u),ready=robotReady(u)
- return `<span class="giantProgress robotProgress ${ready?'done':''}"><small>${ready?'可晋升':u.task+'/'+goal}</small><progress max="${goal}" value="${u.task}"></progress></span>`
+function jobStatus(v){
+ return v.idle?'摸鱼 · '+jobSpec(v)[3]+' '+v.count+'/'+jobSpec(v)[1]:'已开工'
 }
-function jobList(board){
- const jobs=board.filter(v=>v.t===5)
- if(!jobs.length)return ''
+function jobMeter(u){
+ const battle=u.idle!==undefined
+ if(!battle&&(u.t!==5||u.l===5))return ''
+ const goal=battle?jobSpec(u)[1]:robotGoal(u)
+ const ready=battle?!u.idle:robotReady(u)
+ const done=ready?goal:battle?u.count:u.task
+ const label=ready?(battle?'已开工':'可晋升'):(battle?'摸鱼':'升')+done+'/'+goal
+ return `<span class="giantProgress robotProgress ${ready?'done':''}"><small>${label}</small><progress max="${goal}" value="${done}"></progress></span>`
+}
+function jobList(board,mode='shop',command=0){
+ const jobs=board.filter(v=>mode==='shop'?v.t===5:jobSpec(v))
+ if(!jobs.length&&!command)return ''
  const lines=jobs.map(v=>{
-  const goal=robotGoal(v)
-  const count=(v.from!=null&&v.from!==v.task?v.from+'→':'')+v.task+'/'+goal
-  return `<div class="${robotReady(v)?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${robotJob(v)} <strong>${count}${v.completed?' · 达成×'+v.completed:''}</strong> → ${robotPrize(v)}${(v.projects||[]).map(x=>'<br>'+projectLabel(x)).join('')}</div>`
+  const ready=mode==='shop'?robotReady(v):mode==='report'?v.worked:!v.idle
+  const detail=mode==='shop'?'摸鱼至 '+jobSpec(v)[3]+(v.l<5?' · '+promotionText(v):''):
+   mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):''):jobStatus(v)
+  return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- return '<div class="jobList"><b>机器人任务 · '+(busy?'本场进度':'跨回合累计，点亮后选中晋升')+'</b><div>'+lines.join('')+'</div></div>'
+ const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
+ return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }

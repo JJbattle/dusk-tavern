@@ -471,3 +471,29 @@ html:has(.power){scroll-padding-top:110px}
  .arena .panel:has(.team) .jobList{max-height:12em}
  .arena .panel:has(.team) footer{position:sticky;bottom:0;background:#1e1832;z-index:15;padding:6px 0}
 }
+.panel .team .loafing img{filter:saturate(.45);opacity:.82}
+.panel .team .loafing .robotProgress small{color:#a2d9ff}
+.panel .team .working .robotProgress small{color:#89ffb7}
+@media(prefers-reduced-motion:no-preference){
+ .team .loafing img{animation:doze 2.2s ease-in-out infinite}
+ @keyframes doze{50%{translate:0 3px;rotate:-6deg}}
+}
+.panel .team .robotProgress small{border-radius:4px;padding:1px 0;background:#19233c}
+.panel .team .working .robotProgress small{background:#104344;color:#b5ffe5!important}
+.panel .team .loafing .robotProgress small{background:#342863;color:#ded5ff!important}
+.panel .team .loafing .robotProgress progress::-webkit-progress-value{background:#b49dfa}
+.panel .team .working .robotProgress progress::-webkit-progress-value{background:#6af6bc}
+.panel .team .loafing .robotProgress progress::-moz-progress-bar{background:#b49dfa}
+.panel .team .working .robotProgress progress::-moz-progress-bar{background:#6af6bc}
+.card.loafing:after{content:"Zᶻ";color:#e8dcff;position:absolute;top:12%;right:5%;font:bold 14px monospace;text-shadow:0 1px 4px #231335;pointer-events:none}
+.starScene{position:fixed;inset:0;z-index:9990;pointer-events:none;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse,#221449ed 0%,#121238cc 48%,#120d2366 95%)}
+.starHalo{position:absolute;width:150vmax;height:150vmax;background:repeating-conic-gradient(#76e1ff42 0deg,transparent 4deg,transparent 13deg);mask-image:radial-gradient(closest-side,#000 1%,transparent 60%)}
+.starEmblem{position:relative;width:min(60vw,44vh,300px);text-align:center;filter:drop-shadow(0 0 18px #636aff)}
+.starEmblem img{position:relative;width:84%;display:block;margin:auto;filter:drop-shadow(0 2px 8px #68defb)}
+.starOrbit,.starOrbit:before,.starOrbit:after{position:absolute;inset:-8% 0 auto;aspect-ratio:1;border-radius:50%;border:2px solid #ffec97;box-shadow:0 0 14px #ffbc7288,inset 0 0 18px #ffe19c66}
+.starOrbit:before,.starOrbit:after{content:"";inset:4%;border:3px dotted #87fff5}
+.starOrbit:after{inset:-8%;border:1px solid #baf5ff;box-shadow:0 0 32px #92f6ff88}
+.starEmblem b,.starEmblem small{position:relative;display:block;white-space:nowrap;width:max-content;left:50%;translate:-50%;color:#ffea99;text-shadow:0 2px 4px #311951}
+.starEmblem b{font-size:clamp(18px,4.6vmin,30px);background:linear-gradient(90deg,transparent,#27184c 14% 86%,transparent);padding:6px 1em;letter-spacing:.05em}
+.starEmblem small{font-size:clamp(13px,3vmin,18px);color:#a6fff2;margin-top:5px}
+.starScene i{position:absolute;left:calc(50% - 20px);top:calc(42% - 20px);font:40px/1 serif;color:#fff5ac;text-shadow:0 0 6px white,0 0 17px #ffc34b}

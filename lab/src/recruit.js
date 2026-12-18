@@ -22,7 +22,7 @@ function sample(arr,n){
  while(a.length&&r.length<n)r.push(a.splice(Math.floor(R()*a.length),1)[0])
  return r
 }
-function buff(u,a,h=a){if(u){u.a+=a;u.h+=h;if(a>0||h>0)robotGrowth(u)}}
+function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 const pendingSignals=new WeakMap()
 function signal(p,u,label,meal){
@@ -409,7 +409,6 @@ function mergeOwned(p){
    return mergeOwned(p)
   }
   gild(p,u,pair,inHand?'已入手':'已上阵')
-  if(u.t===5&&u.l===5)cycleRobot(p,u,p.b.concat(inHand?[]:[u]),buff,s=>say(p,s))
   if(!inHand&&u.id===27){
    queueTriple(p,1+(u.extraDiscoveries||0))
    u.tripleReward=false;u.extraDiscoveries=0

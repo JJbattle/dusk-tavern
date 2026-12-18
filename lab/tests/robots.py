@@ -14,33 +14,40 @@ with sync_playwright() as w:
         assert p.locator('.book .preview').count()==18
         assert '暮星' in p.locator('.book').inner_text()
         p.locator('dialog .close').click()
-        p.evaluate("""()=>{start(9);m.b=[unit(93),unit(110)];m.b[0].task=4;m.b[1].task=1;arrange(m.b);draw()}""")
+        p.evaluate("""()=>{start(9);m.b=[93,94,96,101,103,107,110].map(unit);m.b[0].task=robotGoal(m.b[0]);arrange(m.b);draw()}""")
+        assert '计划手册' not in p.locator('body').inner_text()
+        assert '快乐' in p.locator('.jobList').inner_text()
+        assert p.locator('.board .robotProgress').count()==5
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('.board [data-slot="0"]').click()
-        p.locator('button').filter(has_text='计划手册').click()
-        p.locator('dialog .close').click()
         p.locator('button').filter(has_text='晋升 · 0费').click()
         assert p.locator('dialog .entry').count()==3
         p.locator('dialog .entry').first.click()
-        for i in [1,2]:
-            p.locator('dialog .entry').nth(i).click()
+        p.locator('dialog .entry').nth(2).click()
         p.locator('dialog button').filter(has_text='确认晋升').click()
-        assert '暮星 · 发现' in p.locator('dialog').inner_text()
-        p.locator('dialog .cta').first.click()
-        assert p.evaluate("""()=>m.b[0].l===2&&m.b[0].design&&has(m.b[0],93)&&m.b[1].task===0&&
-          m.reserve[0].task===Math.ceil(robotGoal(m.reserve[0])/2)&&document.documentElement.scrollWidth<=innerWidth""")
-        p.evaluate("""()=>{m.b=[98,96,109,110].map(unit);foe.b=[unit(1)];foe.b[0].h=60;
-          busy=true;replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
-        assert '持有计划' in p.locator('.event').inner_text()
+        assert p.evaluate("()=>m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
+        p.evaluate("""()=>{m.b=[96,94,99].map(unit);foe.b=[{...unit(1),h:70,a:0}];
+          busy=true;replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0,true)}""")
+        assert '摸鱼' in p.locator('.event').inner_text()
+        assert p.locator('.team .loafing').count()==3
+        p.evaluate("show(2)")
+        assert p.locator('.team .working').count()>=1
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('footer button').filter(has_text='直接结算').click()
-        assert '协作传递' in p.locator('.arena').inner_text()
-        p.evaluate("""()=>{m.b=[94,93,50,11].map(unit);arrange(m.b);m.trades=6;closeShop(m);
-          foe.b=[Object.assign(unit(1),{h:100,a:0})];replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
-        assert '免费升至' in p.locator('.jobList').inner_text()
-        assert '地火巨像' in p.locator('.payLog').inner_text()
-        assert p.locator('.kingGift').all_inner_texts()==['+4/+4']*4
-        assert p.evaluate('()=>document.documentElement.scrollWidth<=innerWidth')
-        p.locator('footer button').filter(has_text='直接结算').click()
-        assert '墩布协同' in p.locator('.summary .payLog').inner_text()
+        assert '开工与晋升' in p.locator('.summary').inner_text()
+        p.evaluate("""()=>{m.b=[110,93,96,101,105,98,107].map(unit);foe.b=[{...unit(1),h:70,a:0}];
+          replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
+        assert p.locator('.team .working').count()==7
+        assert '暮星' in p.locator('.payLog').inner_text()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.evaluate("show(0,true)")
+        assert not p.locator(".starScene").count()
+        p.emulate_media(reduced_motion="no-preference")
+        p.evaluate("show(0,true)")
+        assert p.locator(".starScene img").count()==1
+        assert p.evaluate("""()=>{const img=document.querySelector(".starScene img"); return img.decode().then(()=>img.naturalWidth===384 && img.src!==document.querySelector(".team .starPortrait").src)}""")
+        p.evaluate("show(0)")
+        assert not p.locator(".starScene").count()
         assert not errors,errors
         p.close()
         print(width,'OK')

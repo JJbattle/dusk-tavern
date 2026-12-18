@@ -26,7 +26,7 @@ function planValue(p,u){
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
- if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)+u.skills.length*3
+ if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)*3+u.skills.length*3+([107,110,101,108].includes(u.id)?12:0)
  if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
@@ -263,7 +263,7 @@ function bot(p){
   }
  }
  promoteAI(p)
- if(p.focus===5)p.b=sortBy(p.b,u=>u.design?3:u.revise?2:u.execute?0:1)
+ if(p.focus===5)p.b=sortBy(p.b,u=>[94,93,104,102].includes(u.id)?4:!machine(u)?3:[96,100,101].includes(u.id)?2:1)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))

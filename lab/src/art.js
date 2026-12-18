@@ -19,6 +19,7 @@ const tavernPortrait = (() => {
  const sides=[-1,1]
  const N=44
  function portrait(id,isHero,evolved=false){
+  if(!isHero&&id===110)return '<img alt="" class="starPortrait" src="data:image/webp;base64,__STAR_PORTRAIT__">'
   const key=(isHero?'h':'c')+id+(evolved?'x':'')
   if(cache.has(key))return cache.get(key)
   const c=document.createElement('canvas')
@@ -525,55 +526,7 @@ const tavernPortrait = (() => {
     if(id===71)crown(10,grape,sky)
    }
   }
-  function duskStar(){
-   // Pearl faceplate, articulated side locks and a dark titanium underframe.
-   const metal=pal('221942 454176 706bb4 b6bcfa f4f8ff')
-   for(const s of sides){
-    const x=22+s*13
-    ball(x,20,6,14,metal)
-    poly(metal[3],x,11,x+6*s,25,x+7*s,32,x+2*s,29)
-    rect(x-1,20,2,7,sky[3])
-   }
-   ball(22,34,16,9,coal)
-   mirror(metal[3],1,41,4,28,15,26,19,35,12,41)
-   rect(18,18,8,10,ink);rect(19,21,6,3,sky[2])
-   oval(22,13,13,12,metal[1])
-   oval(22,12,12,11,metal[3])
-   oval(22,14,10,10,'#e2d9f5')
-   oval(22,15,9,8,'#fff2eb')
-   for(const s of sides){
-    const x=22+s*5
-    rect(x-2,13,5,2,ink);rect(x+s*3,12,2,2,ink)
-    rect(x-1,14,3,3,sky[1]);rect(x,15,2,2,sky[3]);rect(x,14,1,1,white)
-    rect(x-1,18,4,1,'#faafbd')
-    ball(22+s*12,15,3,5,coal);rect(21+s*12,13,3,5,mint[3])
-   }
-   rect(21,20,3,1,rose[1])
-   mirror(metal[2],0,2,9,4,12,7,10,15,6,9,1,8,0,11)
-   mirror(metal[4],0,2,7,3,10,6,11,12,6,7,1,6,0,10)
-   mirror(gold[3],9,10,17,2,15,10,12,12)
-   gem(22,6,sky,3)
-   // Reuse the actual 百兽之王 pixel drawing at half size in her arms.
-   const back=g.getImageData(0,0,N,N)
-   g.clearRect(0,0,N,N);wild('百兽之王')
-   const cat=document.createElement('canvas')
-   cat.width=cat.height=N
-   cat.getContext('2d').drawImage(c,0,0)
-   g.putImageData(back,0,0)
-   g.imageSmoothingEnabled=false
-   g.drawImage(cat,11,21,22,22)
-   for(const s of sides){
-    ball(22+s*15,31,5,6,metal)
-    gem(22+s*16,31,mint,2)
-    ball(22+s*12,37,5,4,coal)
-    for(let j=0;j<3;j++){
-     const x=22+s*(12-j)
-     rect(x-3,34+j*2,7,2,metal[1]);rect(x-2,34+j*2,5,1,metal[4])
-    }
-   }
-  }
   function robot(i){
-   if(i===17)return duskStar()
    const p=[mint,bone,sky,fire,moss,grape,gold,coal,mint,sky,grape,fire,rose,snow,sky,rose,gold][i]
    const accent=[gold,sky,mint,gold,fire,mint,rose,fire,gold,mint,sky,gold,snow,sky,gold,mint,fire][i]
    const y=i===7?24:20

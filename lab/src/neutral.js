@@ -25,7 +25,6 @@ function neutralPool(p,v,tier){
 }
 function neutralDiscover(p,source,pool,put){
  const cards=sample(pool,3).map(d=>unit(d.id))
- if(source===110)for(const v of cards)v.task=Math.ceil(robotGoal(v)/2)
  if(source===77)for(const v of cards)v.unlockRound=round+2
  if(!cards.length||handFull(p)){say(p,'无法发现，手牌已满或没有可选随从。');return}
  if(cpu(p)){put(sortBy(cards,v=>value(p,v))[0]);return}

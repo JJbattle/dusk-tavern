@@ -1,12 +1,15 @@
 from pathlib import Path
+import base64, hashlib, time, re
 from zipfile import ZipFile, ZIP_DEFLATED
 base=Path(__file__).resolve().parent
 def read(name):
     return (base/name).read_text(encoding='utf-8')
 modules=['data','cards','rewards','recruit','neutral','robots','combat','match','art','effects','ui','controls','replay']
 js='\n;\n'.join(read('src/'+m+'.js') for m in modules)
+js=js.replace('__STAR_PORTRAIT__',base64.b64encode((base/'src/dusk-star.webp').read_bytes()).decode('ascii'))
+js=js.replace('__STAR_YAWN__',base64.b64encode((base/'src/dusk-yawn.webp').read_bytes()).decode('ascii'))
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
-import base64, hashlib, time, re
+
 game=base/'game.html'
 last=game.read_text(encoding='utf-8') if game.exists() else ''
 tag='<meta name="dusk-build" content="{}">'
@@ -51,7 +54,7 @@ for file in ('CARDS.md','FISH.md'):
         fields=line.split(' | ')
         if len(fields)!=5 or not fields[0].isdigit():
             continue
-        tier,name,a,h,normal,gold=cards[fields[1]]
+        tier,name,a,h,normal,gold=cards[fields[1]][:6]
         if name=='小型缝合怪':
             gold='无金色形态，三连改为普通巨型缝合怪'
         lines[i]=f'{tier} | {name} | {a}/{h} | {normal} | {gold}'
@@ -59,6 +62,7 @@ for file in ('CARDS.md','FISH.md'):
 with ZipFile(base/'tavern.zip','w',ZIP_DEFLATED) as z:
     z.write(base/'index.html','暮星酒馆·五族试验场.html')
     z.write(base/'REWARDS.md','奖励池.txt')
+    z.write(base/'ROBOT_RULES.md','机器人规则.txt')
     z.write(base/'README.md','说明.txt')
     z.write(base/'CARDS.md','卡表.txt')
     z.write(base/'FISH.md','鱼人分类.txt')

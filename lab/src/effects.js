@@ -1,8 +1,5 @@
 // Live flags represent consumable effects. Skill IDs avoid flagging a card that grants a keyword to someone else.
 const sigils={
- design:['构思','#ffda74','M8 16C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 16ZM8 19H16M10 22H14'],
- revise:['修正','#72ffe2','M4 16L16 4L20 8L8 20L3 21ZM13 7L17 11'],
- execute:['执行','#9bd5ff','M4 4L12 12L4 20M12 4L20 12L12 20'],
 
  shield:['圣盾','#ffda63','M12 3 20 6V11Q20 17 12 21Q4 17 4 11V6ZM12 7V16M8 11H16'],
  guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
@@ -131,4 +128,34 @@ function swallow({items,a,h}){
  })
  fx.querySelector('strong').animate([{opacity:0},{opacity:1}],{duration:180,delay:590,fill:'both'})
  fx.animate([{opacity:1},{opacity:1,offset:.77},{opacity:0}],1450).onfinish=()=>fx.remove()
+}
+
+// The entire cut-in belongs to the current replay frame. Seeking or skipping
+// replaces the arena and cancels its timeline, including the star trails.
+function starEntrance(sides){
+ const stage=document.createElement('div')
+ stage.className='starScene'
+ stage.innerHTML=`<div class="starHalo"></div><div class="starEmblem">
+  <div class="starOrbit"></div><img alt="暮星抱着打哈欠的墩布" class="starPortrait" src="data:image/webp;base64,__STAR_YAWN__">
+  <b>✦ 暮星感到快乐 ✦</b><small>${sides.length===2?'双方':sides[0]?'敌方':'我方'}机器人 · 全员开工</small>
+ </div>`
+ app.querySelector('.arena').append(stage)
+ const emblem=stage.querySelector('.starEmblem')
+ motion(stage,[{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.69},{opacity:0}],1690)
+ motion(emblem,[{transform:'scale(.48) translateY(36px)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.24},{transform:'scale(1)',offset:.41},{transform:'translateY(-10px)',opacity:1,offset:.77},{transform:'scale(.92)',opacity:0}],1560)
+ motion(emblem.querySelector('.starOrbit'),[{rotate:'-45deg',scale:'.72'},{rotate:'40deg',scale:'1.06'}],1650)
+ const teams=app.querySelectorAll('.team')
+ for(const s of sides){
+  const targets=teams[1-s].querySelectorAll('.working')
+  targets.forEach((card,i)=>{
+   const r=card.getBoundingClientRect(),delay=850+i*53
+   const x=r.left+r.width/2-innerWidth/2,y=r.top+r.height*.4-innerHeight*.42
+   const star=document.createElement('i')
+   stage.append(star)
+   star.textContent='✦'
+   motion(star,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'translate('+x*.45+'px,'+(y*.45-70)+'px) scale(1.3) rotate(90deg)',offset:.52},{opacity:.9,transform:'translate('+x+'px,'+y+'px) rotate(180deg) scale(.55)'}],390,delay)
+   motion(card,[{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 9px #ffe575)',offset:.35},{filter:'brightness(1)'}],450,delay+335)
+   spark(card,'#ffe393',delay+335,7)
+  })
+ }
 }

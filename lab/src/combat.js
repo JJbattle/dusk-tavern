@@ -61,17 +61,19 @@ function heroYield(p,loot){
 function duel(p,q,ghost=false){
  const seats=[p,ghost?structuredClone(q):q],record=p===m&&!autoSim,frames=[],intro=[]
  let signals=[],kingsLog=[]
- const roster=record?p.b.filter(v=>v.t===5):[]
- const startTasks=roster.map(v=>v.task),startCycles=roster.map(v=>v.cycles||0)
+ const roster=new Map()
+ const paused=new Set()
  function flushKings(f){
   f.kings.push(...kingsLog);kingsLog=[]
  }
  function snapshotTasks(f){
   if(!f)return
-  f.jobs=roster.map((v,i)=>({...v,from:startTasks[i],completed:(v.cycles||0)-startCycles[i],projects:v.projects?.map(x=>({...x}))}))
-  for(const w of f.flat())if(w.t===5){
-   w.task=w.src.task;w.boost=w.src.boost
-   w.projects=w.src.projects?.map(x=>({...x}))
+  f.command=factories.map(team=>team?.aura||0)
+  f.jobs=[...roster].map(([v,from])=>({...v.src,from,worked:!v.idle,count:v.count}))
+  for(const w of f.flat())if(w.src){
+   w.task=w.src.task
+   const actual=teams.flat().find(v=>v.src===w.src)
+   if(actual&&actual.idle!==undefined){w.idle=actual.idle;w.count=actual.count}
   }
  }
  const flash=(u,label)=>{if(record)signals.push({u:u.src,label})}
@@ -91,8 +93,13 @@ function duel(p,q,ghost=false){
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
- const factories=seats.map((p,s)=>[...teams[s],...hands[s]].some(machine)?
-  factory(p,()=>live(s),grow,(u,v)=>cooperate(s,u,v),msg=>note(s,msg),flash):null)
+ const factories=seats.map((p,s)=>[...teams[s],...hands[s]].some(w=>jobSpec(w)||machine(w))?
+  workshop(p,()=>live(s),grow,(u,v)=>cooperate(s,u,v),msg=>note(s,msg),flash):null)
+ function observe(s,u){
+  if(record&&!s&&jobSpec(u)&&!roster.has(u))roster.set(u,u.src.task)
+  factories[s]?.observe(u)
+ }
+
  // Stolen cards count as hand arrivals but cannot join this fight.
  const stolen=[[],[]]
  function handFrame(s){
@@ -167,6 +174,7 @@ function duel(p,q,ghost=false){
  function freezeUnit(s,u){
   if(!alive(s,u)||u.frozen)return
   u.frozen=true
+  for(const f of factories)f?.event("freeze",u)
   for(const side of [0,1])for(const lord of skill(side,17)){
    grow(lord,2);flash(lord,'冰冻 +2/+2')
    note(side,'极寒领主 · 永久 +2/+2')
@@ -200,8 +208,8 @@ function duel(p,q,ghost=false){
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
-  factories[s]?.observe(u)
-  factories[s]?.event("enter")
+  observe(s,u)
+  factories[s]?.event("enter",u)
   stitch(s,u)
   flash(u,back?'回归':'登场')
   note(s,name(u)+(back?' 回归':' 登场'))
@@ -230,7 +238,7 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0){factories[s]?.leave(u,u.h<=0);leavePart(u);teams[s].splice(i,1)}
+  if(i>=0){leavePart(u);teams[s].splice(i,1)}
   return i
  }
  function play(s,u,preferred=u.slot){
@@ -256,7 +264,6 @@ function duel(p,q,ghost=false){
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
   flash(kind===64?v:u,'换位')
-  factories[s]?.leave(u,false)
   leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
@@ -299,7 +306,8 @@ function duel(p,q,ghost=false){
   }))
  }
  function die(s,u,frame){
-  factories[1-s]?.event("kill")
+  factories[1-s]?.event("kill",u)
+  factories[s]?.event("death",u)
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
   if(a.hero===4&&a.mark!=null&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
@@ -338,6 +346,7 @@ function duel(p,q,ghost=false){
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
    if(has(u,11)||has(u,16))flash(u,'回合结束')
+   if(has(u,108)&&live(1-s).length)freezeUnit(1-s,live(1-s)[0])
    if(has(u,13)||has(u,17))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
@@ -347,7 +356,7 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
-  factories[s]?.event("team")
+  factories[s]?.event("team",u)
   for(const k of [605,905])if(advance(seats[s],k)){
    const n=k===605?3:4
    for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
@@ -442,7 +451,10 @@ function duel(p,q,ghost=false){
    note(s,name(w)+' 应援 · '+name(u)+' 本场攻击 +'+bonus)
    cooperate(s,w,u)
   }
-  factories[s]?.event("attack")
+  paused.clear()
+  factories[s]?.event("attack",u)
+  factories[1-s]?.event("enemy",u)
+  recall(s)
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
@@ -458,7 +470,7 @@ function duel(p,q,ghost=false){
    // which part actually takes the hit; never recurse into other guards.
    const own=groups[side][x.slot]
    const protector=x===u&&defender?defender:!own&&[adjacent(line,x,1),adjacent(line,x,-1)].find(w=>
-    w&&w.h>0&&(has(w,51)||(has(w,46)||has(x,63))&&w.slot>x.slot||
+    w&&w.h>0&&(has(w,51)||has(w,101)&&w.slot>x.slot||(has(w,46)||has(x,63))&&w.slot>x.slot||
       has(w,36)&&direct&&(w.slot>x.slot||w.z===2)))
    const receiver=protector||x
    const chain=groups[side][receiver.slot]
@@ -507,7 +519,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' · 冻结'+name(v))
   }
   for(let [w,y,side] of hurt){
-   factories[side]?.event("hurt")
+   factories[side]?.event("hurt",w)
    if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
    if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
@@ -521,7 +533,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+(killedTarget?' 击杀目标':' 攻击后')+' · 永久 +'+2*gain+'/+'+gain)
   }
   if(record){
-   const f=teams.map((t,k)=>t.map(x=>({...x,h:Math.max(0,x.h),task:x.src.task,plan:factories[k]?.snapshot(x),projects:x.src.projects?.map(y=>({...y}))})))
+   const f=copyTeams()
    f.kings=kingsLog;kingsLog=[];f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
@@ -544,7 +556,29 @@ function duel(p,q,ghost=false){
   if(record){flushKings(frames.at(-1));snapshotTasks(frames.at(-1));frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
   resolveFreezes()
  }
- stitch(0);stitch(1);open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
+ // The processor vacates its own slot only for this fight. Keep at least
+ // one ally on the field. An occupied slot sends it to the normal entry queue.
+ const waiting=[[],[]]
+ function recall(s){
+  if(!waiting[s].length)return
+  for(const v of waiting[s].splice(0))queue[s].push(v)
+  fill(s)
+ }
+ function copyTeams(){
+  return teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h),task:x.src.task})))
+ }
+ stitch(0);stitch(1)
+ for(const s of [0,1]){
+  // All allies must be listening before a starting captain wakes the team.
+  for(const v of teams[s])if(!has(v,110))observe(s,v)
+  for(const v of teams[s])if(has(v,110))observe(s,v)
+ }
+ for(const s of [0,1])for(const v of live(s)){
+  if(!v.idle||v.id!==98||teams[s].length<2||hands[s].length>=10)continue
+  remove(s,v);v.back=true;hands[s].push(v);waiting[s].push(v)
+  note(s,name(v)+' 开战回手')
+ }
+ open(0);open(1);fill(0);fill(1);notes=[];resolveFreezes()
  let turn=teams[0].length===teams[1].length?+(R()<.5):+(teams[1].length>teams[0].length)
  function resolveCharges(){
   while(charges.length&&steps<240)charges.shift()()
@@ -561,25 +595,30 @@ function duel(p,q,ghost=false){
   }
   const u=a.find(v=>v.slot>=cursor[turn])||a[0]
   cursor[turn]=(u.slot+1)%7
+  if(factories[turn]?.begin(u)){
+   steps++
+   if(u.frozen)thaw(turn,u)
+   recall(turn)
+   paused.add(u)
+   const stalled=teams.every(t=>t.filter(ready).every(v=>v.idle&&paused.has(v)))
+   if(stalled)note(turn,'双方都在等，战斗平局')
+   if(record){
+    const f=copyTeams()
+    Object.assign(f,{rest:name(u),turn,signals,notes,lost:[],hits:[],kings:[],progress:{...p.progress},hand:handFrame(0)})
+    snapshotTasks(f);flushKings(f);frames.push(f);notes=[];signals=[]
+   }
+   if(stalled)break
+   turn=1-turn;continue
+  }
   const twice=u.wind&&!u.frozen
   // Delay only the wolf's own freeze until its windfury sequence ends.
   const pending=twice&&has(u,38)?new Set():null
-  const firstFrame=frames.length
-  factories[turn]?.begin(u)
   attack(turn,u,true,'',pending)
   resolveCharges()
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending,true)
   if(pending?.size){
    for(const helper of pending)freezeUnit(turn,helper)
    resolveFreezes()
-  }
-  factories[turn]?.end(u)
-  if(record&&factories[turn]&&frames.length>firstFrame){
-   flushKings(frames.at(-1))
-   snapshotTasks(frames.at(-1))
-   frames.at(-1).notes.push(...notes);notes=[]
-   frames.at(-1).signals.push(...signals);signals=[]
-   frames.at(-1).progress={...p.progress}
   }
   turn=1-turn
  }
@@ -598,7 +637,6 @@ function duel(p,q,ghost=false){
  }):null
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
-  for(const v of [...seat.b,...seat.reserve])growthListeners.delete(v)
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
    const choice=sortBy(options,v=>value(seat,v))[0]
@@ -612,5 +650,5 @@ function duel(p,q,ghost=false){
  let damage=0
  if(win>=0){damage=Math.min(damageCap(round),seats[win].l+teams[win].reduce((n,u)=>n+u.l,0));seats[1-win].h-=damage}
  else if(round>18){p.h-=5;seats[1].h-=5}
- return {frames,intro,win,damage,report,endEffects:p.endEffects||[],jobs:frames.at(-2)?.jobs||roster,cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
+ return {frames,intro,win,damage,report,endEffects:p.endEffects||[],jobs:frames.at(-2)?.jobs||[],cap:damageCap(round),msg:win<0?'平局':(win?'落败 −':'胜利 · 造成 ')+damage+' 点伤害'}
 }
