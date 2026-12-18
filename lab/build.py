@@ -10,6 +10,10 @@ js=js.replace('__STAR_PORTRAIT__',base64.b64encode((base/'src/dusk-star.webp').r
 js=js.replace('__STAR_YAWN__',base64.b64encode((base/'src/dusk-yawn.webp').read_bytes()).decode('ascii'))
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
 
+welcome=read('src/welcome.html')
+for asset in ['night','sign']:
+    welcome=welcome.replace('__'+asset.upper()+'__',base64.b64encode((base/f'src/{asset}.webp').read_bytes()).decode())
+page=page.replace('<!-- WELCOME -->',welcome)
 game=base/'game.html'
 last=game.read_text(encoding='utf-8') if game.exists() else ''
 tag='<meta name="dusk-build" content="{}">'
@@ -19,6 +23,7 @@ if old:
     version=max(version,int(old[1])+1)
     if last.replace(old[0],'',1)==page:version=int(old[1])
 payload=page.replace('<title>',tag.format(version)+'<title>',1).encode()
+if len(payload)>1048576: raise ValueError('超过启动器更新上限')
 game.write_bytes(payload)
 sha=hashlib.sha1(b'blob '+str(len(payload)).encode()+b'\0'+payload).hexdigest()
 launcher=read('src/launcher.html').replace('/* LAUNCHER */',read('src/launcher.js'))

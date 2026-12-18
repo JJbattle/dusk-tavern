@@ -9,6 +9,7 @@
 
 /* THEME */
 </style>
+<template id="welcome"><!-- WELCOME --></template>
 <canvas width=480 height=320></canvas><main id=app></main><dialog id=info></dialog>
 <script>
 let ctx=document.querySelector('canvas').getContext('2d'),g=ctx.createLinearGradient(0,0,0,245)
@@ -21,5 +22,14 @@ for(let j=0;j<4;j++)for(let x=0;x<480;x++){let y=150+j*39+26*Math.sin(x*.04+j)+9
 
 /* SCRIPTS */
 choose()
+// Older launchers only download game.html. Give them the same entrance once mounted.
+if(window.name!=='dusk-gate'&&(parent!==window||location.pathname.endsWith('/game.html'))){
+ const gate=document.createElement('div')
+ gate.className='inn ready'
+ gate.append(document.getElementById('welcome').content.cloneNode(true))
+ document.body.append(gate)
+ app.inert=true
+ gate.querySelector('.door').onclick=()=>{app.inert=false;gate.remove()}
+}
 if(parent!==window)parent.postMessage('dusk-ready-v1','*')
 </script></html>

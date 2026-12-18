@@ -35,6 +35,14 @@ small{display:block;color:#c7b6db;font-size:12px}#close{float:right}#forget{back
 #wait.failed h1{color:#ffb7ac}
 #wait.failed #track{display:none}
 #wait a{display:block;margin:12px auto 0}
+#wait.inn{padding:0;background:#100d26;justify-content:flex-start}
+#wait.inn .boot{background:#110e27ba;padding:12px;line-height:1.45;font-size:14px}
+#wait.inn:not(.failed) h1,#wait.failed #flavor{display:none}
+#wait.inn #track{margin:6px 0 10px}
+#wait.inn #tip{margin:6px auto 10px}
+#flavor{color:#98e7ff;font-size:13px}
+#wait.inn #elapsed{display:inline}
+@media(max-aspect-ratio:11/10){#wait.inn .boot{margin:0 auto}#wait.inn .door{margin:0 auto 2vh}}
 </style>
 </head>
 <body>
@@ -42,6 +50,7 @@ small{display:block;color:#c7b6db;font-size:12px}#close{float:right}#forget{back
 <main id="stage"><div id="wait"><section class="boot">
 <h1 id="heading">暮星酒馆</h1>
 <div id="track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="flavor"></div>
 <p id="loading" role="status">正在准备启动器…</p>
 <small id="elapsed"></small>
 <p id="tip">如果一直停在这里，请解压 ZIP 后用浏览器打开 HTML，并允许 JavaScript 运行。</p>

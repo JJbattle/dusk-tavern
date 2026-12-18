@@ -11,10 +11,25 @@ window.addEventListener('message',e=>{
  if(e.data==='dusk-match-v1')inLobby=false
  if(e.data==='dusk-lobby-v1')inLobby=true
 })
+// Use only the bundled artwork here. Downloaded content stays in the sandbox.
+function decorate(){
+ const html=decoder.decode(unpack(bundled))
+ const welcome=html.match(/<template id="welcome">([\s\S]*?)<\/template>/)
+ if(!welcome)return
+ const wait=$('wait')
+ wait.insertAdjacentHTML('afterbegin',welcome[1])
+ wait.querySelector('.greeting').append(wait.querySelector('.boot'))
+ wait.classList.add('inn')
+}
+try{decorate()}catch{/* Keep the plain progress and recovery controls. */}
+const tips=['正在擦拭酒杯……','正在唤醒摸鱼的机器人……','正在阻止墩布吃掉鱼人……','正在检查缝合怪的零件……','正在确认暮星是否快乐……','暮星感到快乐，永久满足。']
+let tipIndex=Math.floor(Math.random()*tips.length)
+$('flavor').textContent=tips[tipIndex]
 const started=Date.now()
 let skipBoot
 const skipped=new Promise(resolve=>{skipBoot=resolve})
 const clock=setInterval(()=>{
+ if($('flavor')&&Math.floor((Date.now()-started)/1000)%2===0)$('flavor').textContent=tips[++tipIndex%tips.length]
  if($('elapsed'))$('elapsed').textContent='已等待 '+Math.floor((Date.now()-started)/1000)+' 秒'
 },1000)
 function step(n,label,tip){
@@ -71,7 +86,7 @@ async function verify(pkg){
 function mount(pkg,replace){
  return new Promise((resolve,reject)=>{
   const frame=document.createElement('iframe')
-  frame.title='暮星酒馆';frame.setAttribute('sandbox','allow-scripts')
+  frame.name='dusk-gate';frame.title='暮星酒馆';frame.setAttribute('sandbox','allow-scripts')
   frame.hidden=true
   function cleanup(){clearTimeout(deadline);window.removeEventListener('message',onReady)}
   let lobby=false
@@ -82,9 +97,9 @@ function mount(pkg,replace){
    cleanup()
    if((replace||inLobby)&&!(replace==='auto'&&aborted)){
     // Keep the validated iframe connected. Reinserting it restarts srcdoc.
-    for(const child of [...$('stage').children])if(child!==frame)child.remove()
+    for(const child of [...$('stage').children])if(child!==frame&&child!==$('wait'))child.remove()
     activeFrame=frame;inLobby=lobby
-    frame.hidden=false;current=pkg
+    frame.hidden=false;frame.inert=!!$('wait');current=pkg
    }else frame.remove()
    resolve()
   }
@@ -194,6 +209,14 @@ async function boot(){
    latest=bundled;await mount(bundled,true)
   }
  }
+ const gate=$('wait'),door=gate.querySelector('.door')
+ function enter(){activeFrame.inert=false;gate.remove()}
+ if(door){
+  gate.querySelector('.boot').hidden=true
+  gate.classList.add('ready')
+  door.onclick=enter
+  door.focus({preventScroll:true})
+ }else enter()
  booting=false;$('manage').disabled=false;status(text)
 }
 boot().catch(e=>{

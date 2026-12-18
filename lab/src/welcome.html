@@ -1,0 +1,40 @@
+<style>
+.inn{position:fixed;inset:0;isolation:isolate;background:#100d26;color:#fff2d9;overflow:auto;text-align:center;font:16px/1.6 system-ui,sans-serif;z-index:20;display:flex;align-items:center}
+.inn .view{position:absolute;inset:0;overflow:hidden;z-index:-2;pointer-events:none}
+.inn .night{position:absolute;top:50%;left:62%;transform:translate(-62%,-50%);width:max(100vw,177.7vh);width:max(100vw,177.7dvh);aspect-ratio:1.777;background:center/100% 100% url(data:image/webp;base64,__NIGHT__)}
+.inn .view:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 34% 52% at 21% 53%,#090621ee 12%,#090721aa 57%,transparent)}
+.inn .night i{position:absolute;background:#fff8bb;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);width:1.6%;aspect-ratio:1;animation:twink 3s infinite alternate}
+.inn .night:after{content:"";position:absolute;inset:36% -5% 28% 87%;background:radial-gradient(#ff932e99,transparent 67%);mix-blend-mode:screen;animation:burn .37s infinite alternate}
+.inn .night b{position:absolute;left:72.1%;top:59.9%;width:1.36%;height:3.3%;background:radial-gradient(ellipse at 50% 100%,#f28591 30%,#430e29 34%);border-radius:50%;transform-origin:top;animation:yawn 12s infinite}
+@keyframes yawn{0%,76%,96%,100%{transform:scale(0)}85%,88%{transform:scale(1)}}
+@keyframes burn{0%,60%{opacity:.4}40%,100%{opacity:.95}}
+@keyframes twink{0%,30%{opacity:0;transform:scale(.25)}90%,100%{opacity:1}}
+.inn .greeting{margin:auto 0 auto 3%;width:36%;padding:20px 0;text-shadow:0 2px 4px #07041d,0 0 14px #100b2c}
+.inn .sign{width:100%;display:block;margin:0 auto 4vh;image-rendering:auto;filter:drop-shadow(0 5px 10px #140924)}
+.inn blockquote{font-size:clamp(15px,1.3vw,23px);line-height:1.9;letter-spacing:.07em;font-weight:600;margin:0 0 3vh;color:#fff5dc}
+.inn cite{display:block;color:#ffdb8a;font:inherit;font-size:.86em;margin-top:6px}
+.inn .door{display:block;margin:auto;cursor:pointer;color:#411d30;background:linear-gradient(#fff0af,#ffc55a 65%,#ffaa46);border:2px solid #fff2b4;border-radius:9px;padding:10px 26px;font:bold 18px/1.5 system-ui;box-shadow:0 0 0 3px #562636,0 5px 0 3px #a45a32,0 7px 26px #ffad4660;letter-spacing:.14em}
+.inn .door:hover{filter:brightness(1.12)}.inn .door:active{transform:translateY(3px)}
+.inn .door:before,.inn .door:after{content:"✦";color:#8e4929;margin:0 10px}
+.inn:not(.ready) .door,.inn:not(.ready) blockquote{display:none}
+@media(max-aspect-ratio:11/10){
+ .inn{align-items:stretch}
+ .inn .night{width:99vh;width:99dvh;top:44%;left:50%;transform:translate(-65%,-50%);mask-image:linear-gradient(transparent,#000 16%,#000 83%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 91%,transparent);mask-composite:intersect}
+ .inn .view:after{background:linear-gradient(#110d29 13%,transparent 31%,transparent 54%,#110d29 71%)}
+ .inn .greeting{width:100%;margin:0;display:flex;flex-direction:column;align-items:center;padding:5vh 12px 4vh;box-sizing:border-box}
+ .inn .sign{width:min(85vw,52vh);margin:0 auto auto}
+ .inn blockquote{margin:0 0 2.5vh;line-height:1.65}
+ .inn .door{margin:0 auto 2vh}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .inn .sign{width:85%;margin-bottom:8px}.inn blockquote{font-size:13px;line-height:1.5;margin-bottom:12px}.inn .door{font-size:14px;padding:6px 10px}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:11/10){.inn .night{left:50%;transform:translate(-50%,-50%);width:112vw;max-width:118dvh}.inn .sign{width:min(72vw,46vh)}}
+@media(prefers-reduced-motion:reduce){.inn .night i,.inn .night b,.inn .night:after{animation:none;opacity:0}}
+</style>
+<div class="view" aria-hidden="true"><div class="night"><i style="left:19%;top:10%"></i><i style="left:29%;top:28%;animation-delay:-2s"></i><i style="left:42.5%;top:22%;animation-delay:-1s"></i><i style="left:68.5%;top:19%;animation-delay:-4s"></i><b></b></div></div>
+<div class="greeting">
+<img class="sign" alt="暮星酒馆 · Dusk Tavern" src="data:image/webp;base64,__SIGN__">
+<blockquote>外面已经很晚了。<br>进来坐坐吧，给你留了个位置。<cite>—— 暮星</cite></blockquote>
+<button class="door">推门而入</button>
+</div>

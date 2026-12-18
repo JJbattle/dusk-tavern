@@ -34,6 +34,10 @@ with sync_playwright() as w:
         p.route('https://api.github.com/**',api)
         def check(pkg):
             p.locator("#manage:enabled").wait_for()
+            if p.locator('.door').count():
+                p.locator('.door').click()
+                assert p.locator('#wait').count()==0
+                assert not p.frames[-1].locator('.inn').count()
             assert pkg['sha'][:8] in p.locator('#status').inner_text()
             assert p.frames[-1].locator('.heroes button').count()==3
             assert not errors,errors
@@ -70,3 +74,12 @@ with sync_playwright() as w:
         assert p.frames[-1].locator('meta[name=dusk-build]').get_attribute('content')==str(int(re.search(rb'dusk-build" content="(\d+)',game)[1])+1)
         print(width,'passed')
         p.close()
+    # An older launcher mounts the new game in an unnamed, sandboxed frame.
+    p=browser.new_page(viewport=dict(width=360,height=640))
+    p.set_content('<iframe sandbox="allow-scripts" style="width:340px;height:590px"></iframe>')
+    p.evaluate("html=>document.querySelector('iframe').srcdoc=html",game.decode())
+    frame=p.frame_locator('iframe')
+    frame.locator('.door').click(timeout=4000)
+    frame.locator('.heroes button:not([onclick="start(8)"])').first.click(timeout=4000)
+    assert frame.locator('.board').count()==1
+    p.close()
