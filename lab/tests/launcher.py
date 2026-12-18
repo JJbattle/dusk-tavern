@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import base64, hashlib, re, shutil
 
 base=Path(__file__).resolve().parents[1]
-html=ZipFile(base/'tavern.zip').read('暮星酒馆·四族试验场.html')
+html=ZipFile(base/'tavern.zip').read('暮星酒馆·五族试验场.html')
 assert html==(base/'index.html').read_bytes()
 game=(base/'game.html').read_bytes()
 def package(game):

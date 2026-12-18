@@ -26,6 +26,7 @@ function planValue(p,u){
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
+ if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)+u.skills.length*3
  if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
@@ -51,7 +52,7 @@ function wakeValue(p,u){
  const base=value(p,u)
  if(difficulty===1)return base
  // The first two discoveries must survive without an established board.
- const pair=p.reserve.some(v=>v.t===u.t&&u.t<4)
+ const pair=p.reserve.some(v=>v.t===u.t&&tribeIds.includes(u.t))
  const growth=({6:9,7:8,41:17,43:7,59:8,80:4})[u.id]||0
  return base+growth+(pair?5:0)-(u.fragile?12:0)
 }
@@ -105,22 +106,23 @@ function useSkills(p){
 }
 function bot(p){
  if(p.hero===8&&round<3)return
+ promoteAI(p)
  const expert=difficulty===2
  const smart=()=>expert||R()>(difficulty===1?.5:.12)
  if(difficulty!==1&&p.hero===8&&round===3){
   // Build around the wake-up discoveries before evaluating the first shop.
-  const anchor=sortBy(p.reserve.filter(v=>v.t<4),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
+  const anchor=sortBy(p.reserve.filter(v=>tribeIds.includes(v.t)),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
   if(anchor)p.focus=anchor.t
  }
  if(expert&&!p.pure&&p.hero!==6){
-  const options=[0,1,2,3].map(t=>{
+  const options=tribeIds.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
    return {t,n:committed+offers*.6+(p.focus===t?10:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
- if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
+ if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>tribeIds.includes(v.t)))?.t??0
  if(shouldBank(p)&&rest(p))return
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
@@ -258,6 +260,8 @@ function bot(p){
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
+ promoteAI(p)
+ if(p.focus===5)p.b=sortBy(p.b,u=>u.design?3:u.revise?2:u.execute?0:1)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))

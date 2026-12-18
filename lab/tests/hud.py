@@ -19,9 +19,9 @@ with sync_playwright() as w:
             assert '影猎手' in page.locator('#info').inner_text()
             page.locator('#info .close').click()
         buttons=page.locator('.heroActions button')
-        assert buttons.all_inner_texts()==['元素 ◉1','亡灵 ◉1','野兽 ◉1','鱼人 ◉1']
+        assert buttons.all_inner_texts()==['元素 ◉1','亡灵 ◉1','野兽 ◉1','鱼人 ◉1','机器人 ◉1']
         buttons.last.click()
-        assert buttons.last.inner_text() == '✓ 鱼人'
+        assert buttons.last.inner_text() == '✓ 机器人'
         buttons.first.click()
         assert page.locator('.money').inner_text() == '◉ 9 金币'
         page.evaluate("act('roll')")

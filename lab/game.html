@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797429495555"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797574422020"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -513,31 +513,52 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [5, "战争武装大师", 5, 5, "战吼：左邻获圣盾，右邻获风怒，两者+8/+8。", "战吼：左邻获圣盾，右邻获风怒，两者+8/+8。"],
 [5, "原初融合怪", 8, 8, "全种族。圣盾、风怒。触发（2费）：吞噬一个其他友军或酒馆随从，获得其攻血。", "全种族。圣盾、风怒。触发（2费）：吞噬一个其他友军或酒馆随从，获得其攻血。"],
 [1, "深渊侍从", 2, 2, "购买仅需2费。触发（1费）：召唤一个深渊祭品。", "购买仅需2费。触发（1费）：召唤两个深渊祭品。"],
-[1, "深渊祭品", 0, 2, "无种族。嘲讽。触发（0费）：将自身踹下深渊。", "无种族。嘲讽。触发（0费）：将自身踹下深渊，结算两次。"]]
+[1, "深渊祭品", 0, 2, "无种族。嘲讽。触发（0费）：将自身踹下深渊。", "无种族。嘲讽。触发（0费）：将自身踹下深渊，结算两次。"],
+[1, "实习设计师", 2, 2, "构思。自身提出的条目完成时，永久+1/+1。 晋升：自身提出3个条目。", "构思。自身提出的条目完成时，永久+2/+2。 晋升：自身提出3个条目。"],
+[1, "拧螺丝的小铁皮", 1, 4, "执行。执行时，自身永久+1攻击。 晋升：自身执行2次。", "执行。执行时，自身永久+2攻击。 晋升：自身执行2次。"],
+[2, "校对员", 2, 5, "修正。修正时，条目效果提升1级。 晋升：自身修正3次。", "修正。修正时，条目效果提升2级。 晋升：自身修正3次。"],
+[2, "快递机器人", 3, 3, "执行。传递计划时，接收者永久+1/+2。 晋升：友方协作5次。", "执行。传递计划时，接收者永久+2/+4。 晋升：友方协作5次。"],
+[2, "零件回收器", 2, 4, "其他友方机器人阵亡时，永久获得其基础攻血的25%（向上取整）。 晋升：自身成长5次。", "其他友方机器人阵亡时，永久获得其基础攻血的50%（向上取整）。 晋升：自身成长5次。"],
+[3, "双线程处理器", 3, 5, "构思。构思时，额外提出1个低一级的条目（最低1级）。 晋升：友方完成8个条目。", "构思。构思时，额外提出2个低一级的条目（最低1级）。 晋升：友方完成8个条目。"],
+[3, "返工专家", 4, 4, "修正。自身修正使条目完成时，额外修正1个其他条目。 晋升：自身将4个条目的要求降至1。", "修正。自身修正使条目完成时，额外修正2个其他条目。 晋升：自身将4个条目的要求降至1。"],
+[3, "固执的残次品", 1, 8, "构思。构思改为制定独立长期计划，跨战斗保留，完成后才可再制定。 晋升：完成1个长期计划。", "构思。构思改为制定独立长期计划，跨战斗保留，完成后才可再制定。长期奖励翻倍。 晋升：完成1个长期计划。"],
+[3, "质检员", 3, 6, "执行。友方完成条目时，随机友方机器人永久+1/+1。 晋升：友方成长12次。", "执行。友方完成条目时，随机友方机器人永久+2/+2。 晋升：友方成长12次。"],
+[4, "蓝图绘制仪", 4, 7, "构思、修正。自身构思必定高1级（最高6级）。 晋升：友方完成5个4级及以上条目。", "构思、修正。自身构思必定高2级（最高6级）。 晋升：友方完成5个4级及以上条目。"],
+[4, "并行计算机", 3, 8, "修正。修正改为影响全部未完成条目，每条要求降低1。 晋升：自身修正15次。", "修正。修正改为影响全部未完成条目，每条要求降低2。 晋升：自身修正15次。"],
+[4, "加班狂", 5, 5, "执行。接收计划时，立即额外执行1次。 晋升：自身执行6次。", "执行。接收计划时，立即额外执行2次。 晋升：自身执行6次。"],
+[4, "人事主管", 4, 6, "其他友方机器人晋升时，额外保留原攻血的50%。 晋升：其他友方晋升3次。", "其他友方机器人晋升时，额外保留原攻血的100%。 晋升：其他友方晋升3次。"],
+[4, "记忆存储器", 4, 7, "构思、执行。每场自身提出的前2个属性增益条目改为永久。 晋升：友方永久成长20次。", "构思、执行。每场自身提出的前4个属性增益条目改为永久。 晋升：友方永久成长20次。"],
+[5, "首席架构师", 5, 9, "构思、修正。其他友方构思时，追加1个同级条目。 循环：友方每提出12个条目，全体友方机器人永久+3/+3。", "构思、修正。其他友方构思时，追加2个同级条目。 循环：友方每提出12个条目，全体友方机器人永久+3/+3。"],
+[5, "完美主义者", 6, 8, "修正、执行。自身修正过的条目首次完成时额外兑现1次。 循环：友方每修正10次，随机友方机器人永久获得缺少的工作关键词，全员集齐则全体机器人永久+5/+5。", "修正、执行。自身修正过的条目首次完成时额外兑现2次。 循环：友方每修正10次，随机友方机器人永久获得缺少的工作关键词，全员集齐则全体机器人永久+5/+5。"],
+[5, "最终执行者", 7, 7, "执行。执行额外推进2点，阵亡时执行一次。 循环：友方每完成15个条目，自身执行永久额外推进1点。", "执行。执行额外推进4点，阵亡时执行一次。 循环：友方每完成15个条目，自身执行永久额外推进1点。"],
+[5, "暮星", 5, 10, "构思、修正、执行。其他友方机器人晋升时，可多选1类继承。 循环：其他友方每晋升2次，发现一张机器人，任务立即完成一半。", "构思、修正、执行。其他友方机器人晋升时，可多选2类继承。 循环：其他友方每晋升2次，发现一张机器人，任务立即完成一半。"]]
 
 ;
 const tribes=['元素','亡灵','野兽'],accents=['#ff9861','#cb9dff','#98da75']
 accents.push('#51d8ff','#ffda75')
-tribes.push('鱼人','中立')
-const paths=["培养酒馆，熔炼晶核，不断获取更强的随从。", "利用死亡与残骸强化军团，缝合强大的怪物。", "通过站位、协击和援护，让随从协同作战。", "培养手牌援军，通过轮换和献祭取得优势。", "提供属性强化、关键词改造和随从获取能力。"]
+tribes.push('鱼人','中立','机器人')
+accents.push('#78ebe0')
+const tribeIds=[0,1,2,3,5]
+const paths=["培养酒馆，熔炼晶核，不断获取更强的随从。", "利用死亡与残骸强化军团，缝合强大的怪物。", "通过站位、协击和援护，让随从协同作战。", "培养手牌援军，通过轮换和献祭取得优势。", "提供属性强化、关键词改造和随从获取能力。","从左向右传递计划，每次成功传递算一次协作。完成任务后，选中随从即可免费晋升。"]
 const cryIds=new Set([1,3,7,12,37,40,51,54,60,69,...Array.from({length:18},(_,i)=>72+i).filter(i=>i!==74)])
 const deathIds=new Set([47,51,54,61,66,70])
 const teamwork=new Set([36,38,45,46,47,48,49,51,53,63])
 const keys={reborn:'复生',shield:'圣盾',guard:'嘲讽',wind:'风怒',tough:'坚韧',cleave:'顺劈',fragile:'脆弱',venom:'烈毒'}
 const defs=rows.map(([l,name,a,h,normal,gold],id)=>{
- const tag=teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,90,91,92].includes(id)?'主动':[13,17,26,44].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,52,59].includes(id)?'进击':'被动'
- return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id===91?3:Math.min(4,Math.floor(id/18)),tag}
+ const tag=id>=93?(l===5?'循环':'晋升'):teamwork.has(id)?'协作':cryIds.has(id)?(deathIds.has(id)?'战吼·亡语':'战吼'):deathIds.has(id)?'亡语':[5,21,24,32,33,34,41,58,90,91,92].includes(id)?'主动':[13,17,26,44].includes(id)?'开战':[11,16].includes(id)?'回合结束':[8,43,52,59].includes(id)?'进击':'被动'
+ return {id,l,name,a,h,normal,gold,token:id===55||id===92,t:id>=93?5:id===91?3:Math.min(4,Math.floor(id/18)),tag}
 })
 const names=defs.map(d=>d.name)
 function unit(id){
  const {a,h,l,t}=defs[id],u={id,l,a,h,t,z:1,skills:[id],used:[],counts:{}}
  for(let [k,ids] of Object.entries({shield:[0,4,22,90],guard:[4,13,63,64,92],wind:[0,8,25,52,53,90],tough:[46,51],cleave:[31],fragile:[18,22,25,31],venom:[25,31,47,67]}))if(ids.includes(id))u[k]=true
+ if(id>=93)initRobot(u)
  return u
 }
 const has=(u,id)=>u.skills.includes(id)
-const nativeType=(u,t)=>u.t===t||u.id===90&&t<4||!!u.extraTypes?.includes(t)
+const nativeType=(u,t)=>u.t===t||u.id===90&&tribeIds.includes(t)||!!u.extraTypes?.includes(t)
 // Only permanent tribes transfer. Neutral is a shop category, not a tribe.
-const permanentTypes=u=>[0,1,2,3].filter(t=>nativeType(u,t)||t===1&&u.undead)
+const permanentTypes=u=>tribeIds.filter(t=>nativeType(u,t)||t===1&&u.undead)
 const tribeLabel=u=>permanentTypes(u).map(t=>tribes[t]).join(' / ')||tribes[u.t]
 function inheritTypes(u,types){
  const add=types.filter(t=>!nativeType(u,t)&&!(t===1&&u.undead))
@@ -545,12 +566,13 @@ function inheritTypes(u,types){
 }
 const undead=u=>nativeType(u,1)||u.undead
 const matches=(p,u,t)=>nativeType(u,t)||t===1&&u.undead||t===0&&withSkill(p.b,9).length>0
-const regular=defs.slice(0,91).map(d=>d.id===55?defs[91]:d)
+const regular=defs.slice(0,72).map(d=>d.id===55?defs[91]:d).concat(defs.slice(93),defs.slice(72,91))
 const price=u=>u.id===91?2:3
 const cardName=u=>u.evolved?"鱼人侠":names[u.id]
 const tierPool=l=>regular.filter(d=>d.l===l)
 const poolTo=l=>regular.filter(d=>d.l<=l)
 function skillText(u,id){
+ if(id>=93)return robotText(u,id)
  if(id===55&&u.evolved)return (u.z===2?'圣盾、风怒、坚韧':'圣盾、风怒')+'。战斗中自动补位。'
  return defs[id][u.z===2?'gold':'normal']
 }
@@ -560,7 +582,7 @@ function textFor(u){
 }
 
 ;
-// Each pair belongs to one tribe. The last three entries form the neutral pool.
+// Keep neutral IDs 8–10 stable. Robot rewards use slots 11 and 12.
 const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新。"],
  ["元素共鸣", "每打出5个元素，发现一个不高于酒馆星级的元素，并获得一枚3/3晶核。"],
  ["死者的遗产", "每粉碎一个友军，下轮额外获得1金币。"],
@@ -571,7 +593,9 @@ const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新�
  ["育苗池", "每累计4次鱼人登场，手牌鱼人永久+3/+3。"],
  ["连胜者的馈赠", "累计获胜2场后，每轮额外获得2金币。"],
  ["常客", "每轮获得1次免费刷新。"],
- ["收藏家", "每购买6个随从，发现一个高于酒馆一星的随从（最高五星）。"]], "9": [["元素洪流", "晶核发现的元素额外获得晶核总攻血的50%。"],
+ ["收藏家", "每购买6个随从，发现一个高于酒馆一星的随从（最高五星）。"],
+ ["流水线津贴","友方每完成4个条目，随机存活友方机器人永久+3/+3。"],
+ ["出厂加固","每次晋升后，新机体永久+4/+4。"]], "9": [["元素洪流", "晶核发现的元素额外获得晶核总攻血的50%。"],
  ["精选货架", "每轮首次购买元素，额外获得50%酒馆元素增益。"],
  ["死亡国度", "每场首次友方亡灵死亡时，其他存活亡灵永久+5生命。"],
  ["缝合线", "每轮首次贴附残骸时，目标额外永久+8/+8并获得圣盾。"],
@@ -581,8 +605,10 @@ const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新�
  ["破浪", "每场前3次鱼人登场时，使其获得本场圣盾。"],
  ["破冰旗", "每场前2次友军解冻时，其左邻获得它50%的攻击力（本场，最多15）。"],
  ["军需官", "每轮额外获得2金币。"],
- ["压阵", "回合结束：最右友军永久+6/+6。"]]}
-const prizeType=i=>Math.min(4,Math.floor(i/2))
+ ["压阵", "回合结束：最右友军永久+6/+6。"],
+ ["并联供能","每场前3次执行额外推进1点。"],
+ ["接力装甲","每场前3次成功传递计划，接收者永久+4/+4。"]]}
+const prizeType=i=>i>=11?5:Math.min(4,Math.floor(i/2))
 const prize=(p,key)=>p.rewards.includes(key)
 function firstPrize(p,key,max=1){
  if(!prize(p,key)||(p.proc[key]||0)>=max)return false
@@ -591,7 +617,7 @@ function firstPrize(p,key,max=1){
 }
 // [event, goal, guaranteed T9 choice, number of completions]
 const tracks={
- 601:['打出元素',5,900,3],602:['粉碎',6,902,1],604:['捕猎',3,904,1],
+ 611:['完成条目',4,911,2],601:['打出元素',5,900,3],602:['粉碎',6,902,1],604:['捕猎',3,904,1],
  605:['协同',5,905,3],607:['登场',4,906,3],608:['获胜',2],610:['购买',6],905:['协同',4]
 }
 function advance(p,k){
@@ -650,9 +676,9 @@ function wildHunt(p){
  huntPrey(p,p.b[0],...preyTable[p.l])
 }
 function offers(p,t){
- let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=[0,1,2,3].map(i=>cards.filter(u=>matches(p,u,i)).length)
+ let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=tribeIds.map(i=>cards.filter(u=>matches(p,u,i)).length)
  if(!weights.some(Boolean))weights.fill(1)
- let tickets=weights.flatMap((w,i)=>Array(w).fill([i*2,i*2+1]).flat())
+ let tickets=weights.flatMap((w,i)=>Array(w).fill(i===4?[11,12]:[i*2,i*2+1]).flat())
  let a=pick(tickets),b=pick(tickets.filter(i=>i!==a))
  if(t===9&&guaranteed(p)){a=guaranteed(p)%100;b=pick(tickets.filter(i=>i!==a))}
  return [a,b,...sample([8,9,10],2)].map(i=>t*100+i)
@@ -700,13 +726,13 @@ const lockedCard=u=>u?.unlockRound>round
 const canPlay=(p,u)=>p.b.length<7&&!lockedCard(u)
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
 const fish=p=>p.reserve.filter(u=>nativeType(u,3))
-const spread=p=>[0,1,2,3].filter(t=>allies(p,t).length).length
+const spread=p=>tribeIds.filter(t=>allies(p,t).length).length
 function sample(arr,n){
  const a=arr.slice(),r=[]
  while(a.length&&r.length<n)r.push(a.splice(Math.floor(R()*a.length),1)[0])
  return r
 }
-function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
+function buff(u,a,h=a){if(u){u.a+=a;u.h+=h;if(a>0||h>0)robotGrowth(u)}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 const pendingSignals=new WeakMap()
 function signal(p,u,label,meal){
@@ -717,11 +743,12 @@ function signal(p,u,label,meal){
 const hasCry=u=>u.skills.some(id=>cryIds.has(id))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,sun:0,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,sun:0,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
+ watchGrowth(p)
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
@@ -729,7 +756,7 @@ function newTurn(p){
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
- p.bonus=p.invest;p.invest=[0,0,0,0]
+ p.bonus=p.invest;p.invest=[0,0,0,0,0,0]
  if(p.hero===2)p.charges+=p.l
  if(p.hero===8&&round===3){
   p.wakeLeft=2
@@ -753,8 +780,8 @@ function sunlight(p,u,owned=true){
 function imprint(p,u,owned=true){
  sunlight(p,u,owned)
  if(p.hero!==0||u.core)return u
- const levels=u.levels??=[0,0,0,0]
- for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
+ const levels=u.levels??=[0,0,0,0,0,0]
+ for(const t of tribeIds)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
   const n=runeBonus(p.steps[t])
   if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
  }
@@ -762,7 +789,7 @@ function imprint(p,u,owned=true){
 }
 function tribePlay(p,u){
  if(p.hero!==0)return
- for(let i=0;i<4;i++)if(nativeType(u,i)||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
+ for(const i of tribeIds)if(nativeType(u,i)||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
  for(let x of [...p.b,...p.reserve])imprint(p,x)
  for(let x of p.shop)imprint(p,x,false)
 }
@@ -787,7 +814,7 @@ function stock(p,keep=false,opening=false){
  const kept=p.shop.length
  while(p.shop.length<count(p))p.shop.push(newOffer(p))
  if(opening&&p.hero===5){
-  const invested=[0,1,2,3].filter(t=>p.bonus[t])
+  const invested=tribeIds.filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=kept<p.shop.length?kept:-1
    const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
@@ -797,7 +824,7 @@ function stock(p,keep=false,opening=false){
    else p.shop[i]=v
   }
  }
- for(let u of p.shop)for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
+ for(let u of p.shop)for(const t of tribeIds)if(nativeType(u,t))buff(u,p.bonus[t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
 }
@@ -809,7 +836,7 @@ function spend(p,n){
  p.g-=n;p.spent+=n
 }
 function markTribe(p,t){
- if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
+ if(p.hero!==4||!Number.isInteger(t)||!tribeIds.includes(t))return false
  if(p.mark==null){
   if(p.g<1)return false
   spend(p,1)
@@ -862,7 +889,7 @@ function up(p){
  }
  // Expand only the new slot. Keep purchases in the rewind snapshot.
  const u=newOffer(p)
- for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
+ for(const t of tribeIds)if(nativeType(u,t))buff(u,p.bonus[t])
  p.shop.push(u)
  if(p.fullRound===round){
   all(p.full.filter(v=>nativeType(v,0)),p.heat-p.fullHeat)
@@ -884,7 +911,7 @@ function sell(p,i){
  if(!storm)p.g++
  if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
+ if(p.hero===5)for(const t of tribeIds)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
  if(e){
   p.trades++
   if(storm){
@@ -1049,6 +1076,7 @@ function gild(p,u,t,place){
   }
   // A plain giant can still carry the discovery earned by three small stitchers.
   if(u.id===27)u.extraDiscoveries=[...t,u].filter(v=>v.tripleReward).length
+  mergeRobots(u,t)
   u.z=2;u.tripleReward=true
   if(u.id===55){
    u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
@@ -1092,6 +1120,7 @@ function mergeOwned(p){
    return mergeOwned(p)
   }
   gild(p,u,pair,inHand?'已入手':'已上阵')
+  if(u.t===5&&u.l===5)cycleRobot(p,u,p.b.concat(inHand?[]:[u]),buff,s=>say(p,s))
   if(!inHand&&u.id===27){
    queueTriple(p,1+(u.extraDiscoveries||0))
    u.tripleReward=false;u.extraDiscoveries=0
@@ -1099,13 +1128,14 @@ function mergeOwned(p){
   delete u.slot
   if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
+  watchGrowth(p)
   if(p===m)sel=null
  }
 }
 function add(p,u,played=true,slot){
  arrange(p.b)
  delete u.handSlot
- u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b)
+ u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b);watchGrowth(p)
  if(u.id===9)for(const w of [...p.b,...p.reserve])sunlight(p,w)
  else sunlight(p,u)
  if(!played)mergeOwned(p)
@@ -1170,7 +1200,7 @@ function buy(p,u){
  }
 
  say(p,names[u.id]+' · 已入手')
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
+ if(p.hero===5)for(const t of tribeIds)if(nativeType(u,t))p.invested+=p.bonus[t]
  give(p,u);snowDiscover(p)
  if(advance(p,610))questCards(p,610)
  return true
@@ -1437,12 +1467,13 @@ function neutralTurn(p){
  p.due=later
 }
 function neutralPool(p,v,tier){
- const types=[0,1,2,3].filter(t=>matches(p,v,t))
+ const types=tribeIds.filter(t=>matches(p,v,t))
  const t=types.length?pick(types):4
  return tierPool(tier).filter(d=>nativeType(d,t))
 }
 function neutralDiscover(p,source,pool,put){
  const cards=sample(pool,3).map(d=>unit(d.id))
+ if(source===110)for(const v of cards)v.task=Math.ceil(robotGoal(v)/2)
  if(source===77)for(const v of cards)v.unlockRound=round+2
  if(!cards.length||handFull(p)){say(p,'无法发现，手牌已满或没有可选随从。');return}
  if(cpu(p)){put(sortBy(cards,v=>value(p,v))[0]);return}
@@ -1519,6 +1550,324 @@ function neutralCry(p,u,id,b,put,grow){
   for(const w of linkedTargets(b,[left,right]))grow(w,8)
   break
  }
+}
+
+;
+// Card IDs 93–110 are stable save/catalog identifiers. Only native tasks advance.
+const workKeys=['design','revise','execute']
+Object.assign(keys,{design:'构思',revise:'修正',execute:'执行'})
+const robotGoals=[3,2,3,5,5,8,4,1,12,5,15,6,3,20,12,10,15,2]
+const robotGoal=u=>robotGoals[u.id-93]
+const machine=u=>nativeType(u,5)
+const original=u=>u.src||u
+const skillRank=(u,id)=>has(u,id)?(u.id===id?u.z:u.ranks?.[id]||1):0
+const robotReady=u=>u.t===5&&u.l<5&&u.task>=robotGoal(u)
+const inheritance=['身材','关键词','技能']
+function initRobot(u){
+ u.task=0
+ const mask=[1,4,2,4,0,1,2,1,4,3,2,4,0,5,3,6,4,7][u.id-93]
+ workKeys.forEach((k,i)=>{if(mask&(1<<i))u[k]=true})
+}
+function robotText(u,id){
+ const text=defs[id][skillRank(u,id)===2?'gold':'normal']
+ const effect=text.replace(/^[构思修正执行、]+。/,'')
+ if(id!==u.id)return (skillRank(u,id)===2?'金色 · ':'')+effect.split(' ')[0]
+ const tags=workKeys.filter(k=>u[k]).map(k=>keys[k])
+ return (tags.length?tags.join('、')+'。':'')+effect
+}
+function mergeRobots(u,pair){
+ const trio=[u,...pair]
+ if(!trio.some(w=>w.skills.some(i=>i>=93)))return
+ const ranks={}
+ for(const v of trio)for(const id of v.skills)if(id!==u.id)
+  ranks[id]=Math.max(ranks[id]||0,skillRank(v,id))
+ u.ranks=ranks
+ if(u.t===5)u.task=trio.reduce((n,v)=>n+v.task,0)
+ u.boost=trio.reduce((n,v)=>n+(v.boost||0),0)
+ u.projects=trio.flatMap(v=>v.projects||[])
+}
+const growthListeners=new WeakMap()
+function robotGrowth(v){growthListeners.get(v)?.(v)}
+function watchGrowth(p){
+ for(const v of p.b)growthListeners.set(v,x=>{
+  if(!p.b.includes(x))return
+  for(const w of p.b)if(w.id===101||w.id===106||w===x&&w.id===97)taskStep(w)
+ })
+}
+function taskStep(u){
+ const v=original(u)
+ if(v.l<5)v.task=Math.min(robotGoal(v),v.task+1)
+ else v.task++
+}
+function robotReward(p,id,n=1){
+ const pool=defs.filter(d=>d.t===5&&(id===110||d.l===5)).map(d=>d.id)
+ repeat(n,()=>p.payouts.push({key:id,pool}))
+}
+function cycleRobot(p,u,board,gain,log){
+ const v=original(u)
+ if(v.t!==5||v.l!==5)return
+ while(v.task>=robotGoal(v)){
+  v.task-=robotGoal(v)
+  const bots=board.filter(machine)
+  if(v.id===107)for(const w of bots)gain(w,3)
+  if(v.id===108){
+   const w=pick(bots.filter(w=>workKeys.some(k=>!w[k])))
+   if(w)setKey(w,pick(workKeys.filter(k=>!w[k])))
+   else for(const w of bots)gain(w,5)
+  }
+  if(v.id===109)v.boost=(v.boost||0)+1
+  if(v.id===110)robotReward(p,110)
+  log(names[v.id]+' · 循环奖励达成')
+ }
+}
+function promotionCount(p,u){
+ return Math.min(3,1+p.b.reduce((n,v)=>n+(v===u?0:skillRank(v,110)),0))
+}
+function promotionChoices(u){
+ return sample(defs.filter(d=>d.t===5&&d.l===u.l+1),3).map(d=>unit(d.id))
+}
+function promoteRobot(p,u,v,keep){
+ if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
+    keep.length>promotionCount(p,u)||keep.some(k=>!inheritance.includes(k)))return false
+ const others=p.b.filter(w=>w!==u)
+ const fraction=Number(keep.includes('身材'))+others.reduce((n,w)=>n+skillRank(w,105)/2,0)
+ for(const k of ['a','h'])v[k]+=Math.ceil(u[k]*fraction)
+ if(keep.includes('身材')){v.levels=u.levels;v.sun=u.sun}
+ if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
+ if(keep.includes('技能')){
+  v.ranks={}
+  for(const i of u.skills)if(i!==v.id){
+   v.skills.push(i);v.ranks[i]=skillRank(u,i)
+  }
+  v.projects=u.projects
+  v.used=u.used.slice()
+ }
+ v.slot=u.slot
+ p.b[p.b.indexOf(u)]=acquire(p,v)
+ watchGrowth(p)
+ imprint(p,v)
+ if(prize(p,612))buff(v,4)
+ for(const w of others)if(w.id===105||w.id===110){
+  taskStep(w)
+  cycleRobot(p,w,p.b,buff,s=>say(p,s))
+ }
+ mergeOwned(p);deliver(p)
+ return true
+}
+function promoteAI(p){
+ for(const u of p.b.slice().filter(robotReady)){
+  const v=sortBy(promotionChoices(u),w=>value(p,w))[0]
+  const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
+  promoteRobot(p,u,v,sortBy(inheritance,k=>weights[k]).slice(0,promotionCount(p,u)))
+ }
+}
+
+// All six tiers use the same event vocabulary. A higher effect grade never
+// changes the creation tier or resets accumulated progress.
+const blueprints=[
+ ['attack','攻击','随机友军本场攻血',2],
+ ['hurt','承伤','全体友军本场攻血',1],
+ ['team','协作','随机机器人永久攻血',1],
+ ['death','阵亡','随机友军永久攻血',1],
+ ['growth','成长','随机两名友军本场攻血',2],
+ ['work','工作','全体机器人本场攻血',1],
+ ['attack','攻击','随机友军本场攻击',2,true],
+ ['enter','登场','全体友军本场攻击',2],
+ ['team','协作','名友军获得本场圣盾',0]
+]
+const projects=[
+ ['kill',20,'击杀','全队永久获得随机关键词'],
+ ['death',30,'阵亡','全队永久+10/+10'],
+ ['team',40,'协作','发现五星机器人']
+]
+function projectLabel(x){
+ const [,goal,label,reward]=projects[x.kind]
+ return label+' '+x.done+'/'+goal+' · '+reward
+}
+function blueprintLabel(x){
+ const [,event,effect,multi,loop]=blueprints[x.kind]
+ if(!multi)return x.level+'级 '+event+' '+x.done+'/'+x.need+' → '+Math.ceil(x.power/2)+effect
+ return x.level+'级 '+(loop?'每':'')+event+' '+x.done+'/'+x.need+' → '+effect+' +'+multi*x.power+(x.save?'（永久）':'')
+}
+function factory(p,live,grow,cooperate,log,flash){
+ let holder=null,items=[],running=false
+ const events=[]
+ const bots=()=>live().filter(machine)
+ const workers=id=>live().filter(w=>has(w,id))
+ function tick(u){
+  taskStep(u)
+  cycleRobot(p,u,live(),grow,log)
+ }
+ function credit(id){for(const w of live())if(w.id===id)tick(w)}
+ function finishProject(w,x){
+  const src=original(w)
+  src.projects.splice(src.projects.indexOf(x),1)
+  const n=skillRank(w,100)||1
+  if(x.kind===0)for(const v of live())drum(v,n,k=>setKey(v,k))
+  if(x.kind===1)for(const v of live())grow(v,10*n)
+  if(x.kind===2)robotReward(p,100,n)
+  if(w.id===100)tick(w)
+  log('长期计划完成 · '+projects[x.kind][3])
+ }
+ function payout(x){
+  const [, , ,multi]=blueprints[x.kind],n=multi*x.power
+  if(!multi){
+   for(const v of sample(live().filter(v=>!v.shield),Math.ceil(x.power/2)))v.shield=true
+   return
+  }
+  const targets=[1,7].includes(x.kind)?live():x.kind===5?bots():
+    sample(x.kind===2?bots():live(),x.kind===4?2:1)
+  for(const w of targets)(x.save||[2,3].includes(x.kind)?grow:buff)(w,n,x.kind>=6?0:n)
+ }
+ function settle(x){
+  let completed=false
+  while(items.includes(x)&&x.done>=x.need){
+   completed=true
+   const loop=blueprints[x.kind][4]
+   log('兑现 · '+blueprintLabel(x)+(x.extra?' ×'+(1+x.extra):''))
+   if(loop)x.done-=x.need
+   else items.splice(items.indexOf(x),1)
+   repeat(1+x.extra,()=>payout(x));x.extra=0
+   const owner=x.owner,n=skillRank(owner,93)
+   if(n){
+    if(live().includes(owner))grow(owner,n)
+    else buff(original(owner),n)
+   }
+   credit(98);credit(109)
+   if(advance(p,611))grow(pick(bots()),3)
+   if(x.level>=4)credit(102)
+   for(const w of workers(101))grow(pick(bots()),skillRank(w,101))
+  }
+  return completed
+ }
+ // Snapshot eligible entries on emission. Nested rewards are drained in FIFO
+ // order; repeating entries listen only to attacks, never to their own buffs.
+ function event(type){
+  events.push({type,list:items.filter(x=>blueprints[x.kind][0]===type)})
+  if(running)return
+  running=true
+  while(events.length){
+   const e=events.shift()
+   if(e.type==='team')credit(96)
+   for(const w of workers(100))for(const x of [...(original(w).projects||[])]){
+    const [key,goal]=projects[x.kind]
+    if(e.type===key&&++x.done>=goal)finishProject(w,x)
+   }
+   for(const x of e.list)if(items.includes(x)){x.done++;settle(x)}
+  }
+  running=false
+ }
+ function observe(w){
+  growthListeners.set(w,()=>{credit(101);event('growth')})
+  growthListeners.set(original(w),()=>{
+   if(w.id===97)tick(w)
+   credit(106)
+   if(!live().includes(w)){credit(101);event('growth')}
+  })
+ }
+ function proposed(w){
+  if(w.id===93)tick(w)
+  credit(107)
+ }
+ function append(w,level){
+  if(items.length>=30){log('计划已满 · 上限30条');return}
+  const kind=Math.floor(R()*(level>=3?blueprints.length:blueprints.length-1))
+  const save=!!blueprints[kind][3]&&![2,3].includes(kind)&&(w.saved||0)<skillRank(w,106)*2
+  if(save)w.saved=(w.saved||0)+1
+  const x={kind,level,owner:w,save,done:0,need:Math.ceil(level/2),power:level,extra:0}
+  items.push(x);proposed(w)
+  log(cardName(w)+' 提出 · '+blueprintLabel(x))
+ }
+ function design(w){
+  if(!w.design){
+   if(!items.length)append(w,1)
+   return
+  }
+  const src=original(w)
+  const level=Math.min(6,w.l+(skillRank(w,102)||Number(R()<.25)))
+  if(has(w,100)){
+   src.projects??=[]
+   if(src.projects.length)return
+   const x={kind:Math.floor(R()*projects.length),done:0}
+   src.projects.push(x);proposed(w);log('长期计划 · '+projectLabel(x))
+  }else append(w,level)
+  repeat(skillRank(w,98),()=>append(w,Math.max(1,level-1)))
+  for(const v of workers(107))if(v!==w)repeat(skillRank(v,107),()=>append(v,level))
+  flash(w,'构思');event('work')
+ }
+ function revise(w){
+  const parallel=skillRank(w,103)
+  const todo=parallel?items.slice():sample(items,1)
+  if(!todo.length)return
+  flash(w,'修正')
+  while(todo.length){
+   const x=todo.shift()
+   if(!items.includes(x))continue
+   const old=x.need
+   x.need=Math.max(1,old-(parallel||1))
+   x.power+=skillRank(w,95)
+   if(!x.doubled&&has(w,108)){x.extra=skillRank(w,108);x.doubled=true}
+   if(w.id===99&&old>1&&x.need===1)tick(w)
+   if(w.id===95||w.id===103)tick(w)
+   credit(108)
+   log(cardName(w)+' 修正 · '+blueprintLabel(x))
+   if(settle(x)&&has(w,99))todo.push(...sample(items.filter(y=>y!==x&&!todo.includes(y)),skillRank(w,99)))
+  }
+  event('work')
+ }
+ function execute(w){
+  const n=1+Number(!!firstPrize(p,911,3))+2*skillRank(w,109)+(original(w).boost||0)
+  flash(w,'执行');log(cardName(w)+' 执行 +'+n)
+  if(w.id===94||w.id===104)tick(w)
+  if(has(w,94)){
+   if(live().includes(w))grow(w,skillRank(w,94),0)
+   else buff(original(w),skillRank(w,94),0)
+  }
+  for(const x of items.slice())if(items.includes(x)){x.done+=n;settle(x)}
+  event('work')
+ }
+ function pass(w,lost=false){
+  if(holder!==w)return
+  holder=bots().find(v=>v.slot>w.slot)
+  if(!holder){
+   log((lost?'计划破产':'计划销毁')+' · 剩余 '+items.length+' 条')
+   items=[];return
+  }
+  log('协作传递 · '+cardName(w)+' → '+cardName(holder)+' · '+items.length+' 条')
+  if(firstPrize(p,912,3))grow(holder,4)
+  const n=skillRank(w,96)
+  if(n)grow(holder,n,2*n)
+  cooperate(w,holder)
+  repeat(skillRank(holder,104),()=>execute(holder))
+ }
+ function begin(w){
+  if(!machine(w))return
+  if(holder&&holder!==w&&holder.slot>w.slot)return
+  holder=w
+  design(w)
+  if(w.revise)revise(w)
+ }
+ function end(w){
+  if(holder!==w)return
+  if(w.execute)execute(w)
+  pass(w)
+ }
+ function leave(w,dead){
+  if(dead){
+   event('death')
+   if(machine(w))for(const v of workers(97)){
+    const n=skillRank(v,97)/4
+    grow(v,Math.ceil(defs[w.id].a*n),Math.ceil(defs[w.id].h*n))
+   }
+   if(has(w,109))execute(w)
+  }
+  pass(w,true)
+ }
+ function snapshot(w){
+  return holder===w?'持有计划 · '+(items.map(blueprintLabel).join(' ｜ ')||'空计划'):''
+ }
+ live().forEach(observe)
+ return {begin,end,event,leave,observe,snapshot}
 }
 
 ;
@@ -1602,6 +1951,8 @@ function duel(p,q,ghost=false){
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
+ const factories=seats.map((p,s)=>[...teams[s],...hands[s]].some(machine)?
+  factory(p,()=>live(s),grow,(u,v)=>cooperate(s,u,v),msg=>note(s,msg),flash):null)
  // Stolen cards count as hand arrivals but cannot join this fight.
  const stolen=[[],[]]
  function handFrame(s){
@@ -1709,6 +2060,8 @@ function duel(p,q,ghost=false){
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
+  factories[s]?.observe(u)
+  factories[s]?.event("enter")
   stitch(s,u)
   flash(u,back?'回归':'登场')
   note(s,name(u)+(back?' 回归':' 登场'))
@@ -1737,7 +2090,7 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0){leavePart(u);teams[s].splice(i,1)}
+  if(i>=0){factories[s]?.leave(u,u.h<=0);leavePart(u);teams[s].splice(i,1)}
   return i
  }
  function play(s,u,preferred=u.slot){
@@ -1763,6 +2116,7 @@ function duel(p,q,ghost=false){
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
   flash(kind===64?v:u,'换位')
+  factories[s]?.leave(u,false)
   leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
@@ -1805,6 +2159,7 @@ function duel(p,q,ghost=false){
   }))
  }
  function die(s,u,frame){
+  factories[1-s]?.event("kill")
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
   if(a.hero===4&&a.mark!=null&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
@@ -1852,6 +2207,7 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
+  factories[s]?.event("team")
   for(const k of [605,905])if(advance(seats[s],k)){
    const n=k===605?3:4
    for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
@@ -1944,6 +2300,7 @@ function duel(p,q,ghost=false){
    note(s,name(w)+' 应援 · '+name(u)+' 本场攻击 +'+bonus)
    cooperate(s,w,u)
   }
+  factories[s]?.event("attack")
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
@@ -2008,6 +2365,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' · 冻结'+name(v))
   }
   for(let [w,y,side] of hurt){
+   factories[side]?.event("hurt")
    if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
    if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
@@ -2021,7 +2379,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+(killedTarget?' 击杀目标':' 攻击后')+' · 永久 +'+2*gain+'/+'+gain)
   }
   if(record){
-   const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
+   const f=teams.map((t,k)=>t.map(x=>({...x,h:Math.max(0,x.h),task:x.src.task,plan:factories[k]?.snapshot(x),projects:x.src.projects?.map(y=>({...y}))})))
    f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
@@ -2064,12 +2422,20 @@ function duel(p,q,ghost=false){
   const twice=u.wind&&!u.frozen
   // Delay only the wolf's own freeze until its windfury sequence ends.
   const pending=twice&&has(u,38)?new Set():null
+  const firstFrame=frames.length
+  factories[turn]?.begin(u)
   attack(turn,u,true,'',pending)
   resolveCharges()
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending,true)
   if(pending?.size){
    for(const helper of pending)freezeUnit(turn,helper)
    resolveFreezes()
+  }
+  factories[turn]?.end(u)
+  if(record&&factories[turn]&&frames.length>firstFrame){
+   frames.at(-1).notes.push(...notes);notes=[]
+   frames.at(-1).signals.push(...signals);signals=[]
+   frames.at(-1).progress={...p.progress}
   }
   turn=1-turn
  }
@@ -2084,6 +2450,8 @@ function duel(p,q,ghost=false){
  }):null
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
+  for(const v of [...seat.b,...seat.reserve])growthListeners.delete(v)
+  watchGrowth(seat)
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
    const choice=sortBy(options,v=>value(seat,v))[0]
@@ -2129,6 +2497,7 @@ function planValue(p,u){
   if(u.id===14||u.id===11||u.id===8)n+=10
   if(u.id===16)n+=Math.min(35,(p.market+p.heat)*allies(p,0).length)
  }
+ if(p.focus===5&&u.t===5)n+=u.l*2+(u.task||0)+u.skills.length*3
  if(p.focus===2&&has(u,52))n+=u.a
  if(fishPlan(p)&&nativeType(u,3)){
   if(engine(u))n+=u.id===71?40:u.id===68?35:u.id===65?23:8
@@ -2154,7 +2523,7 @@ function wakeValue(p,u){
  const base=value(p,u)
  if(difficulty===1)return base
  // The first two discoveries must survive without an established board.
- const pair=p.reserve.some(v=>v.t===u.t&&u.t<4)
+ const pair=p.reserve.some(v=>v.t===u.t&&tribeIds.includes(u.t))
  const growth=({6:9,7:8,41:17,43:7,59:8,80:4})[u.id]||0
  return base+growth+(pair?5:0)-(u.fragile?12:0)
 }
@@ -2208,22 +2577,23 @@ function useSkills(p){
 }
 function bot(p){
  if(p.hero===8&&round<3)return
+ promoteAI(p)
  const expert=difficulty===2
  const smart=()=>expert||R()>(difficulty===1?.5:.12)
  if(difficulty!==1&&p.hero===8&&round===3){
   // Build around the wake-up discoveries before evaluating the first shop.
-  const anchor=sortBy(p.reserve.filter(v=>v.t<4),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
+  const anchor=sortBy(p.reserve.filter(v=>tribeIds.includes(v.t)),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
   if(anchor)p.focus=anchor.t
  }
  if(expert&&!p.pure&&p.hero!==6){
-  const options=[0,1,2,3].map(t=>{
+  const options=tribeIds.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
    return {t,n:committed+offers*.6+(p.focus===t?10:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
- if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>v.t<4))?.t??0
+ if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>tribeIds.includes(v.t)))?.t??0
  if(shouldBank(p)&&rest(p))return
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
@@ -2361,6 +2731,8 @@ function bot(p){
    p.b=[left,lion,right,...others.filter(v=>v!==left&&v!==right)]
   }
  }
+ promoteAI(p)
+ if(p.focus===5)p.b=sortBy(p.b,u=>u.design?3:u.revise?2:u.execute?0:1)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))
@@ -2944,8 +3316,97 @@ const tavernPortrait = (() => {
     if(id===71)crown(10,grape,sky)
    }
   }
+  function duskStar(){
+   // Pearl faceplate, articulated side locks and a dark titanium underframe.
+   const metal=pal('221942 454176 706bb4 b6bcfa f4f8ff')
+   for(const s of sides){
+    const x=22+s*13
+    ball(x,20,6,14,metal)
+    poly(metal[3],x,11,x+6*s,25,x+7*s,32,x+2*s,29)
+    rect(x-1,20,2,7,sky[3])
+   }
+   ball(22,34,16,9,coal)
+   mirror(metal[3],1,41,4,28,15,26,19,35,12,41)
+   rect(18,18,8,10,ink);rect(19,21,6,3,sky[2])
+   oval(22,13,13,12,metal[1])
+   oval(22,12,12,11,metal[3])
+   oval(22,14,10,10,'#e2d9f5')
+   oval(22,15,9,8,'#fff2eb')
+   for(const s of sides){
+    const x=22+s*5
+    rect(x-2,13,5,2,ink);rect(x+s*3,12,2,2,ink)
+    rect(x-1,14,3,3,sky[1]);rect(x,15,2,2,sky[3]);rect(x,14,1,1,white)
+    rect(x-1,18,4,1,'#faafbd')
+    ball(22+s*12,15,3,5,coal);rect(21+s*12,13,3,5,mint[3])
+   }
+   rect(21,20,3,1,rose[1])
+   mirror(metal[2],0,2,9,4,12,7,10,15,6,9,1,8,0,11)
+   mirror(metal[4],0,2,7,3,10,6,11,12,6,7,1,6,0,10)
+   mirror(gold[3],9,10,17,2,15,10,12,12)
+   gem(22,6,sky,3)
+   // Reuse the actual 百兽之王 pixel drawing at half size in her arms.
+   const back=g.getImageData(0,0,N,N)
+   g.clearRect(0,0,N,N);wild('百兽之王')
+   const cat=document.createElement('canvas')
+   cat.width=cat.height=N
+   cat.getContext('2d').drawImage(c,0,0)
+   g.putImageData(back,0,0)
+   g.imageSmoothingEnabled=false
+   g.drawImage(cat,11,21,22,22)
+   for(const s of sides){
+    ball(22+s*15,31,5,6,metal)
+    gem(22+s*16,31,mint,2)
+    ball(22+s*12,37,5,4,coal)
+    for(let j=0;j<3;j++){
+     const x=22+s*(12-j)
+     rect(x-3,34+j*2,7,2,metal[1]);rect(x-2,34+j*2,5,1,metal[4])
+    }
+   }
+  }
+  function robot(i){
+   if(i===17)return duskStar()
+   const p=[mint,bone,sky,fire,moss,grape,gold,coal,mint,sky,grape,fire,rose,snow,sky,rose,gold][i]
+   const accent=[gold,sky,mint,gold,fire,mint,rose,fire,gold,mint,sky,gold,snow,sky,gold,mint,fire][i]
+   const y=i===7?24:20
+   const w=[11,10,14,10,13,15,10,11,14,12,15,12,10,13,14,10,15][i]
+   if(i>=14)mirror(accent[2],8,21,20,9,18,22,21,20,16,32,7,35)
+   ball(22,34,13,8,coal)
+   for(const s of sides){
+    ball(22+s*13,34,i===16?7:5,6,p)
+    ball(22+s*w,y,4,6,coal);rect(21+s*w,y-3,3,6,accent[3])
+   }
+   if([0,1,3,5,7,11].includes(i))for(const s of i===5?sides:[1]){
+    const x=22+s*6
+    rect(x-1,5,3,10,coal[2]);ball(x,i===7?10:5,3,3,accent)
+   }
+   if(i===3||i===11)mirror(p[3],8,23,20,12,17,21,21,20,13,26)
+   if(i%3===0)ball(22,y,w,12,p)
+   else{
+    rect(22-w,y-10,w*2+1,21,p[0]);rect(23-w,y-9,w*2-1,18,p[2])
+    rect(24-w,y-9,w*2-3,3,p[3]);rect(25-w,y-9,6,2,p[4])
+   }
+   rect(24-w,y-4,2*w-3,10,ink)
+   if([1,4,6,8,14].includes(i)){
+    ball(22,y,6,6,coal);gem(22,y,accent,4)
+   }else if(i===10){
+    for(const x of [14,22,30])gem(x,y,accent,3)
+   }else for(const s of sides){
+    const x=22+s*5
+    if(i===7&&s===1){rect(x-2,y-1,5,1,fire[2]);continue}
+    rect(x-2,y-2,4,6,accent[3]);rect(x-2,y-2,3,2,white)
+    if(i===16||i===11)poly(ink,x-3*s,y+1,x+4*s,y-3,x-3*s,y-4)
+   }
+   for(let x=18;x<=26;x+=4)rect(x,y+7,2,2,coal[1])
+   if(i===2||i===8){ball(32,27,6,6,gold);ball(32,27,4,4,sky);rect(35,31,3,8,wood[2])}
+   if(i===4)mirror(bone[2],16,38,20,29,18,24,14,31,12,29,12,35)
+   if(i===9||i===12){rect(9,8,27,5,p[1]);rect(13,4,19,6,p[3]);gem(22,9,gold,3)}
+   if(i===13)for(const s of sides)for(let j=0;j<3;j++)rect(20+s*14,12+5*j,5,3,mint[3])
+   if(i>=14)crown(10,gold,accent)
+   gem(22,36,accent,4)
+  }
   if(evolved){
    fish(1);crown(10,gold,sky);ball(32,30,9,10,gold);gem(32,30,sky,5)
+  }else if(!isHero&&id>=93){robot(id-93)
   }else if(!isHero&&id>=91){
    fish(id===91?10:3)
    if(id===91){horns(grape);gem(22,12,mint,4)}
@@ -2990,6 +3451,10 @@ function heroArt(i){return tavernPortrait(i%9,true)}
 ;
 // Live flags represent consumable effects. Skill IDs avoid flagging a card that grants a keyword to someone else.
 const sigils={
+ design:['构思','#ffda74','M8 16C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 16ZM8 19H16M10 22H14'],
+ revise:['修正','#72ffe2','M4 16L16 4L20 8L8 20L3 21ZM13 7L17 11'],
+ execute:['执行','#9bd5ff','M4 4L12 12L4 20M12 4L20 12L12 20'],
+
  shield:['圣盾','#ffda63','M12 3 20 6V11Q20 17 12 21Q4 17 4 11V6ZM12 7V16M8 11H16'],
  guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
  wind:['风怒','#70fff2','M3 9H14C21 9 17 1 13 5M3 13H18C23 13 22 7 20 7M6 17H13C18 17 15 23 12 20'],
@@ -3167,9 +3632,9 @@ function choose(){
 }
 function renderLobby(){
  app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
- <div class=lobby><section><div><small class=over>暮星酒馆　/　四族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
+ <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
  <div class=level><small>7 名 AI</small>${levels.map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};renderLobby()">${s}</button>`).join('')}</div></section>
- <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['四族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
+ <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['五族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
  <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · ${defs.length} 张</button></small></section></div>`
 }
 function help(){
@@ -3240,11 +3705,11 @@ function heroBar(){
  const p=m,h=p.hero,u=p.b[sel],lock=p.used
  const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
  const extra=[
- tribes.slice(0,4).map((name,t)=>`<span style="color:${accents[t]}">${name} ${p.steps[t]%3}/3　+${runeBonus(p.steps[t])}</span>`).join(''),
+ tribeIds.map(t=>`<span style="color:${accents[t]}">${tribes[t]} ${p.steps[t]%3}/3　+${runeBonus(p.steps[t])}</span>`).join(''),
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
+ tribeIds.map(i=>btn((p.mark===i?'✓ ':'')+tribes[i]+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
@@ -3278,9 +3743,9 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
+ const badge=(u.plan?"计划":!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?' · '+u.task+'/'+robotGoal(u):' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -3355,7 +3820,7 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=line>${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  ${u?cardDetails(u):''}
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer>
@@ -3461,7 +3926,7 @@ function prizeBody(k){
  const track=tracks[k]
  const goal=track?.[2]&&round<=9?'<p>第9轮选奖前累计'+track[0]+track[1]*track[3]+'次，保底出现「'+prizeInfo(track[2])[0]+'」。</p>':''
  const extra=k===904?'<p>利爪30%得攻击，血肉30%得生命，脏器30%各得一半（向上取整）。兽骨6%得+2/+2和随机防御关键词，兽魂4%得风怒。</p>':k===604?'<p>'+preyTable.slice(1).map(([n,a,h])=>n+' '+a+'/'+h).join(' · ')+'</p>':''
- const kind=[601,605,607,610,905].includes(k)?'循环任务':k===608?'任务':'被动'
+ const kind=[601,605,607,610,611,905].includes(k)?'循环任务':k===608?'任务':'被动'
  return `<small style="color:${accents[i]||'#ffd781'}">✦ T${Math.floor(k/100)} · ${i===4?'通用':tribes[i]} · ${kind}${round===9&&guaranteed(m)===k?' · ★ 进阶':''}</small><h3>${name}</h3><p>${desc}</p>${goal}${extra}`
 }
 function showPrize(k){popup(prizeBody(k))}
@@ -3495,8 +3960,55 @@ function resolveTarget(i,mode){
  sel=null;draw()
 }
 
+function robotAction(u){
+ const label=u.l===5?'循环':'晋升'
+ return '<button onclick="robotGuide()">计划手册</button><span>'+label+'任务 '+u.task+'/'+robotGoal(u)+'</span>'+
+  (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
+}
+function robotGuide(){
+ popup('<h2>计划手册</h2><p>'+gloss.计划+'</p>'+keywordRows(['构思','修正','执行','协作','晋升','循环'])+
+  '<h3>公共条目 · 1 至 6 级</h3><p>每两级要求增加一次，1–2 级需 1 次，3–4 级需 2 次，5–6 级需 3 次。仅记录提出后的友方事件。工作指构思、修正或执行。</p>'+
+  blueprints.map(([,label,effect,n,loop])=>'<div class=meaning><b>'+label+(loop?' · 重复':'')+'</b>'+(n?effect+' +'+n+' × 效果等级':'3级起 · 每两级为一名友军加圣盾，向上取整')+'</div>').join('')+
+  '<h3>固执的残次品</h3>'+projects.map(([,n,label,effect])=>'<p>'+label+' '+n+' 次 · '+effect+'</p>').join(''),false,true)
+}
+function offerPromotion(){
+ const u=m.b[sel]
+ if(busy||!u||!robotReady(u))return
+ const choices=promotionChoices(u),limit=promotionCount(m,u)
+ window.pickUpgrade=j=>{
+  const v=choices[j]
+  const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.map(i=>(skillRank(u,i)===2?'金色':'')+names[i]).join('、')]
+  const selected=[]
+  function render(){
+   window.toggleUpgrade=i=>{
+    if(selected.includes(i))selected.splice(selected.indexOf(i),1)
+    else if(selected.length<limit)selected.push(i)
+    render()
+   }
+   window.confirmUpgrade=()=>{
+    if(busy||!selected.length||!promoteRobot(m,u,v,selected.map(i=>inheritance[i])))return
+    sel=m.b.includes(v)?m.b.indexOf(v):null
+    info.close();draw()
+   }
+   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。未选择的培养成果将丢失。</p>'+
+    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
+    '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
+  }
+  render()
+ }
+ window.showUpgrades=()=>popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>选择新机体，再选择继承内容。</p>'+
+  choices.map((v,j)=>'<button class=entry onclick="pickUpgrade('+j+')">'+entry(v)+'</button>').join(''),true)
+ showUpgrades()
+}
+
 ;
-const gloss={"战吼": "从手牌打出时触发。",
+const gloss={
+ "计划":"主动行动开始时，若计划为空，机器人补一条1级条目。行动结束或离场时向右传递，空计划也计协作。无接收者则销毁。",
+ "构思":"即使计划已有条目，仍添加一条。75%同星级，25%高一级，最高6级。",
+ "修正":"行动中随机降低一个未完成条目的要求1点，最低1。达标立即兑现。",
+ "执行":"主动行动结束时推进全部未完成条目1点。自然事件也可直接完成条目。",
+ "晋升":"任务跨回合保留。完成后招募阶段免费发现高一星机器人，原位变身，选择保留身材、关键词或技能。",
+ "循环":"五星任务自动重复结算，余量保留。","战吼": "从手牌打出时触发。",
  "亡语": "战死时触发，先于复生结算。",
  "进击": "主动攻击时触发。",
  "圣盾": "抵挡一次伤害。",
@@ -3516,12 +4028,12 @@ const gloss={"战吼": "从手牌打出时触发。",
  "处决": "消灭友军，触发死亡及脆弱效果。",
  "贴附": "将残骸内容永久赋予目标。",
  "缝合": "成型后共享单体强化和残骸，被攻击时最右存活部件先承伤。谁出击谁承受反击。参与协同时，百兽之王的增益按存活部件数相乘。",
- "协作": "配合友军的技能。只有实际协击、协防、援护、应援或鹦鹉驱使才计协同。",
+ "协作": "配合友军的技能。只有实际协击、协防、援护、应援、鹦鹉驱使或成功传递计划才计协同。",
  "协击": "指定友军攻击后冻结。啸月狼允许协击者先打完风怒。",
  "协防": "冻结指定友军，由其承受本次反击。",
  "援护": "替指定友军承受伤害。",
  "应援": "攻击者本场获得猎隼的攻击力。",
- "协同作战": "协击、实际代为承伤、应援或鹦鹉驱使攻击时触发。",
+ "协同作战": "协击、实际代为承伤、应援、鹦鹉驱使攻击或传递计划时触发。",
  "捕猎": "移除指定酒馆随从，永久获得其攻血。",
  "晶核": "生成时获得当时的酒馆元素增益。单枚贴给元素，三枚发现不高于酒馆星级的元素，继承三枚总攻血。晶核发现时，分流之灵和晶石信使的抽取权重为其他牌的1/3。",
  "熔炼": "转为一枚晶核，攻血减半向上取整。金色熔炼将结果翻倍，再加一次酒馆增益。",
@@ -3562,6 +4074,7 @@ const shopRules=u=>rich(textFor(u))
 const detailsByHero=['同族独立计数，回手重打也计入。','本轮一次，已购商品也会恢复。','使用后保留累计次数。','每轮一次，三选一。','仅首发。复生后再死再计，援军不计。','分族叠加，限下轮。','进度跨轮保留。','一、二星随机同星，最高五星。不触发战吼。','沉睡时不存钱。苏醒后消费过也可储金。','全员无技能。']
 function related(u){
  const found=new Set(textFor(u).match(terms)||[])
+ if(machine(u))found.add('计划')
  for(const k in keys)if(u[k])found.add(keys[k])
  if(u.frozen)found.add('冻结')
  if(has(u,5)||has(u,15))found.add('晶核')
@@ -3574,6 +4087,10 @@ function cardDetails(u){
  const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
  if(u.frozen)flags.push('冻结')
  const progress=[]
+ if(u.t===5)progress.push((u.l===5?'循环任务 ':robotReady(u)?'可晋升 ':'晋升任务 ')+u.task+'/'+robotGoal(u))
+ if(u.boost)progress.push('执行额外 +'+u.boost)
+ if(u.plan)progress.push(u.plan)
+ for(const x of u.projects||[])progress.push(projectLabel(x))
  if(u.id===55&&!u.evolved)progress.push('成长 '+(u.fryGrowth||0)+'/9')
  if(has(u,11)&&m?.b.includes(u))progress.push('元素买卖 '+Math.min(6,m.trades)+'/6')
  if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
@@ -3865,7 +4382,7 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 击　${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}</b><br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}${f.lost.length?'<div class=deathText>阵亡　'+f.lost.join('、')+'</div>':''}<small class="triggers">${f.flat().filter(w=>w.plan).map(w=>cardName(w)+" · "+w.plan+"<br>").join("")}${[...(pos===0?replay.intro:[]),...f.notes].join("　/　")}</small></div>
 ${row(0)}${side(m,0)}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
 <footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一击</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一击</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐击战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · 阵亡 '+x.lost.join('、'):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`

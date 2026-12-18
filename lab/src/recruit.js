@@ -16,13 +16,13 @@ const lockedCard=u=>u?.unlockRound>round
 const canPlay=(p,u)=>p.b.length<7&&!lockedCard(u)
 const strongest=arr=>arr.reduce((a,b)=>!a||b.a>a.a?b:a,null)
 const fish=p=>p.reserve.filter(u=>nativeType(u,3))
-const spread=p=>[0,1,2,3].filter(t=>allies(p,t).length).length
+const spread=p=>tribeIds.filter(t=>allies(p,t).length).length
 function sample(arr,n){
  const a=arr.slice(),r=[]
  while(a.length&&r.length<n)r.push(a.splice(Math.floor(R()*a.length),1)[0])
  return r
 }
-function buff(u,a,h=a){if(u){u.a+=a;u.h+=h}}
+function buff(u,a,h=a){if(u){u.a+=a;u.h+=h;if(a>0||h>0)robotGrowth(u)}}
 function all(arr,a,h=a){for(let u of arr)buff(u,a,h)}
 const pendingSignals=new WeakMap()
 function signal(p,u,label,meal){
@@ -33,11 +33,12 @@ function signal(p,u,label,meal){
 const hasCry=u=>u.skills.some(id=>cryIds.has(id))
 function say(p,s){if(!cpu(p))hint=s}
 function initHero(p,id){
- Object.assign(p,{hero:id,sun:0,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0],bank:0,shop:[],
+ Object.assign(p,{hero:id,sun:0,sacrifices:0,due:[],prompts:[],coreOffers:[],wakeLeft:0,steps:[0,0,0,0,0,0],market:0,charges:0,pot:[],serial:0,triples:[],tripleFx:[],reserve:[],mark:null,invest:[0,0,0,0,0,0],bank:0,shop:[],
   progress:{},payouts:[],huntLog:[],inheritance:0,snowDue:0,bought:0,elementCount:0,free:0,heat:0,focus:-1,credits:[],ledger:[],bones:[],rewards:[],offer:[],proc:{}})
 }
 const wakeChoices=()=>sample(tierPool(3),3).map(d=>unit(d.id))
 function newTurn(p){
+ watchGrowth(p)
  arrange(p.b)
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
@@ -45,7 +46,7 @@ function newTurn(p){
  p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
- p.bonus=p.invest;p.invest=[0,0,0,0]
+ p.bonus=p.invest;p.invest=[0,0,0,0,0,0]
  if(p.hero===2)p.charges+=p.l
  if(p.hero===8&&round===3){
   p.wakeLeft=2
@@ -69,8 +70,8 @@ function sunlight(p,u,owned=true){
 function imprint(p,u,owned=true){
  sunlight(p,u,owned)
  if(p.hero!==0||u.core)return u
- const levels=u.levels??=[0,0,0,0]
- for(let t=0;t<4;t++)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
+ const levels=u.levels??=[0,0,0,0,0,0]
+ for(const t of tribeIds)if(nativeType(u,t)||(t===1&&undead(u))||(owned&&t===0&&isElement(p,u))){
   const n=runeBonus(p.steps[t])
   if(n>levels[t]){buff(u,n-levels[t]);levels[t]=n}
  }
@@ -78,7 +79,7 @@ function imprint(p,u,owned=true){
 }
 function tribePlay(p,u){
  if(p.hero!==0)return
- for(let i=0;i<4;i++)if(nativeType(u,i)||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
+ for(const i of tribeIds)if(nativeType(u,i)||i===1&&undead(u)||i===0&&isElement(p,u))p.steps[i]++
  for(let x of [...p.b,...p.reserve])imprint(p,x)
  for(let x of p.shop)imprint(p,x,false)
 }
@@ -103,7 +104,7 @@ function stock(p,keep=false,opening=false){
  const kept=p.shop.length
  while(p.shop.length<count(p))p.shop.push(newOffer(p))
  if(opening&&p.hero===5){
-  const invested=[0,1,2,3].filter(t=>p.bonus[t])
+  const invested=tribeIds.filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=kept<p.shop.length?kept:-1
    const v=imprint(p,shopUnit(p.l,d=>d.t===t),false)
@@ -113,7 +114,7 @@ function stock(p,keep=false,opening=false){
    else p.shop[i]=v
   }
  }
- for(let u of p.shop)for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
+ for(let u of p.shop)for(const t of tribeIds)if(nativeType(u,t))buff(u,p.bonus[t])
  p.full=structuredClone(p.shop);p.fullHeat=p.heat;p.fullRound=round
  if(keep)say(p,'保留 '+kept+' 只，补入 '+(p.shop.length-kept)+' 只，已自动解冻。')
 }
@@ -125,7 +126,7 @@ function spend(p,n){
  p.g-=n;p.spent+=n
 }
 function markTribe(p,t){
- if(p.hero!==4||!Number.isInteger(t)||t<0||t>3)return false
+ if(p.hero!==4||!Number.isInteger(t)||!tribeIds.includes(t))return false
  if(p.mark==null){
   if(p.g<1)return false
   spend(p,1)
@@ -178,7 +179,7 @@ function up(p){
  }
  // Expand only the new slot. Keep purchases in the rewind snapshot.
  const u=newOffer(p)
- for(let t=0;t<4;t++)if(nativeType(u,t))buff(u,p.bonus[t])
+ for(const t of tribeIds)if(nativeType(u,t))buff(u,p.bonus[t])
  p.shop.push(u)
  if(p.fullRound===round){
   all(p.full.filter(v=>nativeType(v,0)),p.heat-p.fullHeat)
@@ -200,7 +201,7 @@ function sell(p,i){
  if(!storm)p.g++
  if(has(u,2))signal(p,u,'出售')
  if(has(u,2))freeRolls(p,(u.z===2?'金色':'')+'流沙商贩',2*u.z)
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
+ if(p.hero===5)for(const t of tribeIds)if(nativeType(u,t)||t===0&&e||t===1&&undead(u))p.invest[t]+=3
  if(e){
   p.trades++
   if(storm){
@@ -365,6 +366,7 @@ function gild(p,u,t,place){
   }
   // A plain giant can still carry the discovery earned by three small stitchers.
   if(u.id===27)u.extraDiscoveries=[...t,u].filter(v=>v.tripleReward).length
+  mergeRobots(u,t)
   u.z=2;u.tripleReward=true
   if(u.id===55){
    u.fryGrowth=Math.max(...[u,...t].map(w=>w.fryGrowth||0))
@@ -408,6 +410,7 @@ function mergeOwned(p){
    return mergeOwned(p)
   }
   gild(p,u,pair,inHand?'已入手':'已上阵')
+  if(u.t===5&&u.l===5)cycleRobot(p,u,p.b.concat(inHand?[]:[u]),buff,s=>say(p,s))
   if(!inHand&&u.id===27){
    queueTriple(p,1+(u.extraDiscoveries||0))
    u.tripleReward=false;u.extraDiscoveries=0
@@ -415,13 +418,14 @@ function mergeOwned(p){
   delete u.slot
   if(inHand){p.reserve.push(u)}
   else{u.slot=slot;p.b.push(u);arrange(p.b)}
+  watchGrowth(p)
   if(p===m)sel=null
  }
 }
 function add(p,u,played=true,slot){
  arrange(p.b)
  delete u.handSlot
- u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b)
+ u.slot=vacancy(p.b,slot);p.b.push(acquire(p,u));arrange(p.b);watchGrowth(p)
  if(u.id===9)for(const w of [...p.b,...p.reserve])sunlight(p,w)
  else sunlight(p,u)
  if(!played)mergeOwned(p)
@@ -486,7 +490,7 @@ function buy(p,u){
  }
 
  say(p,names[u.id]+' · 已入手')
- if(p.hero===5)for(let t=0;t<4;t++)if(nativeType(u,t))p.invested+=p.bonus[t]
+ if(p.hero===5)for(const t of tribeIds)if(nativeType(u,t))p.invested+=p.bonus[t]
  give(p,u);snowDiscover(p)
  if(advance(p,610))questCards(p,610)
  return true

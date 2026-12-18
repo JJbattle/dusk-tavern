@@ -78,6 +78,8 @@ function duel(p,q,ghost=false){
  const live=s=>teams[s].filter(v=>v.h>0)
  const skill=(s,id)=>withSkill(live(s),id)
  const grow=(v,a,h=a)=>{if(v){buff(v,a,h);buff(v.src,a,h)}}
+ const factories=seats.map((p,s)=>[...teams[s],...hands[s]].some(machine)?
+  factory(p,()=>live(s),grow,(u,v)=>cooperate(s,u,v),msg=>note(s,msg),flash):null)
  // Stolen cards count as hand arrivals but cannot join this fight.
  const stolen=[[],[]]
  function handFrame(s){
@@ -185,6 +187,8 @@ function duel(p,q,ghost=false){
   note(s,name(u)+' 解冻'+(u.shield?' 获盾':''))
  }
  function enter(s,u,back=false){
+  factories[s]?.observe(u)
+  factories[s]?.event("enter")
   stitch(s,u)
   flash(u,back?'回归':'登场')
   note(s,name(u)+(back?' 回归':' 登场'))
@@ -213,7 +217,7 @@ function duel(p,q,ghost=false){
  }
  function remove(s,u){
   const i=teams[s].indexOf(u)
-  if(i>=0){leavePart(u);teams[s].splice(i,1)}
+  if(i>=0){factories[s]?.leave(u,u.h<=0);leavePart(u);teams[s].splice(i,1)}
   return i
  }
  function play(s,u,preferred=u.slot){
@@ -239,6 +243,7 @@ function duel(p,q,ghost=false){
   const v=kind===64?hand.find(w=>has(w,64)&&w.l<u.l):kind===57?hand[0]:pick(hand.filter(w=>nativeType(w,3)))
   if(!v||!alive(s,u))return u
   flash(kind===64?v:u,'换位')
+  factories[s]?.leave(u,false)
   leavePart(u)
   hands[s].splice(hands[s].indexOf(v),1,u)
   v.slot=u.slot;u.back=true;queue[s].push(u);teams[s][teams[s].indexOf(u)]=v
@@ -281,6 +286,7 @@ function duel(p,q,ghost=false){
   }))
  }
  function die(s,u,frame){
+  factories[1-s]?.event("kill")
   const i=remove(s,u),owner=seats[s]
   const a=seats[1-s]
   if(a.hero===4&&a.mark!=null&&starters.has(u)&&(nativeType(u,a.mark)||a.mark===1&&undead(u)||a.mark===0&&skill(s,9).length)){
@@ -328,6 +334,7 @@ function duel(p,q,ghost=false){
   }
  }
  function cooperate(s,u,v){
+  factories[s]?.event("team")
   for(const k of [605,905])if(advance(seats[s],k)){
    const n=k===605?3:4
    for(const ally of live(s))if(k===905||nativeType(ally,2)){grow(ally,n);flash(ally,'协同 +'+n)}
@@ -420,6 +427,7 @@ function duel(p,q,ghost=false){
    note(s,name(w)+' 应援 · '+name(u)+' 本场攻击 +'+bonus)
    cooperate(s,w,u)
   }
+  factories[s]?.event("attack")
   let v=pick(b.filter(x=>x.guard))||pick(b)
   v=swap(1-s,v,has(v,57)?57:64)
   const j=b.indexOf(v),packets=[[s,u,v],[1-s,v,u]]
@@ -484,6 +492,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+' · 冻结'+name(v))
   }
   for(let [w,y,side] of hurt){
+   factories[side]?.event("hurt")
    if(has(w,4)||has(w,31)||has(w,39))flash(w,'受伤')
    if(has(w,4)){freezeUnit(side,w);freezeUnit(1-side,y)}
    if(has(w,31))grow(w,2*w.z,0)
@@ -497,7 +506,7 @@ function duel(p,q,ghost=false){
    note(s,name(u)+(killedTarget?' 击杀目标':' 攻击后')+' · 永久 +'+2*gain+'/+'+gain)
   }
   if(record){
-   const f=teams.map(t=>t.map(x=>({...x,h:Math.max(0,x.h)})))
+   const f=teams.map((t,k)=>t.map(x=>({...x,h:Math.max(0,x.h),task:x.src.task,plan:factories[k]?.snapshot(x),projects:x.src.projects?.map(y=>({...y}))})))
    f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
@@ -540,12 +549,20 @@ function duel(p,q,ghost=false){
   const twice=u.wind&&!u.frozen
   // Delay only the wolf's own freeze until its windfury sequence ends.
   const pending=twice&&has(u,38)?new Set():null
+  const firstFrame=frames.length
+  factories[turn]?.begin(u)
   attack(turn,u,true,'',pending)
   resolveCharges()
   if(twice&&alive(turn,u)&&!u.frozen)attack(turn,u,true,'风怒',pending,true)
   if(pending?.size){
    for(const helper of pending)freezeUnit(turn,helper)
    resolveFreezes()
+  }
+  factories[turn]?.end(u)
+  if(record&&factories[turn]&&frames.length>firstFrame){
+   frames.at(-1).notes.push(...notes);notes=[]
+   frames.at(-1).signals.push(...signals);signals=[]
+   frames.at(-1).progress={...p.progress}
   }
   turn=1-turn
  }
@@ -560,6 +577,8 @@ function duel(p,q,ghost=false){
  }):null
  // 战斗副本完成永久成长后再合成，保留本场的出场和回手顺序。
  for(const seat of seats){
+  for(const v of [...seat.b,...seat.reserve])growthListeners.delete(v)
+  watchGrowth(seat)
   while(cpu(seat)&&seat.coreOffers.length){
    const options=seat.coreOffers.shift()
    const choice=sortBy(options,v=>value(seat,v))[0]

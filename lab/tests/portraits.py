@@ -10,6 +10,6 @@ with sync_playwright() as w:
  document.body.innerHTML='<div id="sheet" style="display:grid;grid-template-columns:repeat(9,90px);text-align:center;font-size:13px;color:white;background:#182238">'+rows.map((img,i)=>'<div>'+img.replace('<img','<img style="width:64px;height:64px;image-rendering:pixelated;display:block;margin:auto"')+names[i]+'</div>').join('')+'</div>'
  return [rows.length,new Set(rows).size]
  }""")
- assert result==[93,93],result
+ assert result==[111,111],result
  p.locator('#sheet').screenshot(path='/tmp/dusk-sheet.png')
  b.close()

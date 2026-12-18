@@ -525,8 +525,97 @@ const tavernPortrait = (() => {
     if(id===71)crown(10,grape,sky)
    }
   }
+  function duskStar(){
+   // Pearl faceplate, articulated side locks and a dark titanium underframe.
+   const metal=pal('221942 454176 706bb4 b6bcfa f4f8ff')
+   for(const s of sides){
+    const x=22+s*13
+    ball(x,20,6,14,metal)
+    poly(metal[3],x,11,x+6*s,25,x+7*s,32,x+2*s,29)
+    rect(x-1,20,2,7,sky[3])
+   }
+   ball(22,34,16,9,coal)
+   mirror(metal[3],1,41,4,28,15,26,19,35,12,41)
+   rect(18,18,8,10,ink);rect(19,21,6,3,sky[2])
+   oval(22,13,13,12,metal[1])
+   oval(22,12,12,11,metal[3])
+   oval(22,14,10,10,'#e2d9f5')
+   oval(22,15,9,8,'#fff2eb')
+   for(const s of sides){
+    const x=22+s*5
+    rect(x-2,13,5,2,ink);rect(x+s*3,12,2,2,ink)
+    rect(x-1,14,3,3,sky[1]);rect(x,15,2,2,sky[3]);rect(x,14,1,1,white)
+    rect(x-1,18,4,1,'#faafbd')
+    ball(22+s*12,15,3,5,coal);rect(21+s*12,13,3,5,mint[3])
+   }
+   rect(21,20,3,1,rose[1])
+   mirror(metal[2],0,2,9,4,12,7,10,15,6,9,1,8,0,11)
+   mirror(metal[4],0,2,7,3,10,6,11,12,6,7,1,6,0,10)
+   mirror(gold[3],9,10,17,2,15,10,12,12)
+   gem(22,6,sky,3)
+   // Reuse the actual 百兽之王 pixel drawing at half size in her arms.
+   const back=g.getImageData(0,0,N,N)
+   g.clearRect(0,0,N,N);wild('百兽之王')
+   const cat=document.createElement('canvas')
+   cat.width=cat.height=N
+   cat.getContext('2d').drawImage(c,0,0)
+   g.putImageData(back,0,0)
+   g.imageSmoothingEnabled=false
+   g.drawImage(cat,11,21,22,22)
+   for(const s of sides){
+    ball(22+s*15,31,5,6,metal)
+    gem(22+s*16,31,mint,2)
+    ball(22+s*12,37,5,4,coal)
+    for(let j=0;j<3;j++){
+     const x=22+s*(12-j)
+     rect(x-3,34+j*2,7,2,metal[1]);rect(x-2,34+j*2,5,1,metal[4])
+    }
+   }
+  }
+  function robot(i){
+   if(i===17)return duskStar()
+   const p=[mint,bone,sky,fire,moss,grape,gold,coal,mint,sky,grape,fire,rose,snow,sky,rose,gold][i]
+   const accent=[gold,sky,mint,gold,fire,mint,rose,fire,gold,mint,sky,gold,snow,sky,gold,mint,fire][i]
+   const y=i===7?24:20
+   const w=[11,10,14,10,13,15,10,11,14,12,15,12,10,13,14,10,15][i]
+   if(i>=14)mirror(accent[2],8,21,20,9,18,22,21,20,16,32,7,35)
+   ball(22,34,13,8,coal)
+   for(const s of sides){
+    ball(22+s*13,34,i===16?7:5,6,p)
+    ball(22+s*w,y,4,6,coal);rect(21+s*w,y-3,3,6,accent[3])
+   }
+   if([0,1,3,5,7,11].includes(i))for(const s of i===5?sides:[1]){
+    const x=22+s*6
+    rect(x-1,5,3,10,coal[2]);ball(x,i===7?10:5,3,3,accent)
+   }
+   if(i===3||i===11)mirror(p[3],8,23,20,12,17,21,21,20,13,26)
+   if(i%3===0)ball(22,y,w,12,p)
+   else{
+    rect(22-w,y-10,w*2+1,21,p[0]);rect(23-w,y-9,w*2-1,18,p[2])
+    rect(24-w,y-9,w*2-3,3,p[3]);rect(25-w,y-9,6,2,p[4])
+   }
+   rect(24-w,y-4,2*w-3,10,ink)
+   if([1,4,6,8,14].includes(i)){
+    ball(22,y,6,6,coal);gem(22,y,accent,4)
+   }else if(i===10){
+    for(const x of [14,22,30])gem(x,y,accent,3)
+   }else for(const s of sides){
+    const x=22+s*5
+    if(i===7&&s===1){rect(x-2,y-1,5,1,fire[2]);continue}
+    rect(x-2,y-2,4,6,accent[3]);rect(x-2,y-2,3,2,white)
+    if(i===16||i===11)poly(ink,x-3*s,y+1,x+4*s,y-3,x-3*s,y-4)
+   }
+   for(let x=18;x<=26;x+=4)rect(x,y+7,2,2,coal[1])
+   if(i===2||i===8){ball(32,27,6,6,gold);ball(32,27,4,4,sky);rect(35,31,3,8,wood[2])}
+   if(i===4)mirror(bone[2],16,38,20,29,18,24,14,31,12,29,12,35)
+   if(i===9||i===12){rect(9,8,27,5,p[1]);rect(13,4,19,6,p[3]);gem(22,9,gold,3)}
+   if(i===13)for(const s of sides)for(let j=0;j<3;j++)rect(20+s*14,12+5*j,5,3,mint[3])
+   if(i>=14)crown(10,gold,accent)
+   gem(22,36,accent,4)
+  }
   if(evolved){
    fish(1);crown(10,gold,sky);ball(32,30,9,10,gold);gem(32,30,sky,5)
+  }else if(!isHero&&id>=93){robot(id-93)
   }else if(!isHero&&id>=91){
    fish(id===91?10:3)
    if(id===91){horns(grape);gem(22,12,mint,4)}

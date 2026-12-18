@@ -12,7 +12,7 @@ for(let i=1;i<=18;i++){
  for(const v of [m.b[0],m.shop[0]])assert.deepEqual([v.a,v.h],[2+bonus,1+bonus])
  sell(m,0)
 }
-assert.deepEqual(m.steps,[18,0,0,0])
+assert.deepEqual(m.steps,[18,0,0,0,0,0])
 const fresh=imprint(m,unit(1))
 assert.equal(imprint(m,fresh).a,9)
 start(5);m.b=[unit(1),unit(2)];sell(m,1);sell(m,0)

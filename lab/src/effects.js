@@ -1,5 +1,9 @@
 // Live flags represent consumable effects. Skill IDs avoid flagging a card that grants a keyword to someone else.
 const sigils={
+ design:['构思','#ffda74','M8 16C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 16ZM8 19H16M10 22H14'],
+ revise:['修正','#72ffe2','M4 16L16 4L20 8L8 20L3 21ZM13 7L17 11'],
+ execute:['执行','#9bd5ff','M4 4L12 12L4 20M12 4L20 12L12 20'],
+
  shield:['圣盾','#ffda63','M12 3 20 6V11Q20 17 12 21Q4 17 4 11V6ZM12 7V16M8 11H16'],
  guard:['嘲讽','#b7d6ff','M4 5V15L12 21 20 15V5H16V9H14V4H10V9H8V5ZM8 13H16M12 13V17'],
  wind:['风怒','#70fff2','M3 9H14C21 9 17 1 13 5M3 13H18C23 13 22 7 20 7M6 17H13C18 17 15 23 12 20'],

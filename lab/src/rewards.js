@@ -1,4 +1,4 @@
-// Each pair belongs to one tribe. The last three entries form the neutral pool.
+// Keep neutral IDs 8–10 stable. Robot rewards use slots 11 and 12.
 const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新。"],
  ["元素共鸣", "每打出5个元素，发现一个不高于酒馆星级的元素，并获得一枚3/3晶核。"],
  ["死者的遗产", "每粉碎一个友军，下轮额外获得1金币。"],
@@ -9,7 +9,9 @@ const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新�
  ["育苗池", "每累计4次鱼人登场，手牌鱼人永久+3/+3。"],
  ["连胜者的馈赠", "累计获胜2场后，每轮额外获得2金币。"],
  ["常客", "每轮获得1次免费刷新。"],
- ["收藏家", "每购买6个随从，发现一个高于酒馆一星的随从（最高五星）。"]], "9": [["元素洪流", "晶核发现的元素额外获得晶核总攻血的50%。"],
+ ["收藏家", "每购买6个随从，发现一个高于酒馆一星的随从（最高五星）。"],
+ ["流水线津贴","友方每完成4个条目，随机存活友方机器人永久+3/+3。"],
+ ["出厂加固","每次晋升后，新机体永久+4/+4。"]], "9": [["元素洪流", "晶核发现的元素额外获得晶核总攻血的50%。"],
  ["精选货架", "每轮首次购买元素，额外获得50%酒馆元素增益。"],
  ["死亡国度", "每场首次友方亡灵死亡时，其他存活亡灵永久+5生命。"],
  ["缝合线", "每轮首次贴附残骸时，目标额外永久+8/+8并获得圣盾。"],
@@ -19,8 +21,10 @@ const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新�
  ["破浪", "每场前3次鱼人登场时，使其获得本场圣盾。"],
  ["破冰旗", "每场前2次友军解冻时，其左邻获得它50%的攻击力（本场，最多15）。"],
  ["军需官", "每轮额外获得2金币。"],
- ["压阵", "回合结束：最右友军永久+6/+6。"]]}
-const prizeType=i=>Math.min(4,Math.floor(i/2))
+ ["压阵", "回合结束：最右友军永久+6/+6。"],
+ ["并联供能","每场前3次执行额外推进1点。"],
+ ["接力装甲","每场前3次成功传递计划，接收者永久+4/+4。"]]}
+const prizeType=i=>i>=11?5:Math.min(4,Math.floor(i/2))
 const prize=(p,key)=>p.rewards.includes(key)
 function firstPrize(p,key,max=1){
  if(!prize(p,key)||(p.proc[key]||0)>=max)return false
@@ -29,7 +33,7 @@ function firstPrize(p,key,max=1){
 }
 // [event, goal, guaranteed T9 choice, number of completions]
 const tracks={
- 601:['打出元素',5,900,3],602:['粉碎',6,902,1],604:['捕猎',3,904,1],
+ 611:['完成条目',4,911,2],601:['打出元素',5,900,3],602:['粉碎',6,902,1],604:['捕猎',3,904,1],
  605:['协同',5,905,3],607:['登场',4,906,3],608:['获胜',2],610:['购买',6],905:['协同',4]
 }
 function advance(p,k){
@@ -88,9 +92,9 @@ function wildHunt(p){
  huntPrey(p,p.b[0],...preyTable[p.l])
 }
 function offers(p,t){
- let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=[0,1,2,3].map(i=>cards.filter(u=>matches(p,u,i)).length)
+ let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=tribeIds.map(i=>cards.filter(u=>matches(p,u,i)).length)
  if(!weights.some(Boolean))weights.fill(1)
- let tickets=weights.flatMap((w,i)=>Array(w).fill([i*2,i*2+1]).flat())
+ let tickets=weights.flatMap((w,i)=>Array(w).fill(i===4?[11,12]:[i*2,i*2+1]).flat())
  let a=pick(tickets),b=pick(tickets.filter(i=>i!==a))
  if(t===9&&guaranteed(p)){a=guaranteed(p)%100;b=pick(tickets.filter(i=>i!==a))}
  return [a,b,...sample([8,9,10],2)].map(i=>t*100+i)

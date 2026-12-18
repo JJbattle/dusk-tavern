@@ -45,9 +45,9 @@ function choose(){
 }
 function renderLobby(){
  app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
- <div class=lobby><section><div><small class=over>暮星酒馆　/　四族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
+ <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
  <div class=level><small>7 名 AI</small>${levels.map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};renderLobby()">${s}</button>`).join('')}</div></section>
- <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['四族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
+ <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['五族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
  <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · ${defs.length} 张</button></small></section></div>`
 }
 function help(){
@@ -118,11 +118,11 @@ function heroBar(){
  const p=m,h=p.hero,u=p.b[sel],lock=p.used
  const btn=(label,key,off=false,i=0)=>`<button ${off?'disabled':''} onclick="act('${key}',${i})">${label}</button>`
  const extra=[
- tribes.slice(0,4).map((name,t)=>`<span style="color:${accents[t]}">${name} ${p.steps[t]%3}/3　+${runeBonus(p.steps[t])}</span>`).join(''),
+ tribeIds.map(t=>`<span style="color:${accents[t]}">${tribes[t]} ${p.steps[t]%3}/3　+${runeBonus(p.steps[t])}</span>`).join(''),
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribes.slice(0,4).map((t,i)=>btn((p.mark===i?'✓ ':'')+t+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
+ tribeIds.map(i=>btn((p.mark===i?'✓ ':'')+tribes[i]+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
@@ -156,9 +156,9 @@ function cards(a,shop=false){
  if(!u)return `<div class=slot data-slot="${k}" aria-label="空位 ${k+1}">${k+1}</div>`
  const i=a.indexOf(u)
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
- const badge=(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
+ const badge=(u.plan?"计划":!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?"<span class=graveMark>"+(u.revive?'复生 · ♥1':u.id===50?'回窝':'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?' · '+u.task+'/'+robotGoal(u):' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -233,7 +233,7 @@ function draw(){
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
- <section class=line>${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class=line>${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  ${u?cardDetails(u):''}
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer>
@@ -339,7 +339,7 @@ function prizeBody(k){
  const track=tracks[k]
  const goal=track?.[2]&&round<=9?'<p>第9轮选奖前累计'+track[0]+track[1]*track[3]+'次，保底出现「'+prizeInfo(track[2])[0]+'」。</p>':''
  const extra=k===904?'<p>利爪30%得攻击，血肉30%得生命，脏器30%各得一半（向上取整）。兽骨6%得+2/+2和随机防御关键词，兽魂4%得风怒。</p>':k===604?'<p>'+preyTable.slice(1).map(([n,a,h])=>n+' '+a+'/'+h).join(' · ')+'</p>':''
- const kind=[601,605,607,610,905].includes(k)?'循环任务':k===608?'任务':'被动'
+ const kind=[601,605,607,610,611,905].includes(k)?'循环任务':k===608?'任务':'被动'
  return `<small style="color:${accents[i]||'#ffd781'}">✦ T${Math.floor(k/100)} · ${i===4?'通用':tribes[i]} · ${kind}${round===9&&guaranteed(m)===k?' · ★ 进阶':''}</small><h3>${name}</h3><p>${desc}</p>${goal}${extra}`
 }
 function showPrize(k){popup(prizeBody(k))}
@@ -371,4 +371,45 @@ function resolveTarget(i,mode){
  else if(job.source===60)ambush(m,job.actor,job.valid[i])
  else neutralTarget(m,job.source,job.valid[i],mode)
  sel=null;draw()
+}
+
+function robotAction(u){
+ const label=u.l===5?'循环':'晋升'
+ return '<button onclick="robotGuide()">计划手册</button><span>'+label+'任务 '+u.task+'/'+robotGoal(u)+'</span>'+
+  (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
+}
+function robotGuide(){
+ popup('<h2>计划手册</h2><p>'+gloss.计划+'</p>'+keywordRows(['构思','修正','执行','协作','晋升','循环'])+
+  '<h3>公共条目 · 1 至 6 级</h3><p>每两级要求增加一次，1–2 级需 1 次，3–4 级需 2 次，5–6 级需 3 次。仅记录提出后的友方事件。工作指构思、修正或执行。</p>'+
+  blueprints.map(([,label,effect,n,loop])=>'<div class=meaning><b>'+label+(loop?' · 重复':'')+'</b>'+(n?effect+' +'+n+' × 效果等级':'3级起 · 每两级为一名友军加圣盾，向上取整')+'</div>').join('')+
+  '<h3>固执的残次品</h3>'+projects.map(([,n,label,effect])=>'<p>'+label+' '+n+' 次 · '+effect+'</p>').join(''),false,true)
+}
+function offerPromotion(){
+ const u=m.b[sel]
+ if(busy||!u||!robotReady(u))return
+ const choices=promotionChoices(u),limit=promotionCount(m,u)
+ window.pickUpgrade=j=>{
+  const v=choices[j]
+  const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.map(i=>(skillRank(u,i)===2?'金色':'')+names[i]).join('、')]
+  const selected=[]
+  function render(){
+   window.toggleUpgrade=i=>{
+    if(selected.includes(i))selected.splice(selected.indexOf(i),1)
+    else if(selected.length<limit)selected.push(i)
+    render()
+   }
+   window.confirmUpgrade=()=>{
+    if(busy||!selected.length||!promoteRobot(m,u,v,selected.map(i=>inheritance[i])))return
+    sel=m.b.includes(v)?m.b.indexOf(v):null
+    info.close();draw()
+   }
+   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。未选择的培养成果将丢失。</p>'+
+    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
+    '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
+  }
+  render()
+ }
+ window.showUpgrades=()=>popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>选择新机体，再选择继承内容。</p>'+
+  choices.map((v,j)=>'<button class=entry onclick="pickUpgrade('+j+')">'+entry(v)+'</button>').join(''),true)
+ showUpgrades()
 }

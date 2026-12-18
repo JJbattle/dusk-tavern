@@ -1,10 +1,10 @@
 # 暮星酒馆
 
-**[下载四族自动更新版](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/lab/tavern.zip)** · [四族版玩法](lab/README.md) · [Codex 开发待办](TODO.md)
+**[下载五族自动更新版](https://github.com/JJbattle/dusk-tavern/raw/refs/heads/main/lab/tavern.zip)** · [五族版玩法](lab/README.md) · [Codex 开发待办](TODO.md)
 
-解压后打开「暮星酒馆·四族试验场.html」。仓库公开后，启动页会自动检查 GitHub。原来的离线版需要手动换成这个启动页一次。
+解压后打开「暮星酒馆·五族试验场.html」。仓库公开后，启动页会自动检查 GitHub。原来的离线版需要手动换成这个启动页一次。
 
-**四族版当前鱼人规则** 见 [浪潮与踹下深渊](lab/FISH.md)。开发时请先查看 [四族卡表](lab/CARDS.md) 和 lab/src，根目录经典版与早期草案仅供历史参考。
+**五族版当前鱼人规则** 见 [浪潮与踹下深渊](lab/FISH.md)。开发时请先查看 [五族卡表](lab/CARDS.md) 和 lab/src，根目录经典版与早期草案仅供历史参考。
 
 ## 经典版（保留旧玩法，无自动更新）
 

@@ -1,12 +1,12 @@
-// Standard AI, real shop and damage. Each tribe has two seats in every lobby.
+// Standard AI, real shop and damage. Rotate five tribes through eight seats.
 let seed=18427
 R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-const results=[[],[],[],[]],lengths=[]
+const results=tribes.map(()=>[]),lengths=[]
 const games=Number(process.argv[3]||24)
 const buckets=[[],[]]
 for(let game=0;game<games;game++){
  start(9)
- players.forEach((p,i)=>p.focus=(i+game)%4)
+ players.forEach((p,i)=>p.focus=tribeIds[(i+game)%tribeIds.length])
  let live=players.slice()
  for(;;){
   assert(round<50)
@@ -27,5 +27,5 @@ for(let game=0;game<games;game++){
 }
 const avg=a=>(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2)
 console.log('mean rounds',avg(lengths))
-results.forEach((a,i)=>console.log(tribes[i],a.length,avg(a),a.filter(n=>n<=4).length,a.filter(n=>n===1).length))
+results.forEach((a,i)=>a.length&&console.log(tribes[i],a.length,avg(a),a.filter(n=>n<=4).length,a.filter(n=>n===1).length))
 buckets.forEach((b,i)=>{if(b.length)console.log('fish final board leviathan',Boolean(i),'seats',b.length,'rank',avg(b.map(v=>v[0])),'sacrifices',avg(b.map(v=>v[1])))})
