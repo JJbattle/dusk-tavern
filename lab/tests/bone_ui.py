@@ -20,6 +20,22 @@ with sync_playwright() as w:
   assert '亡灵 / 野兽' in p.locator('.panel .sheetTitle').inner_text()
   assert p.evaluate('m.b.every(v=>nativeType(v,2))&&!has(m.b[0],50)&&has(m.b[1],50)')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  p.evaluate("""()=>{start(9);m.b=[unit(33),unit(50),unit(19)];arrange(m.b);
+    m.b[1].undead=true;m.b[1].skills.push(23);m.b[2].z=2;sel=0;draw();ability(33)}""")
+  entries.filter(has_text='百兽之王').first.click()
+  choice=entries.filter(has_text='技能 · 基础效果')
+  assert choice.locator('.skillRow').count()==2
+  assert '+4/+4' in choice.inner_text() and '获得残骸时' in choice.inner_text()
+  choice.click()
+  assert '+4/+4' in button.inner_text()
+  button.click()
+  gold=entries.filter(has_text='守墓人')
+  assert '+8/+8' in gold.locator('.attachedSkills').inner_text()
+  assert p.evaluate("info.scrollWidth<=info.clientWidth")
+  gold.click()
+  assert p.evaluate("m.b.some(v=>v.id===19&&has(v,50)&&has(v,23))")
+  assert p.evaluate("""()=>{const html=boneSkills({技能:[22,98]})
+    return html.includes('击杀敌军')&&!html.includes('脆弱、圣盾')&&!html.includes('开战暂回手')}""")
   assert not errors,errors
   p.close()
   print(width,'ok')

@@ -247,7 +247,7 @@ function draw(){
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
  <div class="row board">${cards(m.b)}</div>
  ${jobList(m.b)}
- <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button onclick="boneMenu(${i})">贴附 · ${boneText(r)}</button>`).join('')}</section>
+ <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${boneText(r)}${r.技能?.length?' · 基础效果'+boneSkills(r):''}</button>`).join('')}</section>
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
@@ -283,6 +283,27 @@ function draw(){
   m.justPlayed=null
  }
 }
+// Preview the same rank and working condition that the recipient will use.
+function skillRows(ids,recipient,source){
+ const preview={...recipient,skills:[...new Set([...recipient.skills,...ids])]}
+ if(source)preview.ranks=Object.fromEntries(ids.filter(id=>id!==recipient.id).map(id=>[id,skillRank(source,id)]))
+ return ids.map(id=>{
+  const own=has(recipient,id)
+  const gold=id>=93?skillRank(preview,id)===2:preview.z===2
+  // Only the separate keyword choice transfers printed keyword flags.
+  let effect=skillText(preview,id).replace(/^金色 · /,'')
+  const first=effect.split('。')[0]
+  if(first.split('、').every(word=>Object.values(keys).includes(word)))
+   effect=effect.slice(first.length+1)||'仅有自带关键词，技能项无额外效果。'
+  if(id===98&&effect.startsWith(rows[98][6][4]))effect=effect.slice(rows[98][6][4].length)
+  return '<span class="skillRow"><strong>'+(gold?'金色 · ':'')+names[id]+(own?'（已有，不叠加）':'')+'</strong><span>'+effect+'</span></span>'
+ }).join('')
+}
+function boneSkills(bone){
+ if(!bone.技能?.length)return ''
+ // Before a target is chosen, show the base version. A bone carries no rank.
+ return skillRows(bone.技能,{id:-1,skills:[],z:1})
+}
 function boneText(r){
  return Object.entries(r).map(([k,v])=>k==='种族'?v.map(t=>tribes[t]).join('、'):k==='技能'?v.map(i=>names[i]).join('、'):k==='关键词'?v.map(i=>keys[i]).join('、'):k+'+'+v).join(' ')
 }
@@ -300,9 +321,10 @@ function boneMenu(i){
  const bone=m.bones[i]
  options('贴附 '+boneText(bone),m.b.filter(v=>canAttach(m,v)),x=>{
   const parts=linkedParts(m.b,x)
-  if(parts.length===1)return '单体'+entry(x,false)
+  const preview=bone.技能?.length?'<span class="attachedSkills">贴附效果'+skillRows(bone.技能,x)+'</span>':''
+  if(parts.length===1)return '单体'+entry(x,false)+preview
   const skill=bone.技能?.length?'技能仅给第 '+(x.slot+1)+' 格 · 其余':''
-  return skill+'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格'+entry(x,false)
+  return skill+'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格'+entry(x,false)+preview
  },1,([x])=>{attach(m,i,x);draw()})
 }
 function ability(id){
@@ -332,7 +354,7 @@ function ability(id){
  }
  options(names[id]+(id===5?' · 选择其他友方元素':' · 选择友军'),targets(m,u,id),x=>entry(x,false),id===34?u.z:1,list=>{
   const apply=opts=>{activate(m,u,id,list,opts);sel=null;draw()}
-  if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>boneText({[k]:r[k]}),u.z,apply)}
+  if(id===33){let r=parts(list[0]);options('选择保留项',Object.keys(r),k=>k==='技能'?'技能 · 基础效果'+boneSkills(r):boneText({[k]:r[k]}),u.z,apply)}
   else apply([])
  })
 }
@@ -409,14 +431,16 @@ function offerPromotion(){
  const choices=promotionChoices(u),limit=promotionCount(m,u)
  window.pickUpgrade=j=>{
   const v=choices[j]
-  const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.map(i=>(skillRank(u,i)===2?'金色':'')+names[i]).join('、')]
+  const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.length+' 项'+skillRows(u.skills,v,u)]
   const selected=limit===3?[0,1,2]:[]
   function render(){
    window.toggleUpgrade=i=>{
     if(limit===3)return
     if(selected.includes(i))selected.splice(selected.indexOf(i),1)
     else if(selected.length<limit)selected.push(i)
+    const scroll=info.scrollTop
     render()
+    info.scrollTop=scroll
    }
    window.confirmUpgrade=()=>{
     if(busy||!selected.length||!promoteRobot(m,u,v,selected.map(i=>inheritance[i])))return

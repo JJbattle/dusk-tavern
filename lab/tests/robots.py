@@ -27,8 +27,13 @@ with sync_playwright() as w:
         p.locator('dialog button').filter(has_text='确认晋升').click()
         assert p.evaluate("()=>m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
         for rank in (1,2):
-            p.evaluate("""z=>{m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;
+            p.evaluate("""z=>{m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;m.b[0].skills.push(93);m.b[0].ranks={93:2};
                 arrange(m.b);sel=0;draw();offerPromotion();pickUpgrade(0)}""",rank)
+            preview=p.locator('dialog .entry').nth(2)
+            assert preview.locator('.skillRow').count()==2
+            assert '金色 · 右舷哨兵' in preview.inner_text() and '+2/+2' in preview.inner_text()
+            assert '摸鱼至' not in preview.inner_text()
+            assert p.evaluate("info.scrollWidth<=info.clientWidth")
             if rank==1:
                 p.locator('dialog .entry').nth(0).click()
                 p.locator('dialog .entry').nth(2).click()

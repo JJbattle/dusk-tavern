@@ -501,3 +501,10 @@ html:has(.power){scroll-padding-top:110px}
 .team .restGrowth{position:absolute;z-index:13;pointer-events:none;left:0;top:26%;width:100%;padding:3px 0;text-align:center;white-space:pre;line-height:1.2;font-size:clamp(10px,15cqw,16px);font-weight:800;color:#a3ffdf;background:linear-gradient(#104155f5,#1c2355f5);border-block:1px solid #76ffea;box-shadow:0 0 12px #52ffda85;text-shadow:0 1px 2px #101321}
 
 .panel .team .graveMark.homecoming{background:#241343f5;color:#ffe6a4;border-color:#ffc96a;max-width:100%;padding:2px;white-space:normal;line-height:1.25;transform:none;top:40%;z-index:15;font-size:clamp(10px,14cqw,15px);text-wrap:balance}
+
+.boardActions .boneChoice{max-width:100%;text-align:left;white-space:normal}
+.attachedSkills,.skillRow,.skillRow span{display:block}
+.attachedSkills{margin-top:8px;color:#94eedf}
+.skillRow{margin-top:6px;padding:6px 9px;border-left:3px solid #87d6ca;border-radius:4px;background:#171329;color:#f6f1ff;line-height:1.55;font-size:14px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+.skillRow strong{color:#ffe09c}
+dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
