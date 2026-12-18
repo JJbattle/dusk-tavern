@@ -95,11 +95,13 @@ function useSkills(p){
   if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
- // A linked group receives one copy per member, even if the king is elsewhere.
+ // Prefer a recipient that can learn the skill, then score shared bonuses.
  const linkBones=p.focus===1&&difficulty!==1&&p.bones.length
  if(linkBones)arrange(p.b)
  while(p.bones.length){
-  let v=sortBy(p.b.filter(v=>canAttach(p,v)),u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
+  const targets=p.b.filter(v=>canAttach(p,v))
+  const learners=targets.filter(v=>p.bones[0].技能?.some(id=>!has(v,id)))
+  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }

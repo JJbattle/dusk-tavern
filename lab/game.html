@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797594274588"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797596478195"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -1450,15 +1450,15 @@ function attach(p,i,u){
   imprint(p,part)
   buff(part,a+extra,h+extra)
   if(shield)part.shield=true
-  part.skills=[...new Set([...part.skills,...s])]
+  if(part===u&&s.length)part.skills=[...new Set([...part.skills,...s])]
   for(const k of f)part[k]=true
-  signal(p,part,'残骸')
+  signal(p,part,part===u&&s.length?'残骸 · 技能':'残骸')
  }
  for(const king of kings){
   const other=p.b.filter(w=>!recipients.includes(w)&&undead(w))
   all(linkedTargets(p.b,sample(other,2*king.z)),a,h)
  }
- if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
+ if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件'+(s.length?'，技能仅贴给第 '+(u.slot+1)+' 格的'+cardName(u):''))
 }
 const costs={5:1,21:0,24:1,32:1,33:1,34:1,41:1,58:1,69:4,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]
@@ -2680,11 +2680,13 @@ function useSkills(p){
   if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
  }
- // A linked group receives one copy per member, even if the king is elsewhere.
+ // Prefer a recipient that can learn the skill, then score shared bonuses.
  const linkBones=p.focus===1&&difficulty!==1&&p.bones.length
  if(linkBones)arrange(p.b)
  while(p.bones.length){
-  let v=sortBy(p.b.filter(v=>canAttach(p,v)),u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
+  const targets=p.b.filter(v=>canAttach(p,v))
+  const learners=targets.filter(v=>p.bones[0].技能?.some(id=>!has(v,id)))
+  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }
@@ -3998,7 +4000,13 @@ function options(title,items,label,n,done,selected=[]){
  popup('<h3>'+title+' · 已选 '+selected.length+'/'+Math.min(items.length,n)+'</h3>'+items.map((x,i)=>selected.includes(x)?'':'<button class=entry onclick="takeOption('+i+')">'+label(x)+'</button>').join('')+(selected.length?'<button onclick="takeOption(-1)">完成选择</button>':''))
 }
 function boneMenu(i){
- options('贴附 '+boneText(m.bones[i]),m.b.filter(v=>canAttach(m,v)),x=>{const parts=linkedParts(m.b,x);return (parts.length>1?'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格':'单体')+entry(x,false)},1,([x])=>{attach(m,i,x);draw()})
+ const bone=m.bones[i]
+ options('贴附 '+boneText(bone),m.b.filter(v=>canAttach(m,v)),x=>{
+  const parts=linkedParts(m.b,x)
+  if(parts.length===1)return '单体'+entry(x,false)
+  const skill=bone.技能?.length?'技能仅给第 '+(x.slot+1)+' 格 · 其余':''
+  return skill+'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格'+entry(x,false)
+ },1,([x])=>{attach(m,i,x);draw()})
 }
 function ability(id){
  const u=m.b[sel]
@@ -4171,11 +4179,11 @@ const gloss={
  "开战": "战斗开始时触发。",
  "亡灵被动": "友方亡灵死亡时，其他存活亡灵永久+1攻击。",
  "脆弱": "每次战死留下残骸，无法复生时永久离场。",
- "残骸": "贴附时额外继承来源的永久种族。属性、技能或关键词随机保留普通一项、金色两项。",
+ "残骸": "贴附时额外继承来源的永久种族。属性、技能或关键词随机保留普通一项、金色两项。技能仅给选中的随从。",
  "粉碎": "永久移除随从，获得残骸。",
  "处决": "消灭友军，触发死亡及脆弱效果。",
  "贴附": "将残骸内容永久赋予目标。",
- "缝合": "成型后共享单体强化和残骸，被攻击时最右存活部件先承伤。谁出击谁承受反击。参与协同时，百兽之王的增益按存活部件数相乘。",
+ "缝合": "成型后共享单体强化和残骸的攻血、种族、关键词。残骸技能仅给选中部件。被攻击时最右存活部件先承伤。谁出击谁承受反击。参与协同时，百兽之王的增益按存活部件数相乘。",
  "协作": "配合友军的技能。只有实际协击、协防、援护、应援、鹦鹉驱使或成功传递计划才计协同。",
  "协击": "指定友军攻击后冻结。啸月狼允许协击者先打完风怒。",
  "协防": "冻结指定友军，由其承受本次反击。",

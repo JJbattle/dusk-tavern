@@ -669,15 +669,15 @@ function attach(p,i,u){
   imprint(p,part)
   buff(part,a+extra,h+extra)
   if(shield)part.shield=true
-  part.skills=[...new Set([...part.skills,...s])]
+  if(part===u&&s.length)part.skills=[...new Set([...part.skills,...s])]
   for(const k of f)part[k]=true
-  signal(p,part,'残骸')
+  signal(p,part,part===u&&s.length?'残骸 · 技能':'残骸')
  }
  for(const king of kings){
   const other=p.b.filter(w=>!recipients.includes(w)&&undead(w))
   all(linkedTargets(p.b,sample(other,2*king.z)),a,h)
  }
- if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件')
+ if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件'+(s.length?'，技能仅贴给第 '+(u.slot+1)+' 格的'+cardName(u):''))
 }
 const costs={5:1,21:0,24:1,32:1,33:1,34:1,41:1,58:1,69:4,90:2,91:1,92:0}
 const cost=(p,id)=>id===41&&prize(p,904)&&!p.proc[904]?0:costs[id]

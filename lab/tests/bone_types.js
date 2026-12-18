@@ -9,16 +9,32 @@ function chain(shareType){
  if(!shareType)delete m.bones[0].种族
  attach(m,0,m.b[3])
  const parts=m.b.slice(1)
- assert(parts.every(w=>has(w,50)&&nativeType(w,2)===shareType))
+ assert(parts.every(w=>nativeType(w,2)===shareType))
+ assert.deepEqual(parts.filter(w=>has(w,50)),[m.b[3]])
  m.rewards=[605]
  foe.b=[{...unit(1),a:0,h:1}]
  const before=m.b.map(v=>v.a)
  duel(m,foe)
  assert.equal(m.progress[605],1)
- assert.deepEqual(m.b.map((v,i)=>v.a-before[i]),[24,...Array(6).fill(144)])
+ assert.deepEqual(m.b.map((v,i)=>v.a-before[i]),[4,...Array(6).fill(24)])
 }
 chain(false);chain(true)
 autoSim=true;start(9)
+m.b=[27,90,33,35,50,110,49].map(unit)
+arrange(m.b)
+for(const i of [0,1,4])m.b[i].z=2
+const arm=m.b[2]
+for(let n=0;n<2;n++){
+ dropBone(m,unit(50),m.b,['技能'])
+ attach(m,0,arm)
+}
+assert(m.b.every(v=>nativeType(v,2)))
+assert.deepEqual(m.b.filter(v=>has(v,50)),[arm,m.b[4]])
+assert.equal(arm.skills.filter(id=>id===50).length,1)
+;[arm.slot,m.b[6].slot]=[6,2]
+arrange(m.b)
+assert(has(m.b[6],50)&&!has(m.b[2],50))
+start(9)
 m.b=[unit(18),unit(9)]
 const v=m.b[0]
 m.sun=6
@@ -44,4 +60,4 @@ m.b=[unit(22)]
 foe.b=[unit(37)]
 duel(m,foe)
 assert.deepEqual(m.bones[0].种族,[2])
-console.log('bone types, skill sharing and six-part cooperation passed')
+console.log('bone types, targeted skills and six-part cooperation passed')

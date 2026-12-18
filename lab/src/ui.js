@@ -297,7 +297,13 @@ function options(title,items,label,n,done,selected=[]){
  popup('<h3>'+title+' · 已选 '+selected.length+'/'+Math.min(items.length,n)+'</h3>'+items.map((x,i)=>selected.includes(x)?'':'<button class=entry onclick="takeOption('+i+')">'+label(x)+'</button>').join('')+(selected.length?'<button onclick="takeOption(-1)">完成选择</button>':''))
 }
 function boneMenu(i){
- options('贴附 '+boneText(m.bones[i]),m.b.filter(v=>canAttach(m,v)),x=>{const parts=linkedParts(m.b,x);return (parts.length>1?'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格':'单体')+entry(x,false)},1,([x])=>{attach(m,i,x);draw()})
+ const bone=m.bones[i]
+ options('贴附 '+boneText(bone),m.b.filter(v=>canAttach(m,v)),x=>{
+  const parts=linkedParts(m.b,x)
+  if(parts.length===1)return '单体'+entry(x,false)
+  const skill=bone.技能?.length?'技能仅给第 '+(x.slot+1)+' 格 · 其余':''
+  return skill+'缝合共享 · 第 '+parts.map(v=>v.slot+1).join('、')+' 格'+entry(x,false)
+ },1,([x])=>{attach(m,i,x);draw()})
 }
 function ability(id){
  const u=m.b[sel]
