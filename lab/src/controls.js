@@ -185,9 +185,12 @@ function follow(){
  const target=dropTarget(drag.x,drag.y)
  // A horizontal reorder near either screen edge must not scroll the row away.
  const onTarget=drag.zone==='b'&&(Math.abs(drag.y-drag.y0)<24||target?.closest('.board,.shop,.shopline'))
- const top=app.querySelector(".power")?.getBoundingClientRect().bottom||0
- const dy=onTarget?0:drag.y<Math.max(65,top+28)?-15:drag.y>innerHeight-65?15:0
- if(dy){window.scrollBy(0,dy);hoverDrop()}
+ const field=app.querySelector('.playfield')
+ if(!field)return
+ const {top,bottom,height}=field.getBoundingClientRect()
+ const edge=Math.min(44,height/4)
+ const dy=onTarget||target?.closest('.hand')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
+ if(dy){field.scrollTop+=dy;hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }
 app.addEventListener('dragstart',e=>e.preventDefault())
