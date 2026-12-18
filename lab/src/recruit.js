@@ -361,7 +361,7 @@ function queueTriple(p,count){
 function gild(p,u,t,place){
   if(!cpu(p)){
    p.triples.push('金色'+names[u.id]+' · '+place)
-   ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:names[v.id]}))})
+   ;(p.tripleFx??=[]).push({id:u.id,name:names[u.id],tier:u.l,place,happy:[...t,u].some(v=>v.happy),cards:[...t,u].map(v=>({id:v.id,tier:v.l,name:cardName(v),happy:v.happy}))})
   }
   // A plain giant can still carry the discovery earned by three small stitchers.
   if(u.id===27)u.extraDiscoveries=[...t,u].filter(v=>v.tripleReward).length

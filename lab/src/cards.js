@@ -35,7 +35,7 @@ const undead=u=>nativeType(u,1)||u.undead
 const matches=(p,u,t)=>nativeType(u,t)||t===1&&u.undead||t===0&&withSkill(p.b,9).length>0
 const regular=defs.slice(0,72).map(d=>d.id===55?defs[91]:d).concat(defs.slice(93),defs.slice(72,91))
 const price=u=>u.id===91?2:3
-const cardName=u=>u.evolved?"鱼人侠":names[u.id]
+const cardName=u=>u.id===110&&u.happy?'快乐的暮星':u.evolved?"鱼人侠":names[u.id]
 const tierPool=l=>regular.filter(d=>d.l===l)
 const poolTo=l=>regular.filter(d=>d.l<=l)
 function skillText(u,id){
@@ -48,4 +48,4 @@ function textFor(u){
  return body
 }
 
-const homecoming=u=>u.id===110?'抱墩布回窝':u.id===50?'回窝':''
+const homecoming=u=>u.id===110?(u.happy?'抱墩布回窝':'回窝'):u.id===50?'回窝':''

@@ -68,6 +68,7 @@ function duel(p,q,ghost=false){
  }
  function snapshotTasks(f){
   if(!f)return
+  f.joy=factories.map(team=>team?.joy)
   f.command=factories.map(team=>team?.aura||0)
   f.jobs=[...roster].map(([v,from])=>({...v.src,from,worked:!v.idle,count:v.count}))
   for(const w of f.flat())if(w.src){
@@ -346,7 +347,18 @@ function duel(p,q,ghost=false){
   for(let [i,u] of b.slice().entries()){
    if(!alive(s,u))continue
    if(has(u,11)||has(u,16))flash(u,'回合结束')
-   if(has(u,108)&&live(1-s).length)freezeUnit(1-s,live(1-s)[0])
+   if(has(u,108)&&live(1-s).length){
+    const targets=live(1-s)
+    const upgraded=u.id===108&&mastered(u)
+    for(const enemy of new Set(upgraded?[targets[0],targets.at(-1)]:[targets[0]])){
+     if(enemy.frozen)continue
+     freezeUnit(1-s,enemy)
+     if(upgraded){
+      for(const ally of live(s))grow(ally,3)
+      note(s,'霜锁哨塔 · 冻结敌人，全队永久 +3/+3')
+     }
+    }
+   }
    if(has(u,13)||has(u,17))flash(u,'开战')
    if(has(u,13))freezeUnit(s,u)
    if(has(u,17))for(let v of live(1-s).sort((a,b)=>b.a-a.a).slice(0,u.z))freezeUnit(1-s,v)
@@ -435,6 +447,7 @@ function duel(p,q,ghost=false){
   if(!alive(s,u)||!b.length)return
   const defender=lion&&!groups[s][u.slot]&&adjacent(a,u,1)
   if(defender)freezeUnit(s,defender)
+  if(u.id===109&&mastered(u)){grow(u,10);flash(u,'精通 +10/+10');note(s,'破阵斩机 · 攻击前永久 +10/+10')}
   if(reason)flash(u,reason)
   if(has(u,8)){
    flash(u,'晶核')
@@ -570,8 +583,8 @@ function duel(p,q,ghost=false){
  stitch(0);stitch(1)
  for(const s of [0,1]){
   // All allies must be listening before a starting captain wakes the team.
-  for(const v of teams[s])if(!has(v,110))observe(s,v)
-  for(const v of teams[s])if(has(v,110))observe(s,v)
+  for(const v of teams[s])if(!v.happy)observe(s,v)
+  for(const v of teams[s])if(v.happy)observe(s,v)
  }
  for(const s of [0,1])for(const v of live(s)){
   if(!v.idle||v.id!==98||teams[s].length<2||hands[s].length>=10)continue

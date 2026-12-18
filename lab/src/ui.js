@@ -21,9 +21,9 @@ function playTripleAnimation(event){
  stage.innerHTML=`<div class='tripleScene'>
   <div class='tripleHeading'>三连合成</div>
   <div class='tripleSub'>${event.plain?'小型缝合怪 → 巨型缝合怪':'金色合成'}</div>
-  <div class='tripleSources'>${cards.map((v,i)=>`<div class='tripleSource' style='--source-index:${i}'><span>${'★'.repeat(v.tier||event.tier||1)}</span>${cardArt(v.id,v.evolved)}<b>${v.name||cardName(v)}</b></div>`).join('')}</div>
+  <div class='tripleSources'>${cards.map((v,i)=>`<div class='tripleSource' style='--source-index:${i}'><span>${'★'.repeat(v.tier||event.tier||1)}</span>${cardArt(v.id,v.evolved||v.happy)}<b>${v.name||cardName(v)}</b></div>`).join('')}</div>
   <div class='tripleBurst' aria-hidden='true'>✦</div>
-  <div class='tripleGoldCard'><span class='tripleGoldLabel'>${event.plain?'普通 · 四星':'金色'}</span>${cardArt(event.id)}<strong>${event.name||names[event.id]}</strong><small>三连完成</small></div>
+  <div class='tripleGoldCard'><span class='tripleGoldLabel'>${event.plain?'普通 · 四星':'金色'}</span>${cardArt(event.id,event.happy)}<strong>${event.name||names[event.id]}</strong><small>三连完成</small></div>
   <button class='tripleSkip' onclick='finishTripleAnimation()'>跳过动画</button>
  </div>`
  document.body.append(stage)
@@ -60,7 +60,7 @@ function catalogUnit(id,gold=false,evolved=false){
  return u
 }
 function entry(u){
- return `<div class=preview data-book="${u.id}" data-gold="${Number(u.z===2)}" data-evolved="${Number(!!u.evolved)}" style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id,u.evolved)}</span><div><b>${u.z===2?'金色 · ':''}${cardName(u)}</b>　<small>${'★'.repeat(u.l)} · ${tribeLabel(u)}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${rich(textFor(u))}</p></div></div>`
+ return `<div class=preview data-book="${u.id}" data-gold="${Number(u.z===2)}" data-evolved="${Number(!!u.evolved)}" style="--edge:${accents[u.t]}"><span class="miniFrame tier${u.l}">${trim(u.l)}${cardArt(u.id,u.evolved||u.happy)}</span><div><b>${u.z===2?'金色 · ':''}${cardName(u)}</b>　<small>${'★'.repeat(u.l)} · ${tribeLabel(u)}　</small><strong>⚔ ${u.a}　<span class=hp>♥ ${u.h}</span></strong><p>${rich(textFor(u))}</p></div></div>`
 }
 function book(t=0,gold=false){
  const list=defs.filter(d=>printedType(d,t)).map(d=>catalogUnit(d.id,gold))
@@ -148,7 +148,7 @@ function handSlots(cards=m.reserve,locked=false){
   const action=locked?'aria-disabled="true"':'onclick="inspect(\'reserve\','+idx+')"'
   const state=lockedCard(v)?'🔒 '+(v.unlockRound-round)+'轮':locked&&v?(v.back?'回归中':v.queued?'排队中':''):''
   if(v?.core)return `<button class="held crystal" data-hand="${i}" data-index="${idx}" ${action}><span>♦</span><strong>元素晶核</strong><small>+${v.a} / +${v.h}</small></button>`
-  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved)}<strong>${state||cardName(v)}</strong>${v.tripleReward&&v.id===27?'<span class=fryCount>发现×'+(1+(v.extraDiscoveries||0))+'</span>':''}${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
+  return v?`<button data-hand="${i}" data-index="${idx}" class="held ${starClass(v)}${v.z===2?'goldHand ':''}tier${v.l}" style="--edge:${accents[v.t]}" ${action}>${trim(v.l)}${effects(v)}<b>${v.z===2?'金 ':''}${'★'.repeat(v.l)}</b>${cardArt(v.id,v.evolved||v.happy)}<strong>${state||cardName(v)}</strong>${v.tripleReward&&v.id===27?'<span class=fryCount>发现×'+(1+(v.extraDiscoveries||0))+'</span>':''}${v.id===55&&!v.evolved?'<span class=fryCount>'+(v.fryGrowth||0)+'/9</span>':''}<small>${v.a} / ${v.h}</small></button>`:`<span class=vacant data-hand="${i}" aria-label="空位 ${i+1}">${String(i+1).padStart(2,'0')}</span>`
  }).join('')
 }
 function cards(a,shop=false){
@@ -158,7 +158,7 @@ function cards(a,shop=false){
  const d=defs[u.id],c=accents[u.t],golden=u.z===2
  const badge=(!shop&&!busy&&robotReady(u)?"可晋升":"")+(shop&&u.id===91?"2金":"")+(!busy&&!shop&&u.skills.some(k=>k in costs&&!u.used.includes(k))?"◆":"")+(shop&&copies(m,u).length===2?'三连':'')
  const giantProgress=!shop&&a===m.b&&has(u,11)?`<span class="giantProgress ${(m.trades||0)>=6?'done':''}" aria-label="本回合元素买卖进度 ${Math.min(6,m.trades||0)}/6${(m.trades||0)>=6?'，已达成':''}"><small><span>${(m.trades||0)>=6?'✓ 已达成':'元素买卖'} </span>${Math.min(6,m.trades||0)}/6</small><progress max="6" value="${Math.min(6,m.trades||0)}"></progress></span>`:''
- return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card ${u.idle?"loafing":u.idle===false?"working":""} tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?'<span class="graveMark'+(homecoming(u)&&!u.revive?' homecoming':'')+'">'+(u.revive?'复生 · ♥1':homecoming(u)||'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
+ return `<button ${u.revive?'data-revive="1"':''} ${u.covered?'data-cover="1"':''} ${u.shieldBroken?'data-broken="1"':''} ${u.poisoned?'data-poisoned="1"':''} data-reason="${u.reason||''}" ${shop?'data-shop="'+i+'"':'data-slot="'+k+'"'} data-index="${i}" class="card ${starClass(u)}${u.idle?"loafing":u.idle===false?"working":""} tier${u.l} ${u.a>=100||u.h>=100?'tallStats ':''}${golden?'gilt ':''}${u.role?u.role+(u.h<=0?' fallen':''):!shop&&!busy&&sel===i?'selected':''}" style="--edge:${c};--t:${c}44" onclick="${busy?'':shop?"inspect('shop',"+i+")":"act('select',"+i+")"}">${trim(u.l)}${effects(u)}<b>${'★'.repeat(u.l)} ${golden?'金':''}</b><em>${badge}</em>${cardArt(u.id,u.evolved||u.happy)}${u.hit?'<span class=impact>'+u.hit+'</span>':''}${u.h<=0?'<span class="graveMark'+(homecoming(u)&&!u.revive?' homecoming':'')+'">'+(u.revive?'复生 · ♥1':homecoming(u)||'阵亡')+"</span>":""}<strong>${cardName(u)}</strong><small>${tribeLabel(u)}${shop?'':u.t===5?'':' · '+d.tag}</small>${shop?'<span class="rules">'+shopRules(u)+'</span>':''}${giantProgress}${shop?'':jobMeter(u)}<div class=stats><span>⚔${u.a}</span><span class=hp data-before="♥${u.before??u.h}">♥${u.h}</span></div></button>`
   }).join('')
 }
 function previewStitch(board){
@@ -421,7 +421,22 @@ function resolveTarget(i,mode){
 function promotionText(u){
  return '开工 '+u.task+'/'+robotGoal(u)+' · '+(robotReady(u)?'可晋升':'再开工 '+(robotGoal(u)-u.task)+' 次升至★'+(u.l+1))
 }
+function starClass(v){
+ if(!busy&&(canHug(m,v)||v.id===50&&m.b.some(w=>canHug(m,w))))return 'hugReady '+(mastered(v)?'mastered ':'')
+ return mastered(v)?'mastered ':''
+}
+function hugDunbu(){
+ const u=m.b[sel]
+ if(busy||!embrace(m,u))return
+ draw()
+ const scene=document.createElement('div')
+ scene.className='starScene cuddle'
+ scene.innerHTML='<div class="starHalo"></div><div class="starEmblem">'+cardArt(110,true)+'<b>♥ 暮星感到快乐 ♥</b><small>摸鱼结束，快乐永久保留。</small></div>'
+ app.append(scene)
+ setTimeout(()=>scene.remove(),1750)
+}
 function robotAction(u){
+ if(u.id===110&&!u.happy)return canHug(m,u)?'<button class="cta hugButton" onclick="hugDunbu()">♥ 拥抱墩布 · 0费</button>':'<span>寻找墩布 · 酒馆、手牌或战场</span>'
  return (u.l<5?'<span>'+promotionText(u)+'</span>':'')+
   (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
 }
@@ -464,7 +479,8 @@ function jobStatus(v){
 }
 function jobMeter(u){
  const battle=u.idle!==undefined
- if(!battle&&(u.t!==5||u.l===5))return ''
+ if(!battle&&u.t!==5)return ''
+ if(!battle&&masteryGoal(u))return '<span class="giantProgress robotProgress"><small>'+masteryText(u)+'</small><progress max="'+masteryGoal(u)+'" value="'+u.task+'"></progress></span>'
  const goal=battle?jobSpec(u)[1]:robotGoal(u)
  const ready=battle?!u.idle:robotReady(u)
  const done=ready?goal:battle?u.count:u.task
@@ -476,10 +492,10 @@ function jobList(board,mode='shop',command=0){
  if(!jobs.length&&!command)return ''
  const lines=jobs.map(v=>{
   const ready=mode==='shop'?robotReady(v):mode==='report'?v.worked:!v.idle
-  const detail=mode==='shop'?'摸鱼至 '+jobSpec(v)[3]+(v.l<5?' · '+promotionText(v):''):
-   mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):''):jobStatus(v)
+  const detail=mode==='shop'?'摸鱼至 '+jobSpec(v)[3]+(v.l<5?' · '+promotionText(v):' · '+masteryText(v)):
+   mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):''):jobStatus(v)+(masteryGoal(v)?' · '+masteryText(v):'')
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升'}[mode]
+ const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }

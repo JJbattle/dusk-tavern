@@ -10,7 +10,7 @@ if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻�
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
 }
-const highlighted=x=>/墩布 · .*号百兽之王| 开工 ·| 摸鱼 ·| 暮星加班/.test(x)
+const highlighted=x=>/墩布 · .*号百兽之王| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
 function payLog(lines){
  return lines.length?'<div class="payLog">'+lines.join('<br>')+'</div>':''
 }
@@ -96,7 +96,7 @@ if(!done){
  }
  const captains=[0,1].filter(s=>f.command?.[s]&&(!pos||frames[pos-1].command?.[s]!==f.command[s]))
  if(captains.length&&playing&&!reduced()){
-  starEntrance(captains)
+  starEntrance(captains,captains.some(s=>f.joy?.[s]))
   timer=setTimeout(reveal,1700/speed)
  }else reveal()
 }}

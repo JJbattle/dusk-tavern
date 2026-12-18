@@ -53,7 +53,7 @@ for(let id=93;id<=110;id++){
  assert(notesOf(r).some(x=>x.includes('冻结')))
 }
 {
- const r=fightBots([110,94,98,107],[wall()])
+ const r=fightBots([{...unit(110),happy:true},94,98,107],[wall()])
  assert(!r.frames.some(f=>f.rest))
  assert.equal(m.b[1].task,1)
  assert.equal(m.b[2].task,1)
@@ -61,18 +61,18 @@ for(let id=93;id<=110;id++){
  assert(!notesOf(r).some(x=>x.includes('开战回手')))
 }
 for(const z of [1,2]){
- const r=fightBots([{...unit(110),z,wind:true}],[wall()])
+ const r=fightBots([{...unit(110),happy:true,z,wind:true}],[wall()])
  const turns=r.frames.filter(f=>f.turn===0&&!f[0][0].reason).length
  assert(turns>1)
  assert.equal(m.b[0].a,defs[110].a+turns*5*z)
 }
 {
- const r=fightBots([{...unit(110),h:1},{...unit(94),h:100}],[{...wall(),a:10}])
+ const r=fightBots([{...unit(110),happy:true,h:1},{...unit(94),h:100}],[{...wall(),a:10}])
  assert.equal(m.b[1].task,1)
  assert(notesOf(r).filter(x=>x.includes('小铁皮 暮星加班')).length>=2)
 }
 {
- const r=fightBots([110,{...unit(61),h:1}],[{...wall(),guard:true}],[96])
+ const r=fightBots([{...unit(110),happy:true},{...unit(61),h:1}],[{...wall(),guard:true}],[96])
  assert.equal(m.reserve[0].task,1)
 }
 {
@@ -105,7 +105,7 @@ for(const [id,t] of [[96,2],[97,1],[98,3],[101,2],[102,0],[106,1],[108,0]]){
  assert.deepEqual(permanentTypes(unit(id)),[t,5])
 }
 {
- const r=fightBots([110,102],[wall()])
+ const r=fightBots([{...unit(110),happy:true},102],[wall()])
  const forge=m.b[1],a=forge.a,c=m.reserve.find(v=>v.core)
  assert(c&&attachCore(m,c,forge))
  assert.equal(forge.a,a+c.a)
@@ -134,3 +134,56 @@ for(const z of [1,2]){
  assert(textFor(v).includes('全部三类'))
 }
 console.log('18 robot cards, work chains, hand return, stalemate, captain, promotion and triples passed')
+for(const zone of ['shop','reserve','b']){
+ autoSim=true;start(9)
+ const star=unit(110),king=unit(50)
+ m.b=[star];m.shop=[];m.reserve=[];m.g=0
+ assert(!embrace(m,star))
+ m[zone].push(king)
+ assert(embrace(m,star)&&!embrace(m,star))
+ assert(m[zone].includes(king)&&nativeType(star,2)&&machine(star)&&!m.g)
+ assert(textFor(star).includes('永久满足'))
+}
+{
+ const r=fightBots([94,110],[wall()])
+ assert(!r.frames.some(f=>f.command?.[0]))
+}
+{
+ const r=fightBots([94,99,110,97,50],[wall()])
+ assert.equal(notesOf(r).filter(x=>x.includes('协作唤醒')).length,1)
+ assert.equal(r.frames.flatMap(f=>f.kings||[]).length,1)
+ assert(r.frames[0].command[0]===1)
+}
+{
+ const star={...unit(110),happy:true,task:2}
+ const r=fightBots([star,{...unit(107),task:2},{...unit(109),task:1}],[{...wall(),h:400}])
+ assert(m.b.every(mastered))
+ assert(m.b[2].wind&&m.b[2].tough)
+ assert(r.frames[0].command[0]===2)
+ assert.equal(star.a,3+6+10*r.frames.filter(f=>f.turn===0&&f[0][0].role==='strike'&&!f[0][0].reason).length)
+ assert(notesOf(r).some(x=>x.includes('攻击前永久')))
+ assert(r.frames[0].signals.some(x=>x.label.keyword?.includes('、')))
+ const again=fightBots(m.b,[wall()])
+ assert(!notesOf(again).some(x=>x.includes('精通达成')))
+}
+{
+ const tower={...unit(108),task:3}
+ fightBots([tower],[wall(),wall()])
+ assert.equal(tower.a,defs[108].a+2+6)
+}
+{
+ const v=unit(110)
+ mergeRobots(v,[{...unit(110),task:2,happy:true},{...unit(110),task:2}])
+ assert(v.task===3&&v.happy&&nativeType(v,2))
+}
+{
+ const star={...unit(110),happy:true,z:2}
+ for(const n of [1,2,3,3]){
+  const r=fightBots([star],[wall()])
+  assert.equal(star.task,n)
+  assert.equal(r.frames[0].command[0],n===3?4:2)
+ }
+ const tower={...unit(108),task:3}
+ fightBots([tower],[wall()])
+ assert.equal(tower.a,defs[108].a+2+3)
+}

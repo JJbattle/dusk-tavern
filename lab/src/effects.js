@@ -101,6 +101,7 @@ function showSignals(events,frame){
    if(!frame)setTimeout(()=>line.remove(),1200)
    continue
   }
+  if(labels.includes('◆ 精通'))el.classList.add('masterBurst')
   const badge=document.createElement('span')
   badge.className='skillFlash'
   badge.textContent=text
@@ -143,13 +144,17 @@ function swallow({items,a,h}){
 
 // The entire cut-in belongs to the current replay frame. Seeking or skipping
 // replaces the arena and cancels its timeline, including the star trails.
-function starEntrance(sides){
+function starEntrance(sides,happy){
  const stage=document.createElement('div')
  stage.className='starScene'
  stage.innerHTML=`<div class="starHalo"></div><div class="starEmblem">
   <div class="starOrbit"></div><img alt="暮星抱着打哈欠的墩布" class="starPortrait" src="data:image/webp;base64,__STAR_YAWN__">
   <b>✦ 暮星感到快乐 ✦</b><small>${sides.length===2?'双方':sides[0]?'敌方':'我方'}机器人 · 全员开工</small>
  </div>`
+ if(!happy){
+  stage.querySelector('img').outerHTML=cardArt(110)
+  stage.querySelector('b').textContent='✦ 暮星接管指挥 ✦'
+ }
  app.querySelector('.arena').append(stage)
  const emblem=stage.querySelector('.starEmblem')
  motion(stage,[{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.69},{opacity:0}],1690)

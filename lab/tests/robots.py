@@ -16,8 +16,8 @@ with sync_playwright() as w:
         p.locator('dialog .close').click()
         p.evaluate("""()=>{start(9);m.b=[93,94,96,101,103,107,110].map(unit);m.b[0].task=robotGoal(m.b[0]);arrange(m.b);draw()}""")
         assert '计划手册' not in p.locator('body').inner_text()
-        assert '快乐' in p.locator('.jobList').inner_text()
-        assert p.locator('.board .robotProgress').count()==5
+        assert '另两台机器人' in p.locator('.jobList').inner_text()
+        assert p.locator('.board .robotProgress').count()==7
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('.board [data-slot="0"]').click()
         p.locator('button').filter(has_text='晋升 · 0费').click()
@@ -52,7 +52,7 @@ with sync_playwright() as w:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('footer button').filter(has_text='直接结算').click()
         assert '开工与晋升' in p.locator('.summary').inner_text()
-        p.evaluate("""()=>{m.b=[110,93,96,101,105,98,107].map(unit);foe.b=[{...unit(1),h:70,a:0}];
+        p.evaluate("""()=>{m.b=[110,93,96,101,105,98,107].map(unit);m.b[0].happy=true;foe.b=[{...unit(1),h:70,a:0}];
           replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
         assert p.locator('.team .working').count()==7
         assert '暮星' in p.locator('.payLog').inner_text()
@@ -65,7 +65,7 @@ with sync_playwright() as w:
         assert p.evaluate("""()=>{const img=document.querySelector(".starScene img"); return img.decode().then(()=>img.naturalWidth===384 && img.src!==document.querySelector(".team .starPortrait").src)}""")
         p.evaluate("show(0)")
         assert not p.locator(".starScene").count()
-        p.evaluate("""()=>{m.b=[unit(110)];foe.b=[{...unit(50),a:999,h:1}];
+        p.evaluate("""()=>{m.b=[{...unit(110),happy:true}];foe.b=[{...unit(50),a:999,h:1}];
           replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
         assert '抱墩布回窝' in p.locator('.homecoming').all_inner_texts()
         assert '敌方百兽之王 回窝' in p.locator('.deathText').inner_text()
@@ -73,6 +73,15 @@ with sync_playwright() as w:
         p.evaluate('show(replay.frames.length-1)')
         assert '抱墩布回窝' in p.locator('.arena').inner_text()
         assert p.evaluate("departureText([[{id:110,h:0}],[{id:94,h:0}]])").endswith('阵亡　敌方瞌睡小铁皮')
+        for zone in ['shop','reserve','b']:
+            p.evaluate("""zone=>{start(9);m.g=0;m.b=[unit(110)];m.shop=[];m.reserve=[];m[zone].push(unit(50));sel=null;draw()}""",zone)
+            assert p.locator('.hugReady').count()==2
+            p.locator('.board .hugReady').first.click()
+            p.locator('.hugButton').click()
+            assert p.evaluate("m.b[0].happy&&nativeType(m.b[0],2)&&m.g===0")
+            assert not p.locator('.hugReady').count()
+            assert p.locator('.cuddle').count()
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         p.close()
         print(width,'OK')

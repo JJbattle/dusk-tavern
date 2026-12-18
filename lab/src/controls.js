@@ -1,5 +1,6 @@
 const gloss={
- "暮星感到快乐":"设计师把我做进了酒馆。永久满足，开战即生效。",
+ "精通":"五星机器人每战开工一次记1点。三连合并进度。达标永久解锁一次，金色保留。",
+ "暮星感到快乐":"拥抱墩布后永久满足，开战或登场立即指挥。",
  "摸鱼":"开战时等待卡面条件。轮到自己仍在等待，跳过主动攻击，每战首次永久获得等同星级的攻血。每战首次摸鱼成长还从未持有的坚韧、风怒、圣盾、顺劈中随机获得一个，仅本场有效。能反击和协击。",
  "开工":"条件达成立即触发一次，之后正常行动，不补发攻击。复生、回归不重置。",
  "晋升":"每战开工一次计1点。达标后选中随从，免费发现高一星机器人并原位变身。身材、关键词、技能通常选一类。晋升教官在场选两类，金色教官全继承。换用新机体的条件。",
@@ -82,6 +83,7 @@ function cardDetails(u){
  const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
  if(u.frozen)flags.push('冻结')
  const progress=[]
+ if(masteryGoal(u))progress.push(masteryText(u))
  if(u.idle!==undefined)progress.push(jobStatus(u))
  else if(u.t===5&&u.l<5)progress.push(promotionText(u))
  if(u.id===55&&!u.evolved)progress.push('成长 '+(u.fryGrowth||0)+'/9')
@@ -90,7 +92,7 @@ function cardDetails(u){
  if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
  const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
- return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
+ return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved||u.happy)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
 }
 let tip
 function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
@@ -216,7 +218,7 @@ document.addEventListener('pointermove',e=>{
   hideTip();d.el.setPointerCapture(e.pointerId)
   d.ghost=document.createElement('div');d.ghost.className='floating'
   if(d.u.core)highlightElements()
-  d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id)+names[d.u.id]
+  d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id,d.u.evolved||d.u.happy)+cardName(d.u)
   document.body.append(d.ghost);d.el.classList.add('lifting')
   app.dataset.drag=d.zone;follow()
  }

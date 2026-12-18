@@ -110,6 +110,7 @@ function useSkills(p){
 function bot(p){
  if(p.hero===8&&round<3)return
  promoteAI(p)
+ for(const u of p.b)embrace(p,u)
  const expert=difficulty===2
  const smart=()=>expert||R()>(difficulty===1?.5:.12)
  if(difficulty!==1&&p.hero===8&&round===3){
@@ -189,6 +190,7 @@ function bot(p){
   if(trade&&p.b.length<7&&buy(p,trade)&&deploy(p,p.reserve.indexOf(trade))&&p.b.includes(trade))sell(p,p.b.indexOf(trade))
  }
  for(let tries=0;tries<(difficulty===1?4:10);tries++){
+  for(const u of p.b)embrace(p,u)
   if(difficulty!==1&&p.hero===5&&p.g===2&&p.b.length>=5&&!handFull(p)){
    const sellable=p.b.filter(v=>nativeType(v,p.focus)&&v.z===1&&!engine(v)&&copies(p,v).length===1)
    const cut=sortBy(sellable,v=>-value(p,v))[0]
@@ -264,6 +266,7 @@ function bot(p){
   }
  }
  promoteAI(p)
+ for(const u of p.b)embrace(p,u)
  if(p.focus===5)p.b=sortBy(p.b,u=>[94,93,104,102].includes(u.id)?4:!machine(u)?3:[96,100,101].includes(u.id)?2:1)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
  const giant=p.b.findIndex(goldenGiant)

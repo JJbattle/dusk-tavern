@@ -8,6 +8,7 @@ modules=['data','cards','rewards','recruit','neutral','robots','combat','match',
 js='\n;\n'.join(read('src/'+m+'.js') for m in modules)
 js=js.replace('__STAR_PORTRAIT__',base64.b64encode((base/'src/dusk-star.webp').read_bytes()).decode('ascii'))
 js=js.replace('__STAR_YAWN__',base64.b64encode((base/'src/dusk-yawn.webp').read_bytes()).decode('ascii'))
+js=js.replace('__STAR_SOLO__',base64.b64encode((base/'src/dusk-solo.webp').read_bytes()).decode('ascii'))
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
 
 welcome=read('src/welcome.html')

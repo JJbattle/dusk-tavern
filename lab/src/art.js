@@ -19,6 +19,7 @@ const tavernPortrait = (() => {
  const sides=[-1,1]
  const N=44
  function portrait(id,isHero,evolved=false){
+  if(!isHero&&id===110&&!evolved)return '<img alt="暮星" class="starPortrait" src="data:image/webp;base64,__STAR_SOLO__">'
   if(!isHero&&id===110)return '<img alt="" class="starPortrait" src="data:image/webp;base64,__STAR_PORTRAIT__">'
   const key=(isHero?'h':'c')+id+(evolved?'x':'')
   if(cache.has(key))return cache.get(key)
