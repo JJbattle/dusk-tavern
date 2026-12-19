@@ -2,7 +2,7 @@ function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7
 const fishPlan=p=>difficulty!==1&&p.focus===3
 const engine=v=>[58,62,65,68,70,71].includes(v.id)
 const caller=v=>[54,56,57,61,70].includes(v.id)
-// Weights apply only to the challenge bot. Do not pay twice for a passive
+// Standard and challenge share strategy weights. Do not pay twice for a passive
 // that cannot stack, but keep the option of completing a triple.
 const buildAround=[[6,14,16],[23,27,35],[45,48,50],[62,68,71],[],[99,107,110]]
 function keyCard(p,u){
@@ -11,23 +11,21 @@ function keyCard(p,u){
 function planValue(p,u){
  if(difficulty===1)return 0
  let n=0
- if(difficulty===2){
-  if(keyCard(p,u))n+=42
-  if(p.focus===1&&[20,22,26,28,30].includes(u.id))n+=12
-  if(p.focus===5&&[103,105,108].includes(u.id))n+=12
-  if(p.focus===2&&[38,46,51,53].includes(u.id))n+=10
-  // Value replayable economy and buffs while shopping, then free the slot.
-  const shopping=p.shop.includes(u)||p.reserve.includes(u)
-  if(shopping&&reusableCry(u)&&p.b.length>=3){
-   n+=({1:7,3:6,7:12,37:10,40:6,54:6,75:14,76:7,79:8,80:11,84:18,86:10,87:20,88:50,89:22})[u.id]||0
-  }
-  if(u.id===74&&round<=5)n+=14
-  if(u.id===41||u.id===50||u.id===90)n+=22
-  if(u.venom)n+=round
-  if(u.fragile&&!u.venom)n-=5
-  if(u.id===16)n+=Math.min(45,(p.market+p.heat)*allies(p,0).length)
+ if(keyCard(p,u))n+=42
+ if(p.focus===1&&[20,22,26,28,30].includes(u.id))n+=12
+ if(p.focus===5&&[103,105,108].includes(u.id))n+=12
+ if(p.focus===2&&[38,46,51,53].includes(u.id))n+=10
+ // Value replayable economy and buffs while shopping, then free the slot.
+ const shopping=p.shop.includes(u)||p.reserve.includes(u)
+ if(shopping&&reusableCry(u)&&p.b.length>=3){
+  n+=({1:7,3:6,7:12,37:10,40:6,54:6,75:14,76:7,79:8,80:11,84:18,86:10,87:20,88:50,89:22})[u.id]||0
  }
- if(p.focus===0&&difficulty!==1&&nativeType(u,0)){
+ if(u.id===74&&round<=5)n+=14
+ if(u.id===41||u.id===50||u.id===90)n+=22
+ if(u.venom)n+=round
+ if(u.fragile&&!u.venom)n-=5
+ if(u.id===16)n+=Math.min(45,(p.market+p.heat)*allies(p,0).length)
+ if(p.focus===0&&nativeType(u,0)){
   // Protect the shop engine when comparing a small support unit with a big body.
   if([6,14,16].includes(u.id))n+=40
   if(u.id===3&&p.reserve.some(v=>v.core)&&!p.b.includes(u))n+=12
@@ -102,7 +100,7 @@ function useSkills(p){
    if(food&&(whale||withSkill(p.b,71).length)&&allies(p,3).length>=3)activate(p,u,id,[food])
    continue
   }
-  if(difficulty===2&&[21,24,32,33].includes(id)){
+  if(difficulty!==1&&[21,24,32,33].includes(id)){
    list=list.filter(v=>!keyCard(p,v)&&!v.tripleReward&&v.z===1&&copies(p,v).length<2)
   }
   if(id===90)list=sortBy(p.shop,score)
@@ -124,8 +122,8 @@ function bot(p){
  if(p.hero===8&&round<3)return
  promoteAI(p)
  for(const u of p.b)embrace(p,u)
- const expert=difficulty===2
- const smart=()=>expert||R()>(difficulty===1?.5:.12)
+ const expert=difficulty!==1
+ const smart=()=>expert||R()>.5
  if(difficulty!==1&&p.hero===8&&round===3){
   // Build around the wake-up discoveries before evaluating the first shop.
   const anchor=sortBy(p.reserve.filter(v=>tribeIds.includes(v.t)),v=>score(v)+p.shop.filter(w=>nativeType(w,v.t)).length*4)[0]
