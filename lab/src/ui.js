@@ -443,17 +443,23 @@ function robotAction(u){
 function offerPromotion(){
  const u=m.b[sel]
  if(busy||!u||!robotReady(u))return
- const plans=promotionPlans(m,u)
+ const plans=promotionPlans(m,u),limit=promotionCount(m)
+ const heading='<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2>'
+ let shown=plans
  window.pickUpgrade=j=>{
-  const plan=plans[j]
-  if(busy||!plan||!info.open||!promoteRobot(m,u,plan.v,plan.keep))return
+  const plan=shown[j]
+  if(busy||!plan||!info.open||m.b[sel]!==u||!robotReady(u))return
+  if(plan.extras.length){
+   shown=extraPlans(plan)
+   popup(heading+'<p>晋升教官 · 已选 '+cardName(plan.v)+' 和'+plan.keep[0]+'，再选一项。下方显示最终效果。</p>'+
+    '<button onclick="showUpgrades()">返回原方案</button>'+shown.map(renderPlan).join(''),true,true)
+   return
+  }
+  if(!promoteRobot(m,u,plan.v,plan.keep))return
   sel=m.b.includes(plan.v)?m.b.indexOf(plan.v):null
   info.close();draw()
  }
- const limit=promotionCount(m)
- const title=limit===3?'金色晋升教官 · 全部继承':limit===2?'晋升教官 · 每套继承两类':'机体与继承内容已配对'
- popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>'+title+'。点选一套立即晋升，原位替换，不触发战吼。</p>'+
-  plans.map(({v,keep},j)=>{
+ function renderPlan({v,keep},j){
    const preview=unit(v.id)
    applyInheritance(u,preview,keep)
    imprint(m,preview)
@@ -462,10 +468,17 @@ function offerPromotion(){
    const notes=keep.map(k=>k==='身材'?'身材 +'+u.a+'/+'+u.h:k==='关键词'?'关键词 · '+(flags.join('、')||'无新增'):'技能 ×'+u.skills.length)
    const triple=copies(m,v).length>=2
    const base={...v,a:preview.a,h:preview.h}
-   return '<button class="entry upgradePlan" onclick="pickUpgrade('+j+')"><span class="keepLabel">继承 · '+notes.join(' ＋ ')+'</span>'+
+   const extra=shown!==plans?'<span class="extraLabel">额外继承 · '+keep[1]+'</span>':''
+   return '<button class="entry upgradePlan" onclick="pickUpgrade('+j+')">'+extra+'<span class="keepLabel">继承 · '+notes.join(' ＋ ')+'</span>'+
     (triple?'<span class="tripleWarn">★ 晋升后立即三连</span>':'')+entry(base)+
     (keep.includes('技能')?skillRows(u.skills,v,u):'')+'</button>'
-  }).join(''),true,true)
+ }
+ window.showUpgrades=()=>{
+  shown=plans
+  const title=limit===3?'金色晋升教官 · 全部继承':limit===2?'晋升教官 · 先选方案，再自选一项继承':'选择一套立即晋升'
+  popup(heading+'<p>'+title+'。原位替换，不触发战吼。</p>'+plans.map(renderPlan).join(''),true,true)
+ }
+ showUpgrades()
 }
 
 // Keep progress on the card even when narrow screens hide the tribe line.

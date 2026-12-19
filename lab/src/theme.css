@@ -526,3 +526,4 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
 .upgradePlan .keepLabel,.upgradePlan .tripleWarn{display:block;font-size:14px;line-height:1.55;color:#93f1df}
 .upgradePlan .tripleWarn{color:#ffde83}
 .upgradePlan .preview{margin-top:6px}
+.upgradePlan .extraLabel{display:block;font-size:16px;color:#ffda88;margin-bottom:4px}

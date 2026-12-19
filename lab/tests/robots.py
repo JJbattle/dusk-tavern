@@ -14,7 +14,7 @@ with sync_playwright() as w:
         assert p.locator('.book .preview').count()==18
         assert '暮星' in p.locator('.book').inner_text()
         p.locator('dialog .close').click()
-        p.evaluate("""()=>{start(9);m.b=[93,94,96,101,103,107,110].map(unit);m.b[0].task=robotGoal(m.b[0]);arrange(m.b);draw()}""")
+        p.evaluate("""()=>{start(9);R=()=>0;m.b=[93,94,96,101,103,107,110].map(unit);m.b[0].task=robotGoal(m.b[0]);arrange(m.b);draw()}""")
         assert '计划手册' not in p.locator('body').inner_text()
         assert '另两台机器人' in p.locator('.jobList').inner_text()
         assert p.locator('.board .robotProgress').count()==7
@@ -22,14 +22,24 @@ with sync_playwright() as w:
         p.locator('.board [data-slot="0"]').click()
         p.locator('button').filter(has_text='晋升 · 0费').click()
         assert p.locator('dialog .entry').count()==3
-        assert '身材' in p.locator('.keepLabel').first.inner_text()
-        assert '技能' in p.locator('.keepLabel').nth(1).inner_text()
-        p.locator('dialog .entry').nth(2).click()
+        labels=p.locator('.keepLabel')
+        assert '身材' in labels.first.inner_text() and '技能' in labels.nth(1).inner_text()
+        assert p.evaluate("document.querySelectorAll('dialog [data-book]')[0].dataset.book===document.querySelectorAll('dialog [data-book]')[1].dataset.book")
+        p.locator('dialog .entry').nth(1).click()
         assert p.evaluate("()=>!info.open&&m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
         for rank in (1,2):
             p.evaluate("""z=>{m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;m.b[0].skills.push(93);m.b[0].ranks={93:2};
                 arrange(m.b);sel=0;draw();offerPromotion()}""",rank)
-            preview=p.locator('dialog .entry').nth(2)
+            if rank==1:
+                original=p.locator('.upgradePlan').all_inner_texts()
+                p.locator('.upgradePlan').first.click()
+                assert p.locator('.extraLabel').count()==2
+                p.get_by_text('返回原方案').click()
+                assert original==p.locator('.upgradePlan').all_inner_texts()
+                p.locator('.upgradePlan').first.click()
+                preview=p.locator('.upgradePlan').filter(has_text='额外继承 · 技能')
+            else:
+                preview=p.locator('.upgradePlan').first
             assert preview.locator('.skillRow').count()==2
             inherited=preview.locator('.skillRow').all_inner_texts()
             assert '金色 · 右舷哨兵' in inherited[1] and '+2/+2' in inherited[1]
@@ -38,6 +48,7 @@ with sync_playwright() as w:
             preview.click()
             assert p.evaluate("has(m.b[0],94)&&m.b[0].l===2")
             assert p.evaluate("!!m.b[0].shield")==(rank==2)
+        p.evaluate("R=Math.random;void 0")
         p.evaluate("""()=>{m.b=[96,94,99].map(unit);foe.b=[{...unit(1),h:70,a:0}];
           busy=true;replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0,true)}""")
         assert '+' in p.locator('.restGrowth').first.inner_text()
@@ -62,7 +73,7 @@ with sync_playwright() as w:
         assert p.evaluate("""()=>{const img=document.querySelector(".starScene img"); return img.decode().then(()=>img.naturalWidth===384 && img.src!==document.querySelector(".team .starPortrait").src)}""")
         p.evaluate("show(0)")
         assert not p.locator(".starScene").count()
-        p.evaluate("""()=>{m.b=[{...unit(110),happy:true}];foe.b=[{...unit(50),a:999,h:1}];
+        p.evaluate("""()=>{R=()=>0.1;m.b=[{...unit(110),happy:true}];foe.b=[{...unit(50),a:999,h:1}];
           replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
         assert '抱墩布回窝' in p.locator('.homecoming').all_inner_texts()
         assert '敌方百兽之王 回窝' in p.locator('.deathText').inner_text()
@@ -71,7 +82,7 @@ with sync_playwright() as w:
         assert '抱墩布回窝' in p.locator('.arena').inner_text()
         assert p.evaluate("departureText([[{id:110,h:0}],[{id:94,h:0}]])").endswith('阵亡　敌方瞌睡小铁皮')
         for zone in ['shop','reserve','b']:
-            p.evaluate("""zone=>{start(9);m.g=0;m.b=[unit(110)];m.shop=[];m.reserve=[];m[zone].push(unit(50));sel=null;draw()}""",zone)
+            p.evaluate("""zone=>{R=Math.random;start(9);m.g=0;m.b=[unit(110)];m.shop=[];m.reserve=[];m[zone].push(unit(50));sel=null;draw()}""",zone)
             assert p.locator('.hugReady').count()==2
             p.locator('.board .hugReady').first.click()
             p.locator('.hugButton').click()

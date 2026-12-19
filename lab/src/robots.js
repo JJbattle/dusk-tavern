@@ -47,9 +47,6 @@ function mergeRobots(u,pair){
 function promotionCount(p){
  return 1+Math.max(0,...p.b.map(v=>skillRank(v,105)))
 }
-function promotionChoices(u){
- return sample(defs.filter(d=>d.t===5&&d.l===u.l+1),3).map(d=>unit(d.id))
-}
 function applyInheritance(u,v,keep){
  if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun}
  if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
@@ -73,18 +70,35 @@ function promoteRobot(p,u,v,keep){
  mergeOwned(p);deliver(p)
  return true
 }
-function promotionPlans(p,u){
+// Draw distinct outcomes, not distinct chassis. A gold coach makes all
+// inheritance paths identical, so each chassis has a single ticket.
+function promotionPool(p,u){
  const limit=promotionCount(p)
- const flags=Object.keys(keys).filter(k=>u[k])
- return promotionChoices(u).map((v,i)=>{
-  const keep=Array.from({length:limit},(_,j)=>inheritance[(i+j)%3])
-  if(keep.includes('关键词')&&!flags.some(k=>!v[k])&&limit===1)keep[0]='技能'
-  return {v,keep}
- })
+ const pool=[]
+ for(const d of defs){
+  if(d.t!==5||d.l!==u.l+1)continue
+  if(limit===3){
+   pool.push({v:unit(d.id),keep:inheritance.slice(),extras:[]})
+   continue
+  }
+  const native=unit(d.id)
+  const valid=inheritance.filter(k=>k!=='关键词'||Object.keys(keys).some(key=>u[key]&&!native[key]))
+  for(const k of valid)pool.push({
+   v:unit(d.id),keep:[k],extras:limit===2?valid.filter(x=>x!==k):[]
+  })
+ }
+ return pool
+}
+function promotionPlans(p,u){
+ return sample(promotionPool(p,u),3)
+}
+function extraPlans({v,keep,extras}){
+ return extras.map(k=>({v,keep:[...keep,k],extras:[]}))
 }
 function promoteAI(p){
  for(const u of p.b.slice().filter(robotReady).sort((a,b)=>skillRank(a,105)-skillRank(b,105))){
-  const {v,keep}=sortBy(promotionPlans(p,u),({v,keep})=>{
+  const options=promotionPlans(p,u).flatMap(plan=>plan.extras.length?extraPlans(plan):[plan])
+  const {v,keep}=sortBy(options,({v,keep})=>{
    const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
    return value(p,v)+keep.reduce((s,k)=>s+weights[k],0)
   })[0]

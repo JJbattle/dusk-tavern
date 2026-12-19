@@ -191,13 +191,37 @@ for(const zone of ['shop','reserve','b']){
  autoSim=true;start(9)
  const u=unit(94),coach=unit(105)
  m.b=[u]
- assert.deepEqual(promotionPlans(m,u).map(x=>x.keep),[['身材'],['技能'],['技能']])
+ const pool=promotionPool(m,u)
+ assert.equal(pool.length,6)
+ assert(!pool.some(plan=>plan.keep.includes('关键词')))
+ const all=promotionPlans(m,u)
+ assert.equal(new Set(all.map(x=>x.v.id+':'+x.keep[0])).size,3)
+ assert(new Set(all.map(x=>x.v.id)).size<3)
  u.shield=true
- const plans=promotionPlans(m,u)
- assert.equal(new Set(plans.map(x=>x.v.id)).size,3)
- assert.deepEqual(plans.map(x=>x.keep),[['身材'],['关键词'],['技能']])
+ function checkOdds(source,hit,total){
+  const list=promotionPool(m,source)
+  const target=list[0].v.id
+  let count=0,found=0
+  for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++)for(let c=b+1;c<list.length;c++){
+   count++
+   if([a,b,c].some(i=>list[i].v.id===target))found++
+  }
+  assert.deepEqual([found,count],[hit,total])
+ }
+ checkOdds(u,64,84)
+ checkOdds({...unit(104),shield:true},136,220)
+ const same=promotionPool(m,{...unit(96),guard:true})
+ assert(!same.some(x=>x.v.id===100&&x.keep.includes('关键词')))
+ assert.equal(same.length,11)
  m.b.push(coach)
- assert.deepEqual(promotionPlans(m,u).map(x=>x.keep),[['身材','关键词'],['关键词','技能'],['技能','身材']])
+ const plans=promotionPlans(m,u)
+ assert(plans.every(x=>x.extras.length===2&&x.keep.length===1))
+ assert(plans.flatMap(extraPlans).every(x=>new Set(x.keep).size===2))
+ u.shield=false
+ assert(promotionPlans(m,u).every(x=>x.extras.length===1&&!x.extras.includes('关键词')))
  coach.z=2
- assert(promotionPlans(m,u).every(x=>new Set(x.keep).size===3))
+ const golden=promotionPlans(m,u)
+ assert(golden.every(x=>new Set(x.keep).size===3&&!x.extras.length))
+ assert.equal(new Set(golden.map(x=>x.v.id)).size,3)
 }
+console.log('promotion pools and coach choices passed')
