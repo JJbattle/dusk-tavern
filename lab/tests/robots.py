@@ -20,15 +20,25 @@ with sync_playwright() as w:
         assert p.locator('.board .robotProgress').count()==7
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('.board [data-slot="0"]').click()
-        p.locator('button').filter(has_text='晋升 · 0费').click()
+        upgrade=p.locator('button').filter(has_text='晋升 · 1费')
+        p.evaluate("()=>{m.g=0;draw();offerPromotion()}")
+        assert upgrade.is_disabled() and not p.evaluate("info.open")
+        p.evaluate("()=>{m.g=2;draw()}")
+        upgrade.click()
+        assert p.evaluate("m.g===2")
         assert p.locator('dialog .entry').count()==3
         labels=p.locator('.keepLabel')
         assert '身材' in labels.first.inner_text() and '技能' in labels.nth(1).inner_text()
         assert p.evaluate("document.querySelectorAll('dialog [data-book]')[0].dataset.book===document.querySelectorAll('dialog [data-book]')[1].dataset.book")
         p.locator('dialog .entry').nth(1).click()
-        assert p.evaluate("()=>!info.open&&m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
+        assert p.evaluate("()=>!info.open&&m.g===1&&m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
+        p.evaluate("""()=>{m.b=[unit(98)];m.b[0].task=4;arrange(m.b);sel=0;draw();offerPromotion()}""")
+        plan=p.locator('dialog .upgradePlan').filter(has_text='身材与种族').first
+        assert '鱼人' in plan.locator('small').first.inner_text()
+        plan.click()
+        assert p.evaluate('nativeType(m.b[0],3)&&machine(m.b[0])')
         for rank in (1,2):
-            p.evaluate("""z=>{m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;m.b[0].skills.push(93);m.b[0].ranks={93:2};
+            p.evaluate("""z=>{m.g=1;m.b=[unit(94),unit(105)];m.b[1].z=z;m.b[0].task=2;m.b[0].shield=true;m.b[0].skills.push(93);m.b[0].ranks={93:2};
                 arrange(m.b);sel=0;draw();offerPromotion()}""",rank)
             if rank==1:
                 original=p.locator('.upgradePlan').all_inner_texts()
@@ -46,7 +56,7 @@ with sync_playwright() as w:
             assert '摸鱼至' not in ''.join(inherited)
             assert p.evaluate("info.scrollWidth<=info.clientWidth")
             preview.click()
-            assert p.evaluate("has(m.b[0],94)&&m.b[0].l===2")
+            assert p.evaluate("m.g===0&&has(m.b[0],94)&&m.b[0].l===2")
             assert p.evaluate("!!m.b[0].shield")==(rank==2)
         p.evaluate("R=Math.random;void 0")
         p.evaluate("""()=>{m.b=[96,94,99].map(unit);foe.b=[{...unit(1),h:70,a:0}];

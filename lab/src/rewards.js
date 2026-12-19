@@ -23,7 +23,7 @@ const prizes={"6": [["余温回收", "每次熔炼后，获得2次免费刷新�
  ["军需官", "每轮额外获得2金币。"],
  ["压阵", "回合结束：最右友军永久+6/+6。"],
  ["开工红包","开工的友军永久+2/+2。"],
- ["带薪休息","摸鱼成长额外永久+1/+1，暮星的行动前成长也生效。"]]}
+ ["带薪休息","摸鱼成长额外+1/+1，暮星的行动前成长也生效。"]]}
 const prizeType=i=>i>=11?5:Math.min(4,Math.floor(i/2))
 const prize=(p,key)=>p.rewards.includes(key)
 function firstPrize(p,key,max=1){

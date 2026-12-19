@@ -20,7 +20,7 @@ for(let id=93;id<=110;id++){
  assert.equal(r.win,-1)
  assert.equal(r.frames.length,3)
  assert.equal(m.b[0].task,0)
- assert.equal(m.b[0].a,defs[96].a+2)
+ assert.equal(m.b[0].a,defs[96].a)
  assert(r.frames[0].rest)
 }
 {
@@ -64,7 +64,7 @@ for(const z of [1,2]){
  const r=fightBots([{...unit(110),happy:true,z,wind:true}],[wall()])
  const turns=r.frames.filter(f=>f.turn===0&&!f[0][0].reason).length
  assert(turns>1)
- assert.equal(m.b[0].a,defs[110].a+turns*5*z)
+ assert.equal(m.b[0].a,defs[110].a)
 }
 {
  const r=fightBots([{...unit(110),happy:true,h:1},{...unit(94),h:100}],[{...wall(),a:10}])
@@ -160,7 +160,7 @@ for(const zone of ['shop','reserve','b']){
  assert(m.b.every(mastered))
  assert(m.b[2].wind&&m.b[2].tough)
  assert(r.frames[0].command[0]===2)
- assert.equal(star.a,3+6+10*r.frames.filter(f=>f.turn===0&&f[0][0].role==='strike'&&!f[0][0].reason).length)
+ assert.equal(star.a,3+6)
  assert(notesOf(r).some(x=>x.includes('攻击前永久')))
  assert(r.frames[0].signals.some(x=>x.label.keyword?.includes('、')))
  const again=fightBots(m.b,[wall()])
@@ -225,3 +225,53 @@ for(const zone of ['shop','reserve','b']){
  assert.equal(new Set(golden.map(x=>x.v.id)).size,3)
 }
 console.log('promotion pools and coach choices passed')
+
+// The body carries permanent tribes across chassis changes, without copying skills.
+for(const keep of ['身材','技能']){
+ autoSim=true;start(9)
+ const old=unit(98),forge=unit(102),fry=unit(55)
+ old.task=robotGoal(old);m.b=[old];m.reserve=[fry]
+ assert(promoteRobot(m,old,forge,[keep]))
+ const body=keep==='身材'
+ assert.deepEqual(permanentTypes(forge),body?[0,3,5]:[0,5])
+ assert.equal(has(forge,98),!body)
+ fishEnter(m,forge)
+ assert.equal(fry.fryGrowth||0,Number(body))
+ forge.task=robotGoal(forge)
+ const next=unit(108)
+ assert(promoteRobot(m,forge,next,['身材']))
+ assert.deepEqual(permanentTypes(next),permanentTypes(forge))
+}
+
+{
+ autoSim=true;start(9)
+ const ready=id=>Object.assign(unit(id),{task:robotGoal(unit(id))})
+ const a=ready(93),b=ready(94),c=ready(95)
+ m.b=[a,b,c];m.g=2;m.spent=0
+ assert(!promoteRobot(m,a,unit(96),[]))
+ assert.equal(m.g,2)
+ assert(promoteRobot(m,a,unit(96),['身材']))
+ assert.equal(m.g,1)
+ assert(promoteRobot(m,b,unit(97),['技能']))
+ assert.equal(m.g,0)
+ assert.equal(m.spent,2)
+ assert(!promoteRobot(m,c,unit(98),['身材']))
+ promoteAI(m)
+ assert(m.b.includes(c)&&robotReady(c))
+ m.g=1
+ promoteAI(m)
+ assert(!m.b.includes(c))
+ assert.equal(m.g,0)
+ assert.equal(m.spent,3)
+}
+for(const z of [1,2]){
+ const star={...unit(110),happy:true,h:200}
+ const memory={...unit(99),z}
+ const r=fightBots([star,memory],[{...wall(),h:450}])
+ const ticks=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===star&&x.label.growth)
+ assert(ticks.length>1)
+ assert.equal(ticks.filter(x=>x.label.saved).length,z===2?ticks.length:1)
+ assert.equal(star.a,defs[110].a+5*(z===2?ticks.length:1))
+ assert.equal(memory.a,defs[99].a+3*(z===2?r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===memory&&x.label.growth).length:1))
+}
+for(const z of [1,2])assert(!/发动|拥抱/.test(textFor({...unit(110),z})))

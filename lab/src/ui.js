@@ -419,7 +419,7 @@ function resolveTarget(i,mode){
 }
 
 function promotionText(u){
- return '开工 '+u.task+'/'+robotGoal(u)+' · '+(robotReady(u)?'可晋升':'再开工 '+(robotGoal(u)-u.task)+' 次升至★'+(u.l+1))
+ return '开工 '+u.task+'/'+robotGoal(u)+' · '+(robotReady(u)?(m.g<promotionCost?'已达标 · 金币不足':'可晋升'):'再开工 '+(robotGoal(u)-u.task)+' 次升至★'+(u.l+1))
 }
 function starClass(v){
  if(!busy&&(canHug(m,v)||v.id===50&&m.b.some(w=>canHug(m,w))))return 'hugReady '+(mastered(v)?'mastered ':'')
@@ -436,15 +436,15 @@ function hugDunbu(){
  setTimeout(()=>scene.remove(),1750)
 }
 function robotAction(u){
- if(u.id===110&&!u.happy)return canHug(m,u)?'<button class="cta hugButton" onclick="hugDunbu()">♥ 拥抱墩布 · 0费</button>':'<span>寻找墩布 · 酒馆、手牌或战场</span>'
+ if(u.id===110&&!u.happy)return canHug(m,u)?'<button class="cta hugButton" onclick="hugDunbu()">♥ 拥抱墩布 · 0费</button>':''
  return (u.l<5?'<span>'+promotionText(u)+'</span>':'')+
-  (robotReady(u)?'<button class=cta onclick="offerPromotion()">晋升 · 0费</button>':'')
+  (robotReady(u)?'<button class=cta onclick="offerPromotion()"'+(m.g<promotionCost?' disabled':'')+'>晋升 · '+promotionCost+'费</button>':'')
 }
 function offerPromotion(){
  const u=m.b[sel]
- if(busy||!u||!robotReady(u))return
+ if(busy||!u||!robotReady(u)||m.g<promotionCost)return
  const plans=promotionPlans(m,u),limit=promotionCount(m)
- const heading='<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2>'
+ const heading='<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星 · '+promotionCost+'金</h2>'
  let shown=plans
  window.pickUpgrade=j=>{
   const plan=shown[j]
@@ -465,9 +465,9 @@ function offerPromotion(){
    imprint(m,preview)
    if(prize(m,612))buff(preview,2)
    const flags=Object.keys(keys).filter(k=>u[k]&&!v[k]).map(k=>keys[k])
-   const notes=keep.map(k=>k==='身材'?'身材 +'+u.a+'/+'+u.h:k==='关键词'?'关键词 · '+(flags.join('、')||'无新增'):'技能 ×'+u.skills.length)
+   const notes=keep.map(k=>k==='身材'?'身材与种族 +'+u.a+'/+'+u.h:k==='关键词'?'关键词 · '+(flags.join('、')||'无新增'):'技能 ×'+u.skills.length)
    const triple=copies(m,v).length>=2
-   const base={...v,a:preview.a,h:preview.h}
+   const base={...v,a:preview.a,h:preview.h,extraTypes:preview.extraTypes}
    const extra=shown!==plans?'<span class="extraLabel">额外继承 · '+keep[1]+'</span>':''
    return '<button class="entry upgradePlan" onclick="pickUpgrade('+j+')">'+extra+'<span class="keepLabel">继承 · '+notes.join(' ＋ ')+'</span>'+
     (triple?'<span class="tripleWarn">★ 晋升后立即三连</span>':'')+entry(base)+
@@ -504,6 +504,6 @@ function jobList(board,mode='shop',command=0){
    mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):''):jobStatus(v)+(masteryGoal(v)?' · '+masteryText(v):'')
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'摸鱼跳过攻击，每战首次永久 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
+ const title={shop:'摸鱼跳过攻击，每战首次本场 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }

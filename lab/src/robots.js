@@ -20,6 +20,7 @@ function finishMastery(u){
 }
 const jobSpec=u=>u.id===110&&u.happy?['joy',1,0,'暮星感到快乐（永久满足）','']:rows[jobId(u)]?.[6]
 const robotGoal=u=>jobSpec(u)?.[2]||0
+const promotionCost=1
 const robotReady=u=>u.t===5&&u.l<5&&u.task>=robotGoal(u)
 const inheritance=['身材','关键词','技能']
 function initRobot(u){
@@ -28,9 +29,9 @@ function initRobot(u){
 }
 function robotText(u,id){
  const text=defs[id][skillRank(u,id)===2?'gold':'normal']
- if(id===110&&u.happy)return '摸鱼至：暮星感到快乐（永久满足）。协作·'+text.slice(text.indexOf('开工：')).replace(/发动（0费）.*?。/,'')
+ if(id===110&&u.happy)return '摸鱼至：暮星感到快乐（永久满足）。协作·'+text.slice(text.indexOf('开工：'))
  if(id===jobId(u))return text
- const passive=id===105?text.split('摸鱼至')[0]:[101,108].includes(id)?rows[id][6][4]:''
+ const passive=id===99||id===105?text.split('摸鱼至')[0]:[101,108].includes(id)?rows[id][6][4]:''
  return (skillRank(u,id)===2?'金色 · ':'')+passive+'开工：'+text.split('开工：').at(-1)
 }
 function mergeRobots(u,pair){
@@ -48,7 +49,10 @@ function promotionCount(p){
  return 1+Math.max(0,...p.b.map(v=>skillRank(v,105)))
 }
 function applyInheritance(u,v,keep){
- if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun}
+ if(keep.includes('身材')){
+  v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun
+  inheritTypes(v,permanentTypes(u))
+ }
  if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
  if(keep.includes('技能')){
   v.ranks={}
@@ -60,9 +64,10 @@ function applyInheritance(u,v,keep){
  v.slot=u.slot
 }
 function promoteRobot(p,u,v,keep){
- if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
+ if(p.g<promotionCost||!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
     new Set(keep).size!==keep.length||keep.length>promotionCount(p)||
     promotionCount(p)===3&&keep.length!==3||keep.some(k=>!inheritance.includes(k)))return false
+ spend(p,promotionCost)
  applyInheritance(u,v,keep)
  p.b[p.b.indexOf(u)]=acquire(p,v)
  imprint(p,v)
@@ -97,6 +102,7 @@ function extraPlans({v,keep,extras}){
 }
 function promoteAI(p){
  for(const u of p.b.slice().filter(robotReady).sort((a,b)=>skillRank(a,105)-skillRank(b,105))){
+  if(p.g<promotionCost)break
   const options=promotionPlans(p,u).flatMap(plan=>plan.extras.length?extraPlans(plan):[plan])
   const {v,keep}=sortBy(options,({v,keep})=>{
    const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
@@ -112,6 +118,7 @@ function workshop(p,live,grow,cooperate,log,flash){
  let aura=0,running=false,leader=null,expert=false,joy=false
  const queue=[]
  let workers=0
+ const memory=Math.max(0,...p.b.map(v=>skillRank(v,99)))
  const bots=()=>live().filter(machine)
  function observe(w){
   if(!jobSpec(w))return
@@ -148,7 +155,7 @@ function workshop(p,live,grow,cooperate,log,flash){
    log(cardName(w)+' 开工 · '+(forced&&!has(w,110)?'暮星唤醒':jobSpec(w)[3])+' → '+defs[id][z===2?'gold':'normal'].split('开工：').at(-1).split('精通（')[0].split('发动（')[0])
    switch(id){
     case 93:tmpPair(adjacent(live(),w,1),z);break
-    case 94:buff(w,z,z);break
+    case 94:buff(w,z,0);break
     case 95:tmpPair(source,z,z);break
     case 96:tmpPair(friend,z);if(friend)cooperate(w,friend);break
     case 97:{
@@ -203,9 +210,11 @@ function workshop(p,live,grow,cooperate,log,flash){
   const skip=!!w.idle
   if(skip||aura&&machine(w)){
    const n=(aura||!w.rested)?(w.l*(aura||1)+(prize(p,912)?1:0))*(expert?2:1):0
+   const saved=machine(w)&&(memory===2||memory===1&&!w.restBonus)
    let keyword=''
    if(n){
-    grow(w,n)
+    if(saved)grow(w,n)
+    else buff(w,n)
     if(!w.restBonus){
      w.restBonus=true
      const pool=['tough','wind','shield','cleave'].filter(k=>!w[k])
@@ -216,9 +225,9 @@ function workshop(p,live,grow,cooperate,log,flash){
       keyword+=(keyword?'、':'')+keys[k]
      }
     }
-    flash(w,{growth:n,keyword,command:!!aura})
+    flash(w,{growth:n,saved,keyword,command:!!aura})
    }else flash(w,'摸鱼')
-   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?' · 永久 +'+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
+   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?(saved?' · 永久 +':' · 本场 +')+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
    if(skip){w.rested=true;event('rest',w)}
   }
   return skip
