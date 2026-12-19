@@ -97,7 +97,7 @@ function act(k,i){
   if(sel==null)sel=i
   else{moveBoard(u,m.b[i].slot);sel=null}
  }else{
-  if(k==='buy')buy(m,m.shop[i])
+  if(k==='buy'&&buy(m,m.shop[i]))showBones(false)
   if(k==='deploy')deploy(m,i)
   if(k==='sell'&&u)sell(m,sel)
   if(k==='up')up(m)
@@ -216,12 +216,31 @@ function toggleShopText(){
  field.scrollTop=0
 }
 const compactRecruit=matchMedia('(max-width:850px)')
+function showBones(open){
+ const row=app.querySelector('.recruitTable .commandRow')
+ if(!row)return
+ const tabs=row.querySelector('.trayTabs')
+ if(!tabs)return
+ open=!!open&&compactRecruit.matches
+ row.classList.toggle('showBones',open)
+ row.querySelector('.hand').inert=open
+ row.querySelector('.boneTray').hidden=!open
+ tabs.firstElementChild.setAttribute('aria-pressed',String(!open))
+ tabs.lastElementChild.setAttribute('aria-pressed',String(open))
+}
 function positionHand(){
  const field=app.querySelector('.recruitTable .playfield')
  if(!field)return
  const hand=app.querySelector('.recruitTable .commandRow')
- if(compactRecruit.matches)field.querySelector('.board').after(hand)
- else field.after(hand)
+ const tray=hand.querySelector('.boneTray')
+ if(compactRecruit.matches){
+  field.querySelector('.board').after(hand)
+  if(tray)tray.append(...field.querySelectorAll('.boardActions .boneChoice'))
+ }else{
+  showBones(false)
+  if(tray)field.querySelector('.boardActions').append(...tray.children)
+  field.after(hand)
+ }
  field.setAttribute('aria-label',compactRecruit.matches?'酒馆、阵容与手牌':'酒馆与阵容')
 }
 compactRecruit.addEventListener('change',positionHand)
@@ -245,6 +264,8 @@ function draw(){
   app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
  const previous=app.querySelector('.playfield')
+ const oldTray=previous?.dataset.round===String(round)?previous.querySelector('.showBones .boneTray'):null
+ const trayOffset=oldTray?.scrollTop||0
  const shopOffset=previous?.querySelector('.shop')?.scrollLeft||0
  const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
  const rankOffset=app.querySelector('aside')?.scrollTop||0
@@ -269,9 +290,16 @@ function draw(){
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
- <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
+ <div class=commandRow>${m.bones.length?`<div class=trayTabs role=group aria-label="切换手牌和残骸">
+ <button aria-pressed=true onclick="showBones(false)">手牌 <b>${m.reserve.length}/10</b></button>
+ <button aria-pressed=false onclick="showBones(true)">残骸 <b>${m.bones.length}</b></button></div>
+ <div class=boneTray hidden></div>`:''}<section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖到阵容栏买卖，手牌拖到空格上阵。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ if(oldTray&&m.bones.length){
+  showBones(true)
+  app.querySelector('.boneTray').scrollTop=trayOffset
+ }
  if(previous?.dataset.round===String(round))app.querySelector(".shop").scrollLeft=shopOffset
  snowDiscover(m)
  previewStitch(m.b)

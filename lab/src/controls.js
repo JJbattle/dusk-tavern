@@ -217,6 +217,7 @@ document.addEventListener('pointermove',e=>{
   if(Math.hypot(d.x-d.x0,d.y-d.y0)<7)return
   hideTip();d.el.setPointerCapture(e.pointerId)
   d.ghost=document.createElement('div');d.ghost.className='floating'
+  if(d.zone==='shop')showBones(false)
   if(d.u.core)highlightElements()
   d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id,d.u.evolved||d.u.happy)+cardName(d.u)
   document.body.append(d.ghost);d.el.classList.add('lifting')

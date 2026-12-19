@@ -582,3 +582,18 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
  .recruitTable .compactTable .line button{padding-block:4px}
  .recruitTable .compactTable .row.board.stitching{padding-bottom:51px}
 }
+
+.trayTabs,.boneTray{display:none}
+@media(max-width:850px){
+ .recruitTable .trayTabs{display:flex;gap:5px;margin-bottom:4px}
+ .trayTabs button{flex:1;min-height:32px;padding:4px 8px;background:#19152c;border:1px solid #544866;border-radius:8px;color:#c5bad9;font-size:13px;box-shadow:none}
+ .trayTabs button b{margin-left:4px;color:#ffe29c;font-variant-numeric:tabular-nums}
+ .trayTabs button[aria-pressed=true]{background:#473354;border-color:#ffcd82;color:#fff6dc}
+ .trayTabs button:last-child[aria-pressed=true]{border-color:#bc95ff;background:#44305f}
+ .recruitTable .commandRow:has(.trayTabs) .hand>b{display:none}
+ /* Size both views from the hand, even with a long scrollable list of bones. */
+ .commandRow .boneTray,.commandRow:has(.trayTabs) .hand{grid-area:2/1;min-width:0}
+ .commandRow.showBones .hand{visibility:hidden}
+ .commandRow .boneTray:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px;contain:size;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+ .boneTray .boneChoice{padding:6px;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;font-size:12px;line-height:1.35;border:1px solid #8866ab;border-radius:8px;background:linear-gradient(125deg,#392747,#241b36);color:#f2e3ff;box-shadow:none}
+}

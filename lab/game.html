@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797680745771"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797680927053"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -590,6 +590,21 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
  .recruitTable .compactTable .board :is(.slot,.card){min-height:112px}
  .recruitTable .compactTable .line button{padding-block:4px}
  .recruitTable .compactTable .row.board.stitching{padding-bottom:51px}
+}
+
+.trayTabs,.boneTray{display:none}
+@media(max-width:850px){
+ .recruitTable .trayTabs{display:flex;gap:5px;margin-bottom:4px}
+ .trayTabs button{flex:1;min-height:32px;padding:4px 8px;background:#19152c;border:1px solid #544866;border-radius:8px;color:#c5bad9;font-size:13px;box-shadow:none}
+ .trayTabs button b{margin-left:4px;color:#ffe29c;font-variant-numeric:tabular-nums}
+ .trayTabs button[aria-pressed=true]{background:#473354;border-color:#ffcd82;color:#fff6dc}
+ .trayTabs button:last-child[aria-pressed=true]{border-color:#bc95ff;background:#44305f}
+ .recruitTable .commandRow:has(.trayTabs) .hand>b{display:none}
+ /* Size both views from the hand, even with a long scrollable list of bones. */
+ .commandRow .boneTray,.commandRow:has(.trayTabs) .hand{grid-area:2/1;min-width:0}
+ .commandRow.showBones .hand{visibility:hidden}
+ .commandRow .boneTray:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px;contain:size;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+ .boneTray .boneChoice{padding:6px;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;font-size:12px;line-height:1.35;border:1px solid #8866ab;border-radius:8px;background:linear-gradient(125deg,#392747,#241b36);color:#f2e3ff;box-shadow:none}
 }
 
 </style>
@@ -3964,7 +3979,7 @@ function act(k,i){
   if(sel==null)sel=i
   else{moveBoard(u,m.b[i].slot);sel=null}
  }else{
-  if(k==='buy')buy(m,m.shop[i])
+  if(k==='buy'&&buy(m,m.shop[i]))showBones(false)
   if(k==='deploy')deploy(m,i)
   if(k==='sell'&&u)sell(m,sel)
   if(k==='up')up(m)
@@ -4083,12 +4098,31 @@ function toggleShopText(){
  field.scrollTop=0
 }
 const compactRecruit=matchMedia('(max-width:850px)')
+function showBones(open){
+ const row=app.querySelector('.recruitTable .commandRow')
+ if(!row)return
+ const tabs=row.querySelector('.trayTabs')
+ if(!tabs)return
+ open=!!open&&compactRecruit.matches
+ row.classList.toggle('showBones',open)
+ row.querySelector('.hand').inert=open
+ row.querySelector('.boneTray').hidden=!open
+ tabs.firstElementChild.setAttribute('aria-pressed',String(!open))
+ tabs.lastElementChild.setAttribute('aria-pressed',String(open))
+}
 function positionHand(){
  const field=app.querySelector('.recruitTable .playfield')
  if(!field)return
  const hand=app.querySelector('.recruitTable .commandRow')
- if(compactRecruit.matches)field.querySelector('.board').after(hand)
- else field.after(hand)
+ const tray=hand.querySelector('.boneTray')
+ if(compactRecruit.matches){
+  field.querySelector('.board').after(hand)
+  if(tray)tray.append(...field.querySelectorAll('.boardActions .boneChoice'))
+ }else{
+  showBones(false)
+  if(tray)field.querySelector('.boardActions').append(...tray.children)
+  field.after(hand)
+ }
  field.setAttribute('aria-label',compactRecruit.matches?'酒馆、阵容与手牌':'酒馆与阵容')
 }
 compactRecruit.addEventListener('change',positionHand)
@@ -4112,6 +4146,8 @@ function draw(){
   app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
  const previous=app.querySelector('.playfield')
+ const oldTray=previous?.dataset.round===String(round)?previous.querySelector('.showBones .boneTray'):null
+ const trayOffset=oldTray?.scrollTop||0
  const shopOffset=previous?.querySelector('.shop')?.scrollLeft||0
  const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
  const rankOffset=app.querySelector('aside')?.scrollTop||0
@@ -4136,9 +4172,16 @@ function draw(){
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
- <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
+ <div class=commandRow>${m.bones.length?`<div class=trayTabs role=group aria-label="切换手牌和残骸">
+ <button aria-pressed=true onclick="showBones(false)">手牌 <b>${m.reserve.length}/10</b></button>
+ <button aria-pressed=false onclick="showBones(true)">残骸 <b>${m.bones.length}</b></button></div>
+ <div class=boneTray hidden></div>`:''}<section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖到阵容栏买卖，手牌拖到空格上阵。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ if(oldTray&&m.bones.length){
+  showBones(true)
+  app.querySelector('.boneTray').scrollTop=trayOffset
+ }
  if(previous?.dataset.round===String(round))app.querySelector(".shop").scrollLeft=shopOffset
  snowDiscover(m)
  previewStitch(m.b)
@@ -4614,6 +4657,7 @@ document.addEventListener('pointermove',e=>{
   if(Math.hypot(d.x-d.x0,d.y-d.y0)<7)return
   hideTip();d.el.setPointerCapture(e.pointerId)
   d.ghost=document.createElement('div');d.ghost.className='floating'
+  if(d.zone==='shop')showBones(false)
   if(d.u.core)highlightElements()
   d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id,d.u.evolved||d.u.happy)+cardName(d.u)
   document.body.append(d.ghost);d.el.classList.add('lifting')

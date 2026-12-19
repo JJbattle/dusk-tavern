@@ -39,6 +39,7 @@ with sync_playwright() as w:
                     touchPoints=[dict(x=x+(xx-x)*i/10,y=y+(yy-y)*i/10)]))
             session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
             p.wait_for_timeout(100)
+        if width<=850:p.locator(".trayTabs button").last.tap()
         drag('.shop img','.tradeBar')
         assert p.evaluate('m.g===7&&!m.b.length&&m.reserve[0]?.id===110')
         drag('.held','[data-slot="3"]')
