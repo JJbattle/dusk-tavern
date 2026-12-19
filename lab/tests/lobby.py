@@ -18,6 +18,9 @@ with sync_playwright() as w:
         p.evaluate('choose()')
         p.locator('.level button').last.click()
         assert '5 族' in p.locator('.poolLabel').inner_text()
+        if width in (320,390):
+            p.set_viewport_size(dict(width=width,height=590))
+            assert p.locator(".routes .cta").bounding_box()["y"]+32<=590
         names=cards.locator('b').all_text_contents()
         assert len(set(names))==len(names)==3 and '白板' not in names
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

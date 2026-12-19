@@ -40,10 +40,13 @@ with sync_playwright() as w:
             session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
             p.wait_for_timeout(100)
         if width<=850:p.locator(".trayTabs button").last.tap()
+        assert ("切回手牌" if width<=850 else "挑一张") in p.locator("#hint").inner_text()
         drag('.shop img','.tradeBar')
         assert p.evaluate('m.g===7&&!m.b.length&&m.reserve[0]?.id===110')
+        p.locator("#hint").filter(has_text="上阵").wait_for(timeout=4000)
         drag('.held','[data-slot="3"]')
         assert p.evaluate('m.b[0]?.slot===3&&!m.reserve.length')
+        p.locator("#hint").filter(has_text="还能买").wait_for(timeout=4000)
         drag('[data-slot="3"]','.tradeBar')
         assert p.evaluate('m.g===8&&!m.b.length&&!m.reserve.length')
         assert not errors,errors

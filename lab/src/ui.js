@@ -49,9 +49,9 @@ function renderLobby(){
  const pool=modePool(difficulty,tribeOrder)
  heroChoices=heroOrder.filter(i=>i!==6||pool.includes(0)).slice(0,3)
  app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
- <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
+ <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄<span> · 三选一</span></h2></div><i></i>
  <div class=level><small>7 名 AI</small>${levels.map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};renderLobby()">${s}</button>`).join('')}</div></section>
- <p class=poolLabel>本局开放 ${pool.length} 族　${poolLabel(pool)}　· 中立常驻</p>
+ <p class=poolLabel>本局开放 ${pool.length} 族　${poolLabel(pool)}<span>　· 中立常驻</span></p>
  <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i},modePool(difficulty,tribeOrder))" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['五族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
  <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9,modePool(difficulty,tribeOrder))">全员白板 · ${defs.length} 张</button></small></section></div>`
 }
@@ -216,6 +216,25 @@ function toggleShopText(){
  field.scrollTop=0
 }
 const compactRecruit=matchMedia('(max-width:850px)')
+let coachTimer
+function nextMove(tray=false){
+ if(tray)return m.b.some(v=>canAttach(m,v))?'点一份残骸，再选贴给谁。':'暂时没人能贴，先切回手牌吧。'
+ if(hint)return hint
+ if(m.b[sel])return '拖到别格换位，拖回酒馆出售。'
+ if(m.reserve.some(v=>!v.core&&canPlay(m,v)))return '把手牌拖到空格，咱们上阵！'
+ if(m.reserve.some(v=>v.core)&&m.b.some(v=>isElement(m,v)))return '把晶核拖给场上的元素吧。'
+ if(handFull(m))return '手牌满啦，先腾个位置吧。'
+ if(m.l<5&&m.c===0)return '升星免费，别忘了点一下！'
+ if(!m.b.length&&m.shop.some(v=>price(v)<=m.g))return '挑一张，拖到手牌买下吧。'
+ if(m.bones.length&&m.b.some(v=>canAttach(m,v)))return compactRecruit.matches?'点开残骸，给队友贴一份吧。':'点一份残骸，给队友贴上吧。'
+ if(m.l<5&&m.g>=m.c)return '金币够升星啦，想上吗？'
+ if(m.shop.some(v=>price(v)<=m.g))return m.b.length===7?'满员啦，买的新牌会留在手里。':'还能买，拖到手牌就好。'
+ if(m.free)return '有免费刷新，要看看新牌吗？'
+ if(m.g&&!freeze)return '还能刷新，也可以直接开战。'
+ if(freeze)return '货架冻好啦，准备好就开战！'
+ if(m.shop.length)return '想留牌就冻结，准备好就开战！'
+ return '我准备好啦，开战吧！'
+}
 function showBones(open){
  const row=app.querySelector('.recruitTable .commandRow')
  if(!row)return
@@ -223,6 +242,7 @@ function showBones(open){
  if(!tabs)return
  open=!!open&&compactRecruit.matches
  row.classList.toggle('showBones',open)
+ app.querySelector('#hint').textContent=nextMove(open)
  row.querySelector('.hand').inert=open
  row.querySelector('.boneTray').hidden=!open
  tabs.firstElementChild.setAttribute('aria-pressed',String(!open))
@@ -294,8 +314,19 @@ function draw(){
  <button aria-pressed=true onclick="showBones(false)">手牌 <b>${m.reserve.length}/10</b></button>
  <button aria-pressed=false onclick="showBones(true)">残骸 <b>${m.bones.length}</b></button></div>
  <div class=boneTray hidden></div>`:''}<section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
- <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖到阵容栏买卖，手牌拖到空格上阵。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
+ <footer><div class="coach${hint?' warn':''}">${cardArt(110)}<span id=hint role=status>${nextMove()}</span></div><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ // Let action feedback finish before suggesting the next move.
+ clearTimeout(coachTimer)
+ if(hint){
+  const label=app.querySelector('#hint'),message=hint
+  coachTimer=setTimeout(()=>{
+   if(!label.isConnected||hint!==message)return
+   hint=''
+   label.parentElement.classList.remove('warn')
+   label.textContent=nextMove(!!label.closest('.recruitTable').querySelector('.showBones'))
+  },2200)
+ }
  if(oldTray&&m.bones.length){
   showBones(true)
   app.querySelector('.boneTray').scrollTop=trayOffset

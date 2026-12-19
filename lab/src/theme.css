@@ -597,3 +597,32 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
  .commandRow .boneTray:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px;contain:size;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
  .boneTray .boneChoice{padding:6px;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px;font-size:12px;line-height:1.35;border:1px solid #8866ab;border-radius:8px;background:linear-gradient(125deg,#392747,#241b36);color:#f2e3ff;box-shadow:none}
 }
+
+.recruitTable .coach{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:2px 7px;border-radius:9px;border:1px solid #7062a5;background:linear-gradient(110deg,#403262,#25213e);color:#faf5ff}
+.recruitTable .coach.warn{border-color:#ed986a;color:#ffdcac}
+.recruitTable .coach img{width:34px;height:34px;flex:none;object-fit:contain;margin:0}
+.recruitTable footer #hint{max-width:none;font-size:14px;font-weight:600;line-height:1.35}
+@media(max-width:850px){
+ .recruitTable .coach{gap:4px;padding:2px 4px}
+ .recruitTable .coach img{width:30px;height:30px}
+ .recruitTable footer #hint{font-size:12px}
+ .lobby{margin-top:4px;padding:9px}
+ .lobby .over,.lobby .routes>b,.lobby .routes>i{display:none}
+ .lobby h2{margin:0;font-size:16px}
+ .lobby>.poolLabel{font-size:12px;margin:6px 0;line-height:1.4}
+ .heroes{gap:7px}
+ .heroes button{min-height:84px;padding:7px;gap:8px}
+ .heroes .portrait{width:17%;max-width:66px}
+ .heroes button b{font-size:17px}
+ .heroes small{display:inline;letter-spacing:0;margin:0 0 0 8px}
+ .heroes p{font-size:13px;line-height:1.4;margin-top:3px}
+ .lobby .routes{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px;gap:4px}
+ .routes button{padding:6px 1px;font-size:12px;min-height:32px}
+ .routes small{grid-column:1/-1}
+ .routes .cta{width:100%}
+}
+@media(max-width:420px){
+ .lobby .poolLabel span,.lobby h2 span{display:none}
+ .lobby>.poolLabel{letter-spacing:-.3px}
+ .lobby .level{gap:3px}
+}
