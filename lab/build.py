@@ -12,7 +12,7 @@ js=js.replace('__STAR_SOLO__',base64.b64encode((base/'src/dusk-solo.webp').read_
 page=read('src/page.html').replace('/* THEME */',read('src/theme.css')).replace('/* SCRIPTS */',js)
 
 welcome=read('src/welcome.html')
-for asset in ['night','sign']:
+for asset in ['night','sign','dunbu']:
     welcome=welcome.replace('__'+asset.upper()+'__',base64.b64encode((base/f'src/{asset}.webp').read_bytes()).decode())
 page=page.replace('<!-- WELCOME -->',welcome)
 game=base/'game.html'

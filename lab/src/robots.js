@@ -50,11 +50,8 @@ function promotionCount(p){
 function promotionChoices(u){
  return sample(defs.filter(d=>d.t===5&&d.l===u.l+1),3).map(d=>unit(d.id))
 }
-function promoteRobot(p,u,v,keep){
- if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
-    new Set(keep).size!==keep.length||keep.length>promotionCount(p)||
-    promotionCount(p)===3&&keep.length!==3||keep.some(k=>!inheritance.includes(k)))return false
- if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels;v.sun=u.sun}
+function applyInheritance(u,v,keep){
+ if(keep.includes('身材')){v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun}
  if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
  if(keep.includes('技能')){
   v.ranks={}
@@ -64,17 +61,34 @@ function promoteRobot(p,u,v,keep){
   v.used=u.used.slice()
  }
  v.slot=u.slot
+}
+function promoteRobot(p,u,v,keep){
+ if(!p.b.includes(u)||!robotReady(u)||v.t!==5||v.l!==u.l+1||!keep.length||
+    new Set(keep).size!==keep.length||keep.length>promotionCount(p)||
+    promotionCount(p)===3&&keep.length!==3||keep.some(k=>!inheritance.includes(k)))return false
+ applyInheritance(u,v,keep)
  p.b[p.b.indexOf(u)]=acquire(p,v)
  imprint(p,v)
  if(prize(p,612))buff(v,2)
  mergeOwned(p);deliver(p)
  return true
 }
+function promotionPlans(p,u){
+ const limit=promotionCount(p)
+ const flags=Object.keys(keys).filter(k=>u[k])
+ return promotionChoices(u).map((v,i)=>{
+  const keep=Array.from({length:limit},(_,j)=>inheritance[(i+j)%3])
+  if(keep.includes('关键词')&&!flags.some(k=>!v[k])&&limit===1)keep[0]='技能'
+  return {v,keep}
+ })
+}
 function promoteAI(p){
  for(const u of p.b.slice().filter(robotReady).sort((a,b)=>skillRank(a,105)-skillRank(b,105))){
-  const v=sortBy(promotionChoices(u),w=>value(p,w))[0]
-  const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
-  promoteRobot(p,u,v,sortBy(inheritance,k=>weights[k]).slice(0,promotionCount(p,u)))
+  const {v,keep}=sortBy(promotionPlans(p,u),({v,keep})=>{
+   const weights={'身材':u.a+u.h,'关键词':Object.keys(keys).filter(k=>u[k]&&!v[k]).length*7,'技能':u.skills.length*6*u.z}
+   return value(p,v)+keep.reduce((s,k)=>s+weights[k],0)
+  })[0]
+  promoteRobot(p,u,v,keep)
  }
 }
 

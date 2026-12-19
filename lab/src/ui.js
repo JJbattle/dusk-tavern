@@ -443,34 +443,29 @@ function robotAction(u){
 function offerPromotion(){
  const u=m.b[sel]
  if(busy||!u||!robotReady(u))return
- const choices=promotionChoices(u),limit=promotionCount(m,u)
+ const plans=promotionPlans(m,u)
  window.pickUpgrade=j=>{
-  const v=choices[j]
-  const labels=['身材 · 叠加 '+u.a+'/'+u.h,'关键词 · '+(Object.keys(keys).filter(k=>u[k]).map(k=>keys[k]).join('、')||'无'),'技能 · '+u.skills.length+' 项'+skillRows(u.skills,v,u)]
-  const selected=limit===3?[0,1,2]:[]
-  function render(){
-   window.toggleUpgrade=i=>{
-    if(limit===3)return
-    if(selected.includes(i))selected.splice(selected.indexOf(i),1)
-    else if(selected.length<limit)selected.push(i)
-    const scroll=info.scrollTop
-    render()
-    info.scrollTop=scroll
-   }
-   window.confirmUpgrade=()=>{
-    if(busy||!selected.length||!promoteRobot(m,u,v,selected.map(i=>inheritance[i])))return
-    sel=m.b.includes(v)?m.b.indexOf(v):null
-    info.close();draw()
-   }
-   popup('<h2>选择继承 · 最多 '+limit+' 类</h2>'+entry(v)+'<p>原位变为普通卡，不触发战吼。'+(limit===3?'金色晋升教官 · 自动继承全部。':limit===2?'晋升教官 · 可多选一类。':'选择一类继承。')+'换用新机体的种族和摸鱼条件。</p>'+
-    labels.map((s,i)=>'<button class="entry '+(selected.includes(i)?'cta':'')+'" onclick="toggleUpgrade('+i+')" '+(limit===3||!selected.includes(i)&&selected.length===limit?'disabled':'')+'>'+(selected.includes(i)?'✓ ':'')+s+'</button>').join('')+
-    '<button onclick="showUpgrades()">重选随从</button> <button class=cta onclick="confirmUpgrade()" '+(selected.length?'':'disabled')+'>确认晋升</button>',true)
-  }
-  render()
+  const plan=plans[j]
+  if(busy||!plan||!info.open||!promoteRobot(m,u,plan.v,plan.keep))return
+  sel=m.b.includes(plan.v)?m.b.indexOf(plan.v):null
+  info.close();draw()
  }
- window.showUpgrades=()=>popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>选择新机体，再选择继承内容。</p>'+
-  choices.map((v,j)=>'<button class=entry onclick="pickUpgrade('+j+')">'+entry(v)+'</button>').join(''),true)
- showUpgrades()
+ const limit=promotionCount(m)
+ const title=limit===3?'金色晋升教官 · 全部继承':limit===2?'晋升教官 · 每套继承两类':'机体与继承内容已配对'
+ popup('<h2>'+cardName(u)+' · 晋升至 '+(u.l+1)+' 星</h2><p>'+title+'。点选一套立即晋升，原位替换，不触发战吼。</p>'+
+  plans.map(({v,keep},j)=>{
+   const preview=unit(v.id)
+   applyInheritance(u,preview,keep)
+   imprint(m,preview)
+   if(prize(m,612))buff(preview,2)
+   const flags=Object.keys(keys).filter(k=>u[k]&&!v[k]).map(k=>keys[k])
+   const notes=keep.map(k=>k==='身材'?'身材 +'+u.a+'/+'+u.h:k==='关键词'?'关键词 · '+(flags.join('、')||'无新增'):'技能 ×'+u.skills.length)
+   const triple=copies(m,v).length>=2
+   const base={...v,a:preview.a,h:preview.h}
+   return '<button class="entry upgradePlan" onclick="pickUpgrade('+j+')"><span class="keepLabel">继承 · '+notes.join(' ＋ ')+'</span>'+
+    (triple?'<span class="tripleWarn">★ 晋升后立即三连</span>':'')+entry(base)+
+    (keep.includes('技能')?skillRows(u.skills,v,u):'')+'</button>'
+  }).join(''),true,true)
 }
 
 // Keep progress on the card even when narrow screens hide the tribe line.

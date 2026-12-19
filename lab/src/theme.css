@@ -522,3 +522,7 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
 @keyframes crystal{0%{transform:scale(4) rotate(-120deg);opacity:0}45%{filter:drop-shadow(0 0 9px cyan);transform:scale(2)}}
 
 .hugReady.mastered:after{content:'♥ ◆';font-size:14px}
+.upgradePlan{white-space:normal;overflow-wrap:anywhere}
+.upgradePlan .keepLabel,.upgradePlan .tripleWarn{display:block;font-size:14px;line-height:1.55;color:#93f1df}
+.upgradePlan .tripleWarn{color:#ffde83}
+.upgradePlan .preview{margin-top:6px}

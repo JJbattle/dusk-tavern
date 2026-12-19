@@ -187,3 +187,17 @@ for(const zone of ['shop','reserve','b']){
  fightBots([tower],[wall()])
  assert.equal(tower.a,defs[108].a+2+3)
 }
+{
+ autoSim=true;start(9)
+ const u=unit(94),coach=unit(105)
+ m.b=[u]
+ assert.deepEqual(promotionPlans(m,u).map(x=>x.keep),[['身材'],['技能'],['技能']])
+ u.shield=true
+ const plans=promotionPlans(m,u)
+ assert.equal(new Set(plans.map(x=>x.v.id)).size,3)
+ assert.deepEqual(plans.map(x=>x.keep),[['身材'],['关键词'],['技能']])
+ m.b.push(coach)
+ assert.deepEqual(promotionPlans(m,u).map(x=>x.keep),[['身材','关键词'],['关键词','技能'],['技能','身材']])
+ coach.z=2
+ assert(promotionPlans(m,u).every(x=>new Set(x.keep).size===3))
+}
