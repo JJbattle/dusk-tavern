@@ -140,7 +140,7 @@ function highlightElements(){
 }
 function dropCard(d,el){
  const {zone,u}=d,k=el?.closest('[data-slot]')?.dataset.slot,h=el?.closest('[data-hand]')?.dataset.hand
- const hand=el?.closest('.hand'),shop=el?.closest('.shop,.shopline')
+ const hand=el?.closest('.hand,.shortDrop'),shop=el?.closest('.shop,.shopline,.shortDrop')
  hint='';sel=null
  if(zone==='shop'&&hand){
   if(!buy(m,u))hint=m.reserve.length>=10?'手牌已满':'购买需要 '+price(u)+' 金币'
@@ -174,7 +174,7 @@ function dropTarget(x,y){
 function hoverDrop(){
  const el=dropTarget(drag.x,drag.y)
  app.querySelector('.over')?.classList.remove('over')
- const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline')
+ const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline,.shortDrop')
  if(dest)dest.classList.add('over')
  if(drag.zone!=='shop'&&!drag.u.core){
   const slot=dest?.closest('.board')?Number(dest.dataset.slot):-1
@@ -199,7 +199,7 @@ function follow(){
  if(!field)return
  const {top,bottom,height}=field.getBoundingClientRect()
  const edge=Math.min(44,height/4)
- const dy=onTarget||target?.closest('.hand')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
+ const dy=onTarget||target?.closest('.hand,.shortDrop')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
  if(dy){field.scrollTop+=dy;hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }
@@ -220,6 +220,8 @@ document.addEventListener('pointermove',e=>{
   if(d.u.core)highlightElements()
   d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id,d.u.evolved||d.u.happy)+cardName(d.u)
   document.body.append(d.ghost);d.el.classList.add('lifting')
+  const strip=app.querySelector('.shortDrop')
+  if(strip&&d.zone!=='reserve')strip.textContent=d.zone==='shop'?'松手购买 · '+price(d.u)+' 金 → 手牌':saleStorm(m,d.u)?'松手出售 → 晶核':'松手出售 · +1 金'
   app.dataset.drag=d.zone;follow()
  }
  d.ghost.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-78%)`
@@ -229,11 +231,12 @@ function endDrag(e){
  if(!drag||e.pointerId!=null&&e.pointerId!==drag.id)return
  const d=drag;drag=null
  if(!d.ghost)return
+ const target=e.type==='pointerup'?dropTarget(e.clientX,e.clientY):null
  cancelAnimationFrame(scrollFrame);d.ghost.remove();delete app.dataset.drag
  app.querySelectorAll('.coreTarget').forEach(el=>el.classList.remove('coreTarget'))
  d.el.classList.remove('lifting');app.querySelector('.over')?.classList.remove('over')
  if(e.type==='pointerup'&&!busy&&m[d.zone].includes(d.u)){
-  dropCard(d,dropTarget(e.clientX,e.clientY))
+  dropCard(d,target)
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)

@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797666671174"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797680745771"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -538,6 +538,59 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
 .upgradePlan .extraLabel{display:block;font-size:16px;color:#ffda88;margin-bottom:4px}
 .poolLabel{display:block;color:#fce2a4;font-size:14px;line-height:1.55;margin:4px 0 10px;overflow-wrap:anywhere}
 .playfield>.poolLabel{color:#c7bedb;font-size:12px;margin:0 0 4px}
+/* Recruitment only. Keep the transaction targets in place while dragging. */
+.tableTop,.shortDrop{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tableTop .poolLabel{font-size:12px;color:#d4c9e4}
+.shopText{white-space:nowrap;color:#ffdc97;padding:5px 10px;font-size:12px}
+.tradeBar{position:relative}
+.shortDrop{display:none;position:absolute;inset:0;z-index:4;justify-content:center;border-radius:8px;background:#173537;border:1px dashed #73e8c1;color:#bdffe5;font-size:14px}
+#app:is([data-drag=shop],[data-drag=b]) .shortDrop{display:flex}
+#app[data-drag=b] .shortDrop{background:#462430;border-color:#ff949b;color:#ffdad3}
+.shortDrop.over{box-shadow:inset 0 0 0 2px currentColor}
+.recruitTable .compactTable .row{padding-top:4px}
+.recruitTable .compactTable .row:not(.stitching){padding-bottom:5px}
+.recruitTable .compactTable .row.shop{gap:5px;justify-content:center}
+.recruitTable .compactTable .shop .card{flex:1 1 0;min-width:0;width:auto;max-width:155px;min-height:0;padding:15px 2px 4px;touch-action:none}
+.compactTable .shop .card .rules,.compactTable .shopline::after,.compactTable .shop::after{display:none!important}
+.recruitTable .compactTable .shop .card img{width:clamp(35px,6vh,60px);margin:1px auto}
+.recruitTable .compactTable .shop .card small{margin:1px}
+.recruitTable .compactTable .shop .card strong{font-size:14px}
+.recruitTable .compactTable .shop .card b{font-size:10px}
+.recruitTable .compactTable .line{margin:0;min-height:36px;padding-block:3px;gap:5px}
+.recruitTable .compactTable .line button{padding:6px 8px;font-size:13px}
+.recruitTable .compactTable .line.boardActions:empty{display:none}
+.recruitTable .compactTable .board :is(.card,.slot){aspect-ratio:auto;min-height:122px;max-height:none}
+.recruitTable .compactTable .board .card img{width:clamp(35px,6vh,60px);margin:2px auto}
+.recruitTable .compactTable .board .card strong{font-size:13px}
+.recruitTable .compactTable .board .card small{font-size:10px;margin:2px 0}
+@media(max-width:730px){
+ .recruitTable .tableTop .poolLabel{font-size:10px}
+ .recruitTable .compactTable .row.shop{gap:3px}
+ .recruitTable .compactTable .shop .card{padding:14px 0 3px;max-width:82px;border-width:1px;border-radius:6px;box-shadow:none}
+ .recruitTable .compactTable .shop .card b{font-size:8px;letter-spacing:-1px}
+ .recruitTable .compactTable .shop .card img,.recruitTable .compactTable .board .card img{width:94%;height:34px;object-fit:contain}
+ .recruitTable .compactTable .shop .card strong,.recruitTable .compactTable .board .card strong{white-space:normal;font-size:10px;line-height:1.12;overflow-wrap:anywhere;margin:auto 1px}
+ .recruitTable .compactTable .shop .card small{display:none}
+ .recruitTable .compactTable .shop .card .stats{display:grid;width:100%;justify-content:center;font-size:12px;line-height:1.12;margin:3px auto 0}
+ .recruitTable .compactTable .shop .seal{width:12px}
+ .recruitTable .compactTable .line{font-size:12px;gap:3px}
+ .recruitTable .compactTable .line button,.recruitTable .shopText{font-size:11px;padding:6px 5px}
+ .recruitTable .compactTable .shopline small{display:none}
+ .recruitTable .compactTable .board :is(.card,.slot){height:116px;min-height:116px}
+ .recruitTable .compactTable .board.stitching{padding-bottom:68px}
+}
+.recruitTable .compactTable .board .giantProgress small{font-size:9px;line-height:1;margin:0}
+@media(max-width:730px){
+ .recruitTable .compactTable .board .card:has(.giantProgress) img{height:26px;margin:0 auto}
+ .recruitTable .compactTable .board .card .stats{line-height:1.05}
+ .recruitTable .compactTable .board .tallStats .stats{font-size:clamp(9px,2.65vw,12px);letter-spacing:-.3px}
+}
+@media(min-width:851px) and (max-height:780px){
+ .recruitTable .compactTable .board .card img,.recruitTable .compactTable .shop .card img{width:36px;margin:1px auto}
+ .recruitTable .compactTable .board :is(.slot,.card){min-height:112px}
+ .recruitTable .compactTable .line button{padding-block:4px}
+ .recruitTable .compactTable .row.board.stitching{padding-bottom:51px}
+}
 
 </style>
 <template id="welcome"><style>
@@ -2660,10 +2713,20 @@ function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7
 const fishPlan=p=>difficulty!==1&&p.focus===3
 const engine=v=>[58,62,65,68,70,71].includes(v.id)
 const caller=v=>[54,56,57,61,70].includes(v.id)
+// Weights apply only to the challenge bot. Do not pay twice for a passive
+// that cannot stack, but keep the option of completing a triple.
+const buildAround=[[6,14,16],[23,27,35],[45,48,50],[62,68,71],[],[99,107,110]]
+function keyCard(p,u){
+ return buildAround[p.focus]?.includes(u.id)&&!p.b.some(v=>v!==u&&has(v,u.id))
+}
 function planValue(p,u){
  if(difficulty===1)return 0
  let n=0
  if(difficulty===2){
+  if(keyCard(p,u))n+=42
+  if(p.focus===1&&[20,22,26,28,30].includes(u.id))n+=12
+  if(p.focus===5&&[103,105,108].includes(u.id))n+=12
+  if(p.focus===2&&[38,46,51,53].includes(u.id))n+=10
   // Value replayable economy and buffs while shopping, then free the slot.
   const shopping=p.shop.includes(u)||p.reserve.includes(u)
   if(shopping&&reusableCry(u)&&p.b.length>=3){
@@ -2750,6 +2813,9 @@ function useSkills(p){
    if(food&&(whale||withSkill(p.b,71).length)&&allies(p,3).length>=3)activate(p,u,id,[food])
    continue
   }
+  if(difficulty===2&&[21,24,32,33].includes(id)){
+   list=list.filter(v=>!keyCard(p,v)&&!v.tripleReward&&v.z===1&&copies(p,v).length<2)
+  }
   if(id===90)list=sortBy(p.shop,score)
   if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
@@ -2780,27 +2846,35 @@ function bot(p){
   const options=activeTribes.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
-   return {t,n:committed+offers*.6+(p.focus===t?10:0)}
+   return {t,n:committed+offers*.45+(p.focus===t?14:0)+
+    (p.shop.some(v=>buildAround[t].includes(v.id))?18:0)+(p.b.some(v=>buildAround[t].includes(v.id))?25:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>activeTribes.includes(v.t)))?.t??activeTribes[0]
  if(shouldBank(p)&&rest(p))return
+ // Bank enough for a visible engine or a triple before spending on a level.
+ const priority=v=>keyCard(p,v)||copies(p,v).length===2
+ const reserveBuy=expert&&p.shop.some(priority)&&!handFull(p)
+ const tempo=expert&&p.h>damageCap(round)+6&&p.b.length>=Math.min(4,round-1)
+ const rush=tempo&&p.c<=p.g&&p.l<5&&(!reserveBuy||p.g>=p.c+3)&&
+  (p.l===1&&round>=2||p.l===2&&round>=4||p.l===3&&round>=6||p.l===4&&round>=8)
+ if(rush)up(p)
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
-  const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
+  const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2||expert&&keyCard(p,v)?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
  if(p.hero===7){
-  const list=p.b.filter(u=>u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
+  const list=p.b.filter(u=>(!expert||!keyCard(p,u))&&u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
   const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-value(p,u))[0]
   if(v)change(p,p.b.indexOf(v),true,p.l===5&&v.l<5)
  }
 
  // Leave enough for a purchase when behind on board or low on health.
  const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
- if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
+ if(!rush&&(!reserveBuy||p.g>=p.c+3)&&p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
@@ -2860,17 +2934,31 @@ function bot(p){
   }
   if(p.g<2)break
   let pool=p.shop.filter(v=>price(v)<=p.g&&(!p.pure||v.t===p.focus))
+  if(expert&&p.g===2&&!pool.length&&p.b.length>=5){
+   const prize=p.shop.find(priority),cut=weakest()
+   if(prize&&price(prize)===3&&!saleStorm(p,cut)&&!handFull(p)&&cut.id!==prize.id&&value(p,cut)<value(p,prize)){
+    sell(p,p.b.indexOf(cut))
+    continue
+   }
+  }
   if(p.g===2&&!pool.length)break
   const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
-  let u=triple||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
+  const core=expert&&sortBy(pool.filter(v=>keyCard(p,v)),v=>value(p,v))[0]
+  let u=triple||core||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
   if(!u){refresh(p);continue}
   if(p.reserve.length>=10)break
+  if(expert&&!core&&!triple&&p.l>=3&&p.b.length>=5&&p.h>damageCap(round)&&p.g>=4&&
+     !matches(p,u,p.focus)&&!reusableCry(u)&&!u.venom&&value(p,u)<value(p,weakest())+12){
+   refresh(p);continue
+  }
   let hold=want(u)
   if(!triple&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
    const invest=difficulty!==1&&p.hero===5&&p.h>10&&nativeType(v,p.focus)&&v.z===1&&
     !engine(v)&&p.invest[p.focus]<6&&score(u)>=score(v)&&nativeType(u,p.focus)
-   if(!invest&&value(p,u)<=value(p,v)){refresh(p);continue}
+   // At full board, reserve an inexpensive slot for the missing enabler.
+   const setup=core&&p.h>damageCap(round)&&!keyCard(p,v)&&score(v)<score(u)+60
+   if(!invest&&!setup&&value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
@@ -2930,6 +3018,7 @@ function bot(p){
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))
  arrange(p.b,true)
+ if(expert&&p.g<3&&!handFull(p)&&p.shop.some(priority))p.keepOffer=true
 }
 function start(hero,pool=tribeIds){
  activeTribes=pool
@@ -2959,7 +3048,7 @@ function pairUp(){
 function prep(){
  round++;sel=null;hint=''
  for(let p of players)if(p.h>0){
-  newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
+  newTurn(p);stock(p,p===m&&freeze||!!p.keepOffer,true);p.keepOffer=false;offerRound(p)
  }
  freeze=false;pairUp()
  arrange(m.b)
@@ -3983,12 +4072,22 @@ function chooseShape(j,keep){
  finishChange(m,job.v,job.choices[j],keep)
  info.close();draw()
 }
+let fullShop=false
+function toggleShopText(){
+ fullShop=!fullShop
+ const field=app.querySelector('.playfield')
+ field.classList.toggle('compactTable',!fullShop)
+ const toggle=field.querySelector('.shopText')
+ toggle.textContent=fullShop?'紧凑牌面':'展开技能'
+ toggle.setAttribute('aria-expanded',String(fullShop))
+ field.scrollTop=0
+}
 const compactRecruit=matchMedia('(max-width:850px)')
 function positionHand(){
  const field=app.querySelector('.recruitTable .playfield')
  if(!field)return
  const hand=app.querySelector('.recruitTable .commandRow')
- if(compactRecruit.matches)field.querySelector('.boardActions').after(hand)
+ if(compactRecruit.matches)field.querySelector('.board').after(hand)
  else field.after(hand)
  field.setAttribute('aria-label',compactRecruit.matches?'酒馆、阵容与手牌':'酒馆与阵容')
 }
@@ -4013,31 +4112,34 @@ function draw(){
   app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
  const previous=app.querySelector('.playfield')
+ const shopOffset=previous?.querySelector('.shop')?.scrollLeft||0
  const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
  const rankOffset=app.querySelector('aside')?.scrollTop||0
  app.innerHTML=`${heroBar()}
  <article class=recruitTable><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
- <div class=panel><div class=playfield data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
- <small class=poolLabel>本局 · ${poolLabel(activeTribes)}</small>
+ <div class=panel><div class="playfield ${fullShop?'':'compactTable'}" data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
+ <div class=tableTop><small class=poolLabel>本局 · ${poolLabel(activeTribes)}</small><button class=shopText aria-expanded="${fullShop}" onclick="toggleShopText()">${fullShop?'紧凑牌面':'展开技能'}</button></div>
+ <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
+
+ <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>已售空</small>'}</div>
+ <div class=tradeBar><section class="line formationLine"><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <div class="shortDrop" aria-hidden="true"></div></div>
+ <div class="row board">${cards(m.b)}</div>
+ <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${r.技能?.length?r.技能.map(id=>names[id]).join("、"):boneText(r)}</button>`).join('')}</section>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
- <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
-
- <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>已售空</small>'}</div>
- <section class=line><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
- <div class="row board">${cards(m.b)}</div>
  ${jobList(m.b)}
- <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${boneText(r)}${r.技能?.length?' · 基础效果'+boneSkills(r):''}</button>`).join('')}</section>
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
- <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
+ <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖到阵容栏买卖，手牌拖到空格上阵。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ if(previous?.dataset.round===String(round))app.querySelector(".shop").scrollLeft=shopOffset
  snowDiscover(m)
  previewStitch(m.b)
  app.querySelector(".playfield").scrollTop=offset
@@ -4093,7 +4195,7 @@ function boneText(r){
 }
 let takeOption
 function options(title,items,label,n,done,selected=[]){
- if(!items.length){popup('<p>无有效目标</p>');return}
+ if(!items.length){popup('<h3>'+title+'</h3><p>无有效目标</p>');return}
  takeOption=i=>{
   if(i>=0)selected.push(items[i])
   if(i<0||selected.length===Math.min(n,items.length)){info.close();done(selected)}
@@ -4103,7 +4205,7 @@ function options(title,items,label,n,done,selected=[]){
 }
 function boneMenu(i){
  const bone=m.bones[i]
- options('贴附 '+boneText(bone),m.b.filter(v=>canAttach(m,v)),x=>{
+ options('贴附 '+boneText(bone)+boneSkills(bone),m.b.filter(v=>canAttach(m,v)),x=>{
   const parts=linkedParts(m.b,x)
   const preview=bone.技能?.length?'<span class="attachedSkills">贴附效果'+skillRows(bone.技能,x)+'</span>':''
   if(parts.length===1)return '单体'+entry(x,false)+preview
@@ -4435,7 +4537,7 @@ function highlightElements(){
 }
 function dropCard(d,el){
  const {zone,u}=d,k=el?.closest('[data-slot]')?.dataset.slot,h=el?.closest('[data-hand]')?.dataset.hand
- const hand=el?.closest('.hand'),shop=el?.closest('.shop,.shopline')
+ const hand=el?.closest('.hand,.shortDrop'),shop=el?.closest('.shop,.shopline,.shortDrop')
  hint='';sel=null
  if(zone==='shop'&&hand){
   if(!buy(m,u))hint=m.reserve.length>=10?'手牌已满':'购买需要 '+price(u)+' 金币'
@@ -4469,7 +4571,7 @@ function dropTarget(x,y){
 function hoverDrop(){
  const el=dropTarget(drag.x,drag.y)
  app.querySelector('.over')?.classList.remove('over')
- const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline')
+ const dest=el?.closest('[data-slot],[data-hand],.shop,.shopline,.shortDrop')
  if(dest)dest.classList.add('over')
  if(drag.zone!=='shop'&&!drag.u.core){
   const slot=dest?.closest('.board')?Number(dest.dataset.slot):-1
@@ -4494,7 +4596,7 @@ function follow(){
  if(!field)return
  const {top,bottom,height}=field.getBoundingClientRect()
  const edge=Math.min(44,height/4)
- const dy=onTarget||target?.closest('.hand')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
+ const dy=onTarget||target?.closest('.hand,.shortDrop')?0:drag.y<top+edge?-12:drag.y>bottom-edge?12:0
  if(dy){field.scrollTop+=dy;hoverDrop()}
  scrollFrame=requestAnimationFrame(follow)
 }
@@ -4515,6 +4617,8 @@ document.addEventListener('pointermove',e=>{
   if(d.u.core)highlightElements()
   d.ghost.innerHTML=d.u.core?'♦ +'+d.u.a+'/+'+d.u.h:cardArt(d.u.id,d.u.evolved||d.u.happy)+cardName(d.u)
   document.body.append(d.ghost);d.el.classList.add('lifting')
+  const strip=app.querySelector('.shortDrop')
+  if(strip&&d.zone!=='reserve')strip.textContent=d.zone==='shop'?'松手购买 · '+price(d.u)+' 金 → 手牌':saleStorm(m,d.u)?'松手出售 → 晶核':'松手出售 · +1 金'
   app.dataset.drag=d.zone;follow()
  }
  d.ghost.style.transform=`translate(${d.x}px,${d.y}px) translate(-50%,-78%)`
@@ -4524,11 +4628,12 @@ function endDrag(e){
  if(!drag||e.pointerId!=null&&e.pointerId!==drag.id)return
  const d=drag;drag=null
  if(!d.ghost)return
+ const target=e.type==='pointerup'?dropTarget(e.clientX,e.clientY):null
  cancelAnimationFrame(scrollFrame);d.ghost.remove();delete app.dataset.drag
  app.querySelectorAll('.coreTarget').forEach(el=>el.classList.remove('coreTarget'))
  d.el.classList.remove('lifting');app.querySelector('.over')?.classList.remove('over')
  if(e.type==='pointerup'&&!busy&&m[d.zone].includes(d.u)){
-  dropCard(d,dropTarget(e.clientX,e.clientY))
+  dropCard(d,target)
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)

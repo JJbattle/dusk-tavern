@@ -11,8 +11,9 @@ with sync_playwright() as w:
   p.emulate_media(reduced_motion='reduce');p.set_content(game)
   p.evaluate('()=>{start(9);m.b=[unit(20),unit(1)];dropBone(m,unit(50),m.b,["技能"]);draw()}')
   button=p.locator('button[onclick="boneMenu(0)"]')
-  assert '野兽' in button.inner_text() and '百兽之王' in button.inner_text()
+  assert button.inner_text()=='贴附 · 百兽之王'
   button.click()
+  assert '野兽' in p.locator('dialog h3').inner_text() and '+4/+4' in p.locator('dialog h3').inner_text()
   entries=p.locator('dialog button.entry')
   assert '技能仅给第 2 格' in entries.last.inner_text()
   entries.last.click()
@@ -27,7 +28,7 @@ with sync_playwright() as w:
   assert choice.locator('.skillRow').count()==2
   assert '+4/+4' in choice.inner_text() and '获得残骸时' in choice.inner_text()
   choice.click()
-  assert '+4/+4' in button.inner_text()
+  assert '百兽之王' in button.inner_text() and '+4/+4' not in button.inner_text()
   button.click()
   gold=entries.filter(has_text='守墓人')
   assert '+8/+8' in gold.locator('.attachedSkills').inner_text()

@@ -205,12 +205,22 @@ function chooseShape(j,keep){
  finishChange(m,job.v,job.choices[j],keep)
  info.close();draw()
 }
+let fullShop=false
+function toggleShopText(){
+ fullShop=!fullShop
+ const field=app.querySelector('.playfield')
+ field.classList.toggle('compactTable',!fullShop)
+ const toggle=field.querySelector('.shopText')
+ toggle.textContent=fullShop?'紧凑牌面':'展开技能'
+ toggle.setAttribute('aria-expanded',String(fullShop))
+ field.scrollTop=0
+}
 const compactRecruit=matchMedia('(max-width:850px)')
 function positionHand(){
  const field=app.querySelector('.recruitTable .playfield')
  if(!field)return
  const hand=app.querySelector('.recruitTable .commandRow')
- if(compactRecruit.matches)field.querySelector('.boardActions').after(hand)
+ if(compactRecruit.matches)field.querySelector('.board').after(hand)
  else field.after(hand)
  field.setAttribute('aria-label',compactRecruit.matches?'酒馆、阵容与手牌':'酒馆与阵容')
 }
@@ -235,31 +245,34 @@ function draw(){
   app.innerHTML=`${heroBar()}<div class="panel summary"><h1>眠月 · 第 ${round} 回合</h1><p>沉睡中，第三回合苏醒，连续两次从三张三星随从中选择一张随从。前两回合不储存金币。</p><p>♥ ${m.h}　对手 · ${foe.n}</p><button class=cta onclick="fight()">沉睡迎战</button></div>`;return}
  const u=m.b[sel]
  const previous=app.querySelector('.playfield')
+ const shopOffset=previous?.querySelector('.shop')?.scrollLeft||0
  const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
  const rankOffset=app.querySelector('aside')?.scrollTop||0
  app.innerHTML=`${heroBar()}
  <article class=recruitTable><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
- <div class=panel><div class=playfield data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
- <small class=poolLabel>本局 · ${poolLabel(activeTribes)}</small>
+ <div class=panel><div class="playfield ${fullShop?'':'compactTable'}" data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
+ <div class=tableTop><small class=poolLabel>本局 · ${poolLabel(activeTribes)}</small><button class=shopText aria-expanded="${fullShop}" onclick="toggleShopText()">${fullShop?'紧凑牌面':'展开技能'}</button></div>
+ <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
+
+ <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>已售空</small>'}</div>
+ <div class=tradeBar><section class="line formationLine"><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <div class="shortDrop" aria-hidden="true"></div></div>
+ <div class="row board">${cards(m.b)}</div>
+ <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${r.技能?.length?r.技能.map(id=>names[id]).join("、"):boneText(r)}</button>`).join('')}</section>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
- <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
  ${m.ledger.length?`<button class=rollHistory onclick="historyPopup()">${freeSummary()}　·　查看记录</button>`:''}
-
- <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>已售空</small>'}</div>
- <section class=line><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  ${[...m.b,...m.reserve,...m.shop].some(undead)?`<div class=undeadRule><b>亡灵被动</b> 每当友方亡灵死亡，其余存活友方亡灵永久 <strong>+${deathAttack(m.b)} 攻击</strong>${deathAttack(m.b)>1?'（含当前祭司，按阵亡后存活的祭司计算）':''}</div>`:''}
  ${m.sun?'<small>日珥 · 所有元素 +'+m.sun+'/+'+m.sun+'</small>':''}
- <div class="row board">${cards(m.b)}</div>
  ${jobList(m.b)}
- <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${boneText(r)}${r.技能?.length?' · 基础效果'+boneSkills(r):''}</button>`).join('')}</section>
  ${u?cardDetails(u):''}
  <section class=tableLinks>${extras()}</section>
  <small>${freeze?'❄ 已冻结，下一轮保留剩余随从并补齐空位。':last}</small></div>
  <div class=commandRow><section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
- <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖动购买或上阵，长按查看详情。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
+ <footer><span id=hint>${u?'拖动换位，拖回酒馆出售':hint||'拖到阵容栏买卖，手牌拖到空格上阵。'}</span><i></i><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ if(previous?.dataset.round===String(round))app.querySelector(".shop").scrollLeft=shopOffset
  snowDiscover(m)
  previewStitch(m.b)
  app.querySelector(".playfield").scrollTop=offset
@@ -315,7 +328,7 @@ function boneText(r){
 }
 let takeOption
 function options(title,items,label,n,done,selected=[]){
- if(!items.length){popup('<p>无有效目标</p>');return}
+ if(!items.length){popup('<h3>'+title+'</h3><p>无有效目标</p>');return}
  takeOption=i=>{
   if(i>=0)selected.push(items[i])
   if(i<0||selected.length===Math.min(n,items.length)){info.close();done(selected)}
@@ -325,7 +338,7 @@ function options(title,items,label,n,done,selected=[]){
 }
 function boneMenu(i){
  const bone=m.bones[i]
- options('贴附 '+boneText(bone),m.b.filter(v=>canAttach(m,v)),x=>{
+ options('贴附 '+boneText(bone)+boneSkills(bone),m.b.filter(v=>canAttach(m,v)),x=>{
   const parts=linkedParts(m.b,x)
   const preview=bone.技能?.length?'<span class="attachedSkills">贴附效果'+skillRows(bone.技能,x)+'</span>':''
   if(parts.length===1)return '单体'+entry(x,false)+preview

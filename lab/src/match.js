@@ -2,10 +2,20 @@ function score(u){return u.a+u.h+(u.venom?Math.min(round,12):0)+(u.shield?u.a*.7
 const fishPlan=p=>difficulty!==1&&p.focus===3
 const engine=v=>[58,62,65,68,70,71].includes(v.id)
 const caller=v=>[54,56,57,61,70].includes(v.id)
+// Weights apply only to the challenge bot. Do not pay twice for a passive
+// that cannot stack, but keep the option of completing a triple.
+const buildAround=[[6,14,16],[23,27,35],[45,48,50],[62,68,71],[],[99,107,110]]
+function keyCard(p,u){
+ return buildAround[p.focus]?.includes(u.id)&&!p.b.some(v=>v!==u&&has(v,u.id))
+}
 function planValue(p,u){
  if(difficulty===1)return 0
  let n=0
  if(difficulty===2){
+  if(keyCard(p,u))n+=42
+  if(p.focus===1&&[20,22,26,28,30].includes(u.id))n+=12
+  if(p.focus===5&&[103,105,108].includes(u.id))n+=12
+  if(p.focus===2&&[38,46,51,53].includes(u.id))n+=10
   // Value replayable economy and buffs while shopping, then free the slot.
   const shopping=p.shop.includes(u)||p.reserve.includes(u)
   if(shopping&&reusableCry(u)&&p.b.length>=3){
@@ -92,6 +102,9 @@ function useSkills(p){
    if(food&&(whale||withSkill(p.b,71).length)&&allies(p,3).length>=3)activate(p,u,id,[food])
    continue
   }
+  if(difficulty===2&&[21,24,32,33].includes(id)){
+   list=list.filter(v=>!keyCard(p,v)&&!v.tripleReward&&v.z===1&&copies(p,v).length<2)
+  }
   if(id===90)list=sortBy(p.shop,score)
   if(![41,24,34,90].includes(id)&&!list[0]?.fragile&&p.b.length<5)continue
   if(list.length)activate(p,u,id,list,id===41?sortBy(p.shop,score):id===33?[list[0].a>list[0].h?'攻击':'生命']:[])
@@ -122,27 +135,35 @@ function bot(p){
   const options=activeTribes.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
-   return {t,n:committed+offers*.6+(p.focus===t?10:0)}
+   return {t,n:committed+offers*.45+(p.focus===t?14:0)+
+    (p.shop.some(v=>buildAround[t].includes(v.id))?18:0)+(p.b.some(v=>buildAround[t].includes(v.id))?25:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>activeTribes.includes(v.t)))?.t??activeTribes[0]
  if(shouldBank(p)&&rest(p))return
+ // Bank enough for a visible engine or a triple before spending on a level.
+ const priority=v=>keyCard(p,v)||copies(p,v).length===2
+ const reserveBuy=expert&&p.shop.some(priority)&&!handFull(p)
+ const tempo=expert&&p.h>damageCap(round)+6&&p.b.length>=Math.min(4,round-1)
+ const rush=tempo&&p.c<=p.g&&p.l<5&&(!reserveBuy||p.g>=p.c+3)&&
+  (p.l===1&&round>=2||p.l===2&&round>=4||p.l===3&&round>=6||p.l===4&&round>=8)
+ if(rush)up(p)
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
-  const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2?100:0))[0]
+  const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2||expert&&keyCard(p,v)?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
  if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
  if(p.hero===7){
-  const list=p.b.filter(u=>u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
+  const list=p.b.filter(u=>(!expert||!keyCard(p,u))&&u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
   const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-value(p,u))[0]
   if(v)change(p,p.b.indexOf(v),true,p.l===5&&v.l<5)
  }
 
  // Leave enough for a purchase when behind on board or low on health.
  const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
- if(p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
+ if(!rush&&(!reserveBuy||p.g>=p.c+3)&&p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
  const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
  function want(u){
@@ -202,17 +223,31 @@ function bot(p){
   }
   if(p.g<2)break
   let pool=p.shop.filter(v=>price(v)<=p.g&&(!p.pure||v.t===p.focus))
+  if(expert&&p.g===2&&!pool.length&&p.b.length>=5){
+   const prize=p.shop.find(priority),cut=weakest()
+   if(prize&&price(prize)===3&&!saleStorm(p,cut)&&!handFull(p)&&cut.id!==prize.id&&value(p,cut)<value(p,prize)){
+    sell(p,p.b.indexOf(cut))
+    continue
+   }
+  }
   if(p.g===2&&!pool.length)break
   const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
-  let u=triple||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
+  const core=expert&&sortBy(pool.filter(v=>keyCard(p,v)),v=>value(p,v))[0]
+  let u=triple||core||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
   if(!u){refresh(p);continue}
   if(p.reserve.length>=10)break
+  if(expert&&!core&&!triple&&p.l>=3&&p.b.length>=5&&p.h>damageCap(round)&&p.g>=4&&
+     !matches(p,u,p.focus)&&!reusableCry(u)&&!u.venom&&value(p,u)<value(p,weakest())+12){
+   refresh(p);continue
+  }
   let hold=want(u)
   if(!triple&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
    const invest=difficulty!==1&&p.hero===5&&p.h>10&&nativeType(v,p.focus)&&v.z===1&&
     !engine(v)&&p.invest[p.focus]<6&&score(u)>=score(v)&&nativeType(u,p.focus)
-   if(!invest&&value(p,u)<=value(p,v)){refresh(p);continue}
+   // At full board, reserve an inexpensive slot for the missing enabler.
+   const setup=core&&p.h>damageCap(round)&&!keyCard(p,v)&&score(v)<score(u)+60
+   if(!invest&&!setup&&value(p,u)<=value(p,v)){refresh(p);continue}
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
@@ -272,6 +307,7 @@ function bot(p){
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))
  arrange(p.b,true)
+ if(expert&&p.g<3&&!handFull(p)&&p.shop.some(priority))p.keepOffer=true
 }
 function start(hero,pool=tribeIds){
  activeTribes=pool
@@ -301,7 +337,7 @@ function pairUp(){
 function prep(){
  round++;sel=null;hint=''
  for(let p of players)if(p.h>0){
-  newTurn(p);stock(p,p===m&&freeze,true);offerRound(p)
+  newTurn(p);stock(p,p===m&&freeze||!!p.keepOffer,true);p.keepOffer=false;offerRound(p)
  }
  freeze=false;pairUp()
  arrange(m.b)
