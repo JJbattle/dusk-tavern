@@ -113,7 +113,7 @@ function useSkills(p){
  while(p.bones.length){
   const targets=p.b.filter(v=>canAttach(p,v))
   const learners=targets.filter(v=>p.bones[0].技能?.some(id=>!has(v,id)))
-  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
+  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(boneRecipients(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }

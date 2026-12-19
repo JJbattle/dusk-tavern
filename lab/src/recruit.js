@@ -655,9 +655,14 @@ function awardBone(p,bone,b,grow,source){
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of linkedTargets(b,sample(b.filter(undead),2)))grow(w,2*v.z)
 }
+// Overlapping segments form one body. Only its leftmost head echoes the bone.
+function boneRecipients(board,target){
+ const head=linkedParts(board,target)[0]
+ return head===target?[target]:[head,target]
+}
 function attach(p,i,u){
  if(!u||!canAttach(p,u)||!p.bones[i])return
- const recipients=linkedParts(p.b,u)
+ const recipients=boneRecipients(p.b,u)
  const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[],种族:types=[]}=p.bones.splice(i,1)[0]
  const shield=firstPrize(p,903)
  const doctors=withSkill(p.b,28),kings=withSkill(p.b,35)
@@ -674,7 +679,7 @@ function attach(p,i,u){
  }
  for(const king of kings){
   const other=p.b.filter(w=>!recipients.includes(w)&&undead(w))
-  all(linkedTargets(p.b,sample(other,2*king.z)),a,h)
+  all(sample(other,2*king.z),a,h)
  }
  if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件'+(s.length?'，技能仅贴给第 '+(u.slot+1)+' 格的'+cardName(u):''))
 }

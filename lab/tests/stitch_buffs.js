@@ -15,15 +15,16 @@ for(const ids of [[20,1],[27,1,2,3],[27,1,2,3,4,5,6],[20,20,27,1,2,3]]){
  assert.equal(m.bones.length,1)
  assert.equal(m.proc[903],1)
  for(const w of b){
-  assert.equal(w.a,defs[w.id].a+13)
-  assert.equal(w.h,defs[w.id].h+11)
-  assert(w.wind&&w.shield)
+  const hit=w===v||w===b[0]
+  assert.equal(w.a,defs[w.id].a+(hit?13:0))
+  assert.equal(w.h,defs[w.id].h+(hit?11:0))
+  if(hit)assert(w.wind&&w.shield)
   assert.equal(has(w,42),w===v)
  }
  attach(m,0,b[0])
  cast(m,v)
  neutralTarget(m,76,v,0)
- for(const w of b)assert.equal(w.a,defs[w.id].a+20)
+ for(const w of b)assert.equal(w.a,defs[w.id].a+6+(w===b[0]?14:w===v?13:0))
 }
 {
  const b=setup([20,1,20,28,1])
@@ -44,3 +45,12 @@ for(const ids of [[20,1],[27,1,2,3],[27,1,2,3,4,5,6],[20,20,27,1,2,3]]){
  }
 }
 console.log('shared bones, buffs, split chains and overlapping targets passed')
+{
+ const b=setup([27,19,19,19,19,19,35],true)
+ m.rewards=[]
+ attach(m,0,b[6])
+ const gains=b.map(w=>w.a-defs[w.id].a)
+ assert.deepEqual(gains.slice(1,6).sort(),[0,0,0,5,5])
+ assert.equal(gains[0],5)
+ assert.equal(gains[6],5)
+}

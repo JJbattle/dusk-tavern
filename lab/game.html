@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797681593448"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1797693383322"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -709,7 +709,7 @@ const rows=[[1, "爆炎火苗", 2, 1, "圣盾、风怒。", "圣盾、风怒。"
 [1, "守墓人", 2, 4, "其他友方亡灵死亡时，自身永久+1/+1。", "其他友方亡灵死亡时，自身永久+2/+2。"],
 [2, "小型缝合怪", 3, 4, "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪，首次打出时发现。", "与右邻缝合，右邻获得坚韧。三连获得普通巨型缝合怪，首次打出时发现。"],
 [2, "断头刽子手", 4, 4, "触发（0费）：处决一个其他友军，自身永久+2/+2。", "触发（0费）：处决一个其他友军，自身永久+4/+4。"],
-[2, "腐朽骑士", 6, 5, "脆弱、圣盾。击杀敌军时，获得其一份残骸。", "脆弱、圣盾。击杀敌军时，获得其两份残骸。"],
+[2, "腐朽骑士", 6, 5, "脆弱、圣盾。每回合首次击杀敌军时，获得其一份残骸。", "脆弱、圣盾。每回合首次击杀敌军时，获得其两份残骸。"],
 [3, "拾骨者", 3, 7, "获得残骸时，随机两个友方亡灵永久+2/+2。", "获得残骸时，随机两个友方亡灵永久+4/+4。"],
 [3, "尸体商人", 3, 5, "触发（1费）：使一个其他友军获得脆弱。", "触发（1费）：使一个其他友军获得脆弱和复生。"],
 [3, "无头狂战士", 8, 6, "脆弱、风怒、烈毒。", "脆弱、风怒、烈毒。"],
@@ -1643,9 +1643,14 @@ function awardBone(p,bone,b,grow,source){
  if(b===p.b)for(const v of b)if(has(v,23)||has(v,29))signal(p,v,'粉碎')
  for(let v of withSkill(b,23))for(let w of linkedTargets(b,sample(b.filter(undead),2)))grow(w,2*v.z)
 }
+// Overlapping segments form one body. Only its leftmost head echoes the bone.
+function boneRecipients(board,target){
+ const head=linkedParts(board,target)[0]
+ return head===target?[target]:[head,target]
+}
 function attach(p,i,u){
  if(!u||!canAttach(p,u)||!p.bones[i])return
- const recipients=linkedParts(p.b,u)
+ const recipients=boneRecipients(p.b,u)
  const {攻击:a=0,生命:h=0,技能:s=[],关键词:f=[],种族:types=[]}=p.bones.splice(i,1)[0]
  const shield=firstPrize(p,903)
  const doctors=withSkill(p.b,28),kings=withSkill(p.b,35)
@@ -1662,7 +1667,7 @@ function attach(p,i,u){
  }
  for(const king of kings){
   const other=p.b.filter(w=>!recipients.includes(w)&&undead(w))
-  all(linkedTargets(p.b,sample(other,2*king.z)),a,h)
+  all(sample(other,2*king.z),a,h)
  }
  if(recipients.length>1)say(p,'残骸已强化 '+recipients.length+' 个缝合部件'+(s.length?'，技能仅贴给第 '+(u.slot+1)+' 格的'+cardName(u):''))
 }
@@ -2149,6 +2154,7 @@ function duel(p,q,ghost=false){
  let signals=[],kingsLog=[]
  const roster=new Map()
  const paused=new Set()
+ const collectedBones=new Set() // Original cards keep their limit through rebirth and re-entry.
  function flushKings(f){
   f.kings.push(...kingsLog);kingsLog=[]
  }
@@ -2592,7 +2598,8 @@ function duel(p,q,ghost=false){
      y.venom=false;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
-    if(dest.h<=0&&has(y,22)){
+    if(dest.h<=0&&has(y,22)&&!collectedBones.has(y.src)){
+     collectedBones.add(y.src)
      const options=parts(dest.src)
      repeat(y.z,()=>{
       const key=pick(Object.keys(options))
@@ -2868,7 +2875,7 @@ function useSkills(p){
  while(p.bones.length){
   const targets=p.b.filter(v=>canAttach(p,v))
   const learners=targets.filter(v=>p.bones[0].技能?.some(id=>!has(v,id)))
-  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(linkedParts(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
+  const v=sortBy(learners.length?learners:targets,u=>score(u)+(linkBones?100*(boneRecipients(p.b,u).length-1):has(u,35)?100:0)-(u.fragile?50:0))[0]
   if(!v)break
   attach(p,0,v)
  }
@@ -4307,7 +4314,7 @@ function options(title,items,label,n,done,selected=[]){
 function boneMenu(i){
  const bone=m.bones[i]
  options('贴附 '+boneText(bone)+boneSkills(bone),m.b.filter(v=>canAttach(m,v)),x=>{
-  const parts=linkedParts(m.b,x)
+  const parts=boneRecipients(m.b,x)
   const preview=bone.技能?.length?'<span class="attachedSkills">贴附效果'+skillRows(bone.技能,x)+'</span>':''
   if(parts.length===1)return '单体'+entry(x,false)+preview
   const skill=bone.技能?.length?'技能仅给第 '+(x.slot+1)+' 格 · 其余':''
@@ -4521,7 +4528,7 @@ const gloss={
  "粉碎": "永久移除随从，获得残骸。",
  "处决": "消灭友军，触发死亡及脆弱效果。",
  "贴附": "将残骸内容永久赋予目标。",
- "缝合": "成型后共享单体强化和残骸的攻血、种族、关键词。残骸技能仅给选中部件。被攻击时最右存活部件先承伤。谁出击谁承受反击。参与协同时，百兽之王的增益按存活部件数相乘。",
+ "缝合": "成型后共享单体强化。残骸的攻血、种族和关键词只给目标与整条链最左侧的头部，贴头只算一次。残骸技能仅给选中部件。被攻击时最右存活部件先承伤。谁出击谁承受反击。参与协同时，百兽之王的增益按存活部件数相乘。",
  "协作": "配合友军的技能。只有实际协击、协防、援护、应援、鹦鹉驱使或快递支援才计协同。",
  "协击": "指定友军攻击后冻结。啸月狼允许协击者先打完风怒。",
  "协防": "冻结指定友军，由其承受本次反击。",

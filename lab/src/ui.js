@@ -398,7 +398,7 @@ function options(title,items,label,n,done,selected=[]){
 function boneMenu(i){
  const bone=m.bones[i]
  options('贴附 '+boneText(bone)+boneSkills(bone),m.b.filter(v=>canAttach(m,v)),x=>{
-  const parts=linkedParts(m.b,x)
+  const parts=boneRecipients(m.b,x)
   const preview=bone.技能?.length?'<span class="attachedSkills">贴附效果'+skillRows(bone.技能,x)+'</span>':''
   if(parts.length===1)return '单体'+entry(x,false)+preview
   const skill=bone.技能?.length?'技能仅给第 '+(x.slot+1)+' 格 · 其余':''

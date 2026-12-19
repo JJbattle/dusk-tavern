@@ -32,4 +32,6 @@ m.focus=1
 m.b=[27,1,2,3,35].map(unit)
 m.bones=[{攻击:5}]
 useSkills(m)
-assert(m.b.slice(0,4).every(v=>v.a===defs[v.id].a+5))
+assert.equal(m.b[0].a,defs[27].a+5)
+assert.equal(m.b.slice(1,4).filter(v=>v.a===defs[v.id].a+5).length,1)
+assert.equal(m.b[4].a,defs[35].a+5)

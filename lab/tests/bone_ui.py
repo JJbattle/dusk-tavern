@@ -38,7 +38,7 @@ with sync_playwright() as w:
   gold.click()
   assert p.evaluate("m.b.some(v=>v.id===19&&has(v,50)&&has(v,23))")
   assert p.evaluate("""()=>{const html=boneSkills({技能:[22,98]})
-    return html.includes('击杀敌军')&&!html.includes('脆弱、圣盾')&&!html.includes('开战暂回手')}""")
+    return html.includes('首次击杀敌军')&&!html.includes('脆弱、圣盾')&&!html.includes('开战暂回手')}""")
   if width==390:
    p.evaluate("""()=>{start(9);m.b=[unit(19)];m.reserve=[unit(5)]
     m.bones=Array.from({length:16},()=>({攻击:2}));draw()}""")

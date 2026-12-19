@@ -23,3 +23,25 @@ give(m,held)
 assert(!deploy(m,0))
 prep();assert(!deploy(m,0))
 prep();assert(deploy(m,0))
+
+// Kills from attacks, cleave and retaliation draw on the same allowance.
+for(const z of [1,2]){
+ autoSim=true;start(9)
+ const knight=Object.assign(unit(22),{z,cleave:true,h:100})
+ m.b=[knight]
+ for(let turn=1;turn<=2;turn++){
+  round=turn
+  foe.b=Array.from({length:5},()=>unit(1))
+  duel(m,foe)
+  assert.equal(m.bones.length,z*turn)
+ }
+ // Isolate kill loot from the separate fragile death reward.
+ start(9)
+ m.b=[Object.assign(unit(22),{z,h:1,shield:false,fragile:false,reborn:true})]
+ foe.b=[unit(1),unit(1)]
+ autoSim=false
+ const replay=duel(m,foe)
+ assert(replay.frames.some(f=>f[0].some(w=>w.revive)))
+ assert.equal(m.bones.length,z)
+}
+console.log('knight per-turn limits passed')

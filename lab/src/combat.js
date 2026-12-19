@@ -63,6 +63,7 @@ function duel(p,q,ghost=false){
  let signals=[],kingsLog=[]
  const roster=new Map()
  const paused=new Set()
+ const collectedBones=new Set() // Original cards keep their limit through rebirth and re-entry.
  function flushKings(f){
   f.kings.push(...kingsLog);kingsLog=[]
  }
@@ -506,7 +507,8 @@ function duel(p,q,ghost=false){
      y.venom=false;dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
-    if(dest.h<=0&&has(y,22)){
+    if(dest.h<=0&&has(y,22)&&!collectedBones.has(y.src)){
+     collectedBones.add(y.src)
      const options=parts(dest.src)
      repeat(y.z,()=>{
       const key=pick(Object.keys(options))

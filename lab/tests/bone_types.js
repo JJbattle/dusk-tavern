@@ -1,4 +1,4 @@
-// One ordinary bone, six recipients, one wolf assist. No other growth effects.
+// One ordinary bone, two recipients, one wolf assist. No other growth effects.
 R=()=>0
 function chain(shareType){
  autoSim=true;start(9);autoSim=false
@@ -9,7 +9,7 @@ function chain(shareType){
  if(!shareType)delete m.bones[0].种族
  attach(m,0,m.b[3])
  const parts=m.b.slice(1)
- assert(parts.every(w=>nativeType(w,2)===shareType))
+ assert.deepEqual(parts.filter(w=>nativeType(w,2)),shareType?[m.b[1],m.b[3]]:[])
  assert.deepEqual(parts.filter(w=>has(w,50)),[m.b[3]])
  m.rewards=[605]
  foe.b=[{...unit(1),a:0,h:1}]
@@ -28,7 +28,7 @@ for(let n=0;n<2;n++){
  dropBone(m,unit(50),m.b,['技能'])
  attach(m,0,arm)
 }
-assert(m.b.every(v=>nativeType(v,2)))
+assert(nativeType(m.b[0],2)&&nativeType(arm,2)&&!nativeType(m.b[3],2))
 assert.deepEqual(m.b.filter(v=>has(v,50)),[arm,m.b[4]])
 assert.equal(arm.skills.filter(id=>id===50).length,1)
 ;[arm.slot,m.b[6].slot]=[6,2]
