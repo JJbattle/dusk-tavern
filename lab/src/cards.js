@@ -36,8 +36,12 @@ const matches=(p,u,t)=>nativeType(u,t)||t===1&&u.undead||t===0&&withSkill(p.b,9)
 const regular=defs.slice(0,72).map(d=>d.id===55?defs[91]:d).concat(defs.slice(93),defs.slice(72,91))
 const price=u=>u.id===91?2:3
 const cardName=u=>u.id===110&&u.happy?'快乐的暮星':u.evolved?"鱼人侠":names[u.id]
-const tierPool=l=>regular.filter(d=>d.l===l)
-const poolTo=l=>regular.filter(d=>d.l<=l)
+// The primary shop tribe determines availability. Extra tribes still trigger synergies.
+let activeTribes=tribeIds
+const modePool=(level,order)=>order.slice(0,[4,3,5][level])
+const available=d=>d.t===4||activeTribes.includes(d.t)
+const tierPool=l=>regular.filter(d=>d.l===l&&available(d))
+const poolTo=l=>regular.filter(d=>d.l<=l&&available(d))
 function skillText(u,id){
  if(id>=93)return robotText(u,id)
  if(id===55&&u.evolved)return (u.z===2?'圣盾、风怒、坚韧':'圣盾、风怒')+'。战斗中自动补位。'

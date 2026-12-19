@@ -119,14 +119,14 @@ function bot(p){
   if(anchor)p.focus=anchor.t
  }
  if(expert&&!p.pure&&p.hero!==6){
-  const options=tribeIds.map(t=>{
+  const options=activeTribes.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
    return {t,n:committed+offers*.6+(p.focus===t?10:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
- if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>tribeIds.includes(v.t)))?.t??0
+ if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>activeTribes.includes(v.t)))?.t??activeTribes[0]
  if(shouldBank(p)&&rest(p))return
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
@@ -273,10 +273,11 @@ function bot(p){
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))
  arrange(p.b,true)
 }
-function start(hero){
+function start(hero,pool=tribeIds){
+ activeTribes=pool
  if(!autoSim&&parent!==window)parent.postMessage('dusk-match-v1','*')
  if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
- const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero),7)
+ const ids=sample(heroes.map((h,i)=>i).filter(i=>i!==hero&&(i!==6||activeTribes.includes(0))),7)
  players='你 松露 小栗 苍耳 阿岚 白露 星砂 暮鸦'.split(' ').map((n,i)=>({n,i,h:startingHealth,l:1,c:5,b:[]}))
  m=players[0];players.forEach((p,i)=>initHero(p,hero===9?9:i===0?hero:ids[i-1]))
  round=0;freeze=busy=false;last='';old=null;prep()

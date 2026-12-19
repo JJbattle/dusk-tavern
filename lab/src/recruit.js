@@ -103,7 +103,7 @@ function stock(p,keep=false,opening=false){
  const kept=p.shop.length
  while(p.shop.length<count(p))p.shop.push(newOffer(p))
  if(opening&&p.hero===5){
-  const invested=tribeIds.filter(t=>p.bonus[t])
+  const invested=activeTribes.filter(t=>p.bonus[t])
   if(invested.length&&!p.shop.some(u=>invested.some(t=>nativeType(u,t)))){
    const t=pick(invested),i=kept<p.shop.length?kept:-1
    const v=imprint(p,shopUnit(p.l,d=>printedType(d,t)),false)
@@ -125,7 +125,7 @@ function spend(p,n){
  p.g-=n;p.spent+=n
 }
 function markTribe(p,t){
- if(p.hero!==4||!Number.isInteger(t)||!tribeIds.includes(t))return false
+ if(p.hero!==4||!Number.isInteger(t)||!activeTribes.includes(t))return false
  if(p.mark==null){
   if(p.g<1)return false
   spend(p,1)
@@ -573,7 +573,7 @@ function core(p,a,h,inBattle=false){
  const crystal={core:true,a:a+bonus,h:h+bonus}
  p.reserve.push(crystal)
  const trio=p.reserve.filter(c=>c.core)
- if(trio.length!==3)return crystal
+ if(trio.length!==3||!poolTo(p.l).some(d=>nativeType(d,0)))return crystal
  p.reserve=p.reserve.filter(c=>!c.core)
  const choices=coreChoices(p.l).map(d=>{
   const v=unit(d.id)

@@ -54,7 +54,7 @@ with sync_playwright() as w:
         p.locator('#manage').click();p.locator('#forget').click()
         p.locator("#msg").filter(has_text="已清除").wait_for()
         p.reload();check(old)
-        p.frames[-1].locator('.heroes button:not([onclick="start(8)"])').first.click()
+        p.frames[-1].locator('.heroes button:not([onclick^="start(8,"])').first.click()
         mode='new';p.locator('#manage').click();p.locator('#check').click()
         p.locator('#apply').wait_for(state='visible')
         assert p.frames[-1].locator('.board').count()==1
@@ -80,6 +80,6 @@ with sync_playwright() as w:
     p.evaluate("html=>document.querySelector('iframe').srcdoc=html",game.decode())
     frame=p.frame_locator('iframe')
     frame.locator('.door').click(timeout=4000)
-    frame.locator('.heroes button:not([onclick="start(8)"])').first.click(timeout=4000)
+    frame.locator('.heroes button:not([onclick^="start(8,"])').first.click(timeout=4000)
     assert frame.locator('.board').count()==1
     p.close()

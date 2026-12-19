@@ -36,19 +36,24 @@ function popup(s,force=false,wide=false){
  if(!info.open)info.showModal()
  info.scrollTop=0
 }
-let heroChoices
+let heroChoices,tribeOrder,heroOrder
+const poolLabel=pool=>pool.map(t=>tribes[t]).join(' · ')
 function choose(){
  if(parent!==window)parent.postMessage('dusk-lobby-v1','*')
  busy=false;sel=null
- heroChoices=sample(heroes.slice(0,9).map((_,i)=>i),3)
+ heroOrder=sample(heroes.slice(0,9).map((_,i)=>i),4)
+ tribeOrder=sample(tribeIds,5)
  renderLobby()
 }
 function renderLobby(){
+ const pool=modePool(difficulty,tribeOrder)
+ heroChoices=heroOrder.filter(i=>i!==6||pool.includes(0)).slice(0,3)
  app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
  <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄 · 三选一</h2></div><i></i>
  <div class=level><small>7 名 AI</small>${levels.map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};renderLobby()">${s}</button>`).join('')}</div></section>
- <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i})" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['五族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
- <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9)">全员白板 · ${defs.length} 张</button></small></section></div>`
+ <p class=poolLabel>本局开放 ${pool.length} 族　${poolLabel(pool)}　· 中立常驻</p>
+ <div class=heroes>${heroChoices.map(i=>`<button onclick="start(${i},modePool(difficulty,tribeOrder))" style="--edge:${['#ff975f','#75e1ec','#bfabff','#fec374','#eb8ec9','#ffda80','#91ccff','#9aedd4','#c398fa'][i]}"><div class=portrait>${heroArt(i)}</div><div><b>${heroes[i]}</b><small>${['五族成长','时间回溯','星级强化','三味炖锅','战场拾遗','种族投资','元素采购','等阶换形','延迟储金'][i]}</small><p>${powers[i]}</p></div></button>`).join('')}</div>
+ <section class=routes><b>查看流派</b>${tribes.map((t,i)=>`<button onclick="book(${i})" style="color:${accents[i]}">${t}</button>`).join('')}<i></i><small><button class=cta onclick="start(9,modePool(difficulty,tribeOrder))">全员白板 · ${defs.length} 张</button></small></section></div>`
 }
 function help(){
  popup('<h2>酒馆指南</h2><p>悬停或长按查技能，拖动买卖、上阵和换位。</p>'+guide.map(([k,v])=>'<div class=meaning><b>'+k+'</b>'+v+'</div>').join('')+'<details><summary>关键词</summary>'+keywordRows(Object.keys(gloss))+'</details><button class=cta onclick="book()">随从图鉴</button>')
@@ -122,7 +127,7 @@ function heroBar(){
  btn(p.rewound?'本轮已回溯':'回溯 ◉ 1','rewind',p.rewound||!p.g),
  btn('强化 ×'+p.charges+' ◉ 2','stars',lock||!p.b.length||p.g<2),
  '<button onclick="potOrHand(true)" '+(lock||!p.shop.length?'disabled':'')+'>入锅 '+p.pot.length+'/3</button>',
- tribeIds.map(i=>btn((p.mark===i?'✓ ':'')+tribes[i]+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
+ activeTribes.map(i=>btn((p.mark===i?'✓ ':'')+tribes[i]+(p.mark==null?' ◉1':''),'mark',p.mark==null&&p.g<1,i)).join(''),
  '下轮 '+(tribes.map((t,i)=>p.invest[i]?t+' +'+p.invest[i]:'').filter(Boolean).join(' ')||'暂无投资'),
  (p.l===5?'元素发现 ':'元素减费 ')+p.bought%3+'/3'+(p.snowDue?' · 腾出手牌领取':''),
  p.l>=3?btn('同星发现','change',lock||u?.z!==1)+(p.l===5?btn('升星发现','change',lock||u?.z!==1||u.l>=5,2):''):btn('换形保留攻血','change',lock||u?.z!==1,1)+btn('换形重置','change',lock||u?.z!==1),
@@ -235,6 +240,7 @@ function draw(){
  app.innerHTML=`${heroBar()}
  <article class=recruitTable><aside><div>♛　战局排名　<b>${players.filter(p=>p.h>0).length}/8</b></div>${players.slice().sort((a,b)=>b.h-a.h).map((p,i)=>`<div class="rank ${p===m?'me':p===foe?'next':''}" style="opacity:${p.h>0?1:.45}"><small>${i+1}</small>${heroArt(p.hero)}<div>${p.n}<br><small>${heroes[p.hero]}</small></div><i></i><small>★${p.l}</small><span class=hp>♥${Math.max(p.h,0)}</span></div>`).join('')}<p>7 名 AI　·　${levels[difficulty]}</p></aside>
  <div class=panel><div class=playfield data-round="${round}" tabindex="0" aria-label="酒馆与阵容">
+ <small class=poolLabel>本局 · ${poolLabel(activeTribes)}</small>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}

@@ -19,7 +19,7 @@ function neutralTurn(p){
  p.due=later
 }
 function neutralPool(p,v,tier){
- const types=tribeIds.filter(t=>matches(p,v,t))
+ const types=activeTribes.filter(t=>matches(p,v,t))
  const t=types.length?pick(types):4
  return tierPool(tier).filter(d=>nativeType(d,t))
 }

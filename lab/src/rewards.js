@@ -92,9 +92,12 @@ function wildHunt(p){
  huntPrey(p,p.b[0],...preyTable[p.l])
 }
 function offers(p,t){
- let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=tribeIds.map(i=>cards.filter(u=>matches(p,u,i)).length)
+ let cards=[...p.b,...p.reserve.filter(v=>!v.core)],weights=activeTribes.map(i=>cards.filter(u=>matches(p,u,i)).length)
  if(!weights.some(Boolean))weights.fill(1)
- let tickets=weights.flatMap((w,i)=>Array(w).fill(i===4?[11,12]:[i*2,i*2+1]).flat())
+ let tickets=weights.flatMap((w,i)=>{
+  const tribe=activeTribes[i],first=tribe===5?11:tribe*2
+  return Array(w).fill([first,first+1]).flat()
+ })
  let a=pick(tickets),b=pick(tickets.filter(i=>i!==a))
  if(t===9&&guaranteed(p)){a=guaranteed(p)%100;b=pick(tickets.filter(i=>i!==a))}
  return [a,b,...sample([8,9,10],2)].map(i=>t*100+i)
