@@ -42,7 +42,7 @@ function newTurn(p){
  p.g=Math.min(10,round+2)+p.bank;p.bank=0;p.spent=0;p.discount=0;p.snowEarned=0;p.potReward=null;p.invested=0;p.changed=null
  if(round>1)p.c=Math.max(0,p.c-1)
  p.mark=null
- p.used=p.rewound=false;p.casts=p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
+ p.used=p.rewound=false;p.trades=p.rolls=0;for(let u of [...p.b,...p.reserve])if(!u.core){u.used=[];u.counts={}}
  if(p.reserve.some(v=>v.unlockRound===round))mergeOwned(p)
  neutralTurn(p)
  p.bonus=p.invest;p.invest=[0,0,0,0,0,0]
@@ -208,10 +208,6 @@ function sell(p,i){
    smelt(p,u,storm.z)
   }
  }
-}
-function cast(p,u){
- if(!u||p.g<1||p.casts>=2)return
- spend(p,1);p.casts++;shareBuff(p.b,u,1)
 }
 function stars(p){
  if(p.hero!==2||p.used||!p.b.length||p.g<2)return

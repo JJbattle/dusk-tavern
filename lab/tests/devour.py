@@ -2,7 +2,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
-    for width in (390,1280):
+    for width in (320,390,1280):
         p=browser.new_page(viewport=dict(width=width,height=844))
         p.set_default_timeout(3500)
         errors=[]
@@ -16,7 +16,7 @@ with sync_playwright() as w:
         p.locator('dialog .cta').last.click()
         def ability(slot,id):
             p.locator(f'.board [data-slot="{slot}"]').click()
-            p.locator(f'[onclick="ability({id})"]').click()
+            p.locator(f'.formationLine [onclick="ability({id})"]').click()
         ability(0,91)
         assert p.evaluate("!m.g&&m.b[1].id===92")
         ability(1,92)
@@ -36,6 +36,16 @@ with sync_playwright() as w:
             assert p.evaluate("m.g===1&&m.reserve[0].id===69")
             p.evaluate("act('roll')")
             assert p.evaluate("m.reserve[0].a")==8+15*z+5
+        p.evaluate("""()=>{start(9);m.g=1;m.b=[unit(91),unit(1)];m.b[0].skills.push(69,24);
+           m.b[0].used.push(24);sel=0;draw()}""")
+        row=p.locator('.formationLine')
+        assert row.locator('button.cta').count()==3
+        assert row.locator('[onclick="ability(69)"]').is_disabled()
+        assert '本轮已用' in row.locator('[onclick="ability(24)"]').inner_text()
+        assert row.locator('[onclick="ability(91)"]').is_enabled()
+        assert row.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        p.evaluate('()=>{sel=1;draw()}')
+        assert not row.locator('button.cta').count() and '法术' not in row.inner_text()
         assert not errors, errors
         p.close()
     browser.close()

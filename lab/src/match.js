@@ -263,10 +263,6 @@ function bot(p){
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
  if(p.hero===8&&difficulty!==1&&p.g>=2&&p.h>damageCap(round)&&p.b.length>=4)rest(p)
- if(expert&&p.b.length){
-  const carry=sortBy(p.b,v=>score(v)+(v.wind||v.cleave||v.shield?20:0)-(v.fragile?40:0))[0]
-  while(p.g>0&&p.casts<2)cast(p,carry)
- }else if(p.b.length&&p.g&&smart())cast(p,pick(p.b))
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
  if(fishPlan(p)){
   // Put callers before support cards.

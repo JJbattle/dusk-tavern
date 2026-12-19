@@ -104,13 +104,12 @@ function act(k,i){
   if(k==='roll')refresh(m)
   if(k==='freeze')freeze=!freeze
   if(k==='cook')cook(m,i)
-  if(k==='spell')cast(m,u)
   if(k==='rewind')rewind(m)
   if(k==='stars')stars(m)
   if(k==='mark')markTribe(m,i)
   if(k==='change')change(m,sel,i===1,i===2)
   if(k==='rest'){if(rest(m))fight();return}
-  if(!['spell','freeze','mark','roll','up'].includes(k))sel=null
+  if(!['freeze','mark','roll','up'].includes(k))sel=null
  }
  draw()
 
@@ -220,6 +219,8 @@ let coachTimer
 function nextMove(tray=false){
  if(tray)return m.b.some(v=>canAttach(m,v))?'点一份残骸，再选贴给谁。':'暂时没人能贴，先切回手牌吧。'
  if(hint)return hint
+ const selected=m.b[sel]
+ if(selected?.skills.some(id=>id in costs&&!selected.used.includes(id)&&m.g>=cost(m,id)&&targets(m,selected,id).length))return '点阵容栏的金色按钮发动技能。'
  if(m.b[sel])return '拖到别格换位，拖回酒馆出售。'
  if(m.reserve.some(v=>!v.core&&canPlay(m,v)))return '把手牌拖到空格，咱们上阵！'
  if(m.reserve.some(v=>v.core)&&m.b.some(v=>isElement(m,v)))return '把晶核拖给场上的元素吧。'
@@ -296,10 +297,10 @@ function draw(){
  <section class="line shopline"><b>★ ${m.l} 酒馆 <small>${m.shop.length}/${Math.max(m.shop.length,count(m))}</small></b><button onclick="act('up')" ${m.l===5||m.g<m.c?'disabled':''}>${m.l===5?'已满星':'升星 ◉ '+m.c}</button><i></i><button onclick="act('roll')" ${!m.g&&!m.free?'disabled':''}>⟳ 刷新 ${m.free?'免费 ×'+m.free:'◉ 1'}</button><button class="${freeze?'ice':''}" onclick="act('freeze')">❄ ${freeze?'解冻':'冻结'}</button></section>
 
  <div class="row shop ${freeze?'frozen':''}">${cards(m.shop,true)||'<small>已售空</small>'}</div>
- <div class=tradeBar><section class="line formationLine"><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}<button onclick="act('spell')" ${!u||!m.g||m.casts===2?'disabled':''}>法术 +1/+1 ◉ 1 (${2-m.casts})</button>${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
+ <div class=tradeBar><section class="line formationLine"><strong>阵容 ${m.b.length}/7</strong>${(m.sacrifices||[...m.b,...m.reserve].some(v=>nativeType(v,3)))?'<small class=abyssCount>献祭次数 '+m.sacrifices+' 次</small>':''}${u?cardActions(u):""}${m.market?'<small>旋流·酒馆元素 +'+m.market+'/+'+m.market+'</small>':''}${m.heat?'<small>元素额外 +'+m.heat+'/+'+m.heat+'</small>':''}<i></i>${u?`<button onclick="act('sell')">出售 ${saleStorm(m,u)?'→ 晶核 ×'+saleStorm(m,u).z:'+1 ◉'}</button>`:'对手　<b>⚔ '+foe.n+(ghostMatch?'的镜像':'')+' · '+heroes[foe.hero]+'</b>'}</section>
  <div class="shortDrop" aria-hidden="true"></div></div>
  <div class="row board">${cards(m.b)}</div>
- <section class="line boardActions">${u?.t===5?robotAction(u):''}${(u?u.skills.filter(k=>k in costs).map(k=>`<button class=cta onclick="ability(${k})" ${u.used.includes(k)||m.g<cost(m,k)?'disabled':''}>${({5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'})[k]||names[k]} · ${u.used.includes(k)?'本轮已用':cost(m,k)+'费'}</button>`).join(''):'')}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${r.技能?.length?r.技能.map(id=>names[id]).join("、"):boneText(r)}</button>`).join('')}</section>
+ <section class="line boardActions">${u?.t===5&&u.l<5?'<span>'+promotionText(u)+'</span>':''}${m.bones.map((r,i)=>`<button class="boneChoice" onclick="boneMenu(${i})">贴附 · ${r.技能?.length?r.技能.map(id=>names[id]).join("、"):boneText(r)}</button>`).join('')}</section>
  ${questStrip()}
  ${m.huntLog.length?'<details class=huntLog><summary>🐾 '+m.huntLog.at(-1).split('　')[0]+' · 详情</summary>'+m.huntLog.join('<br>')+'</details>':''}
  ${m.due.map(d=>'<div class="line due">'+names[d.id]+' · '+(d.card==null?'随机三星随从':names[d.card])+'　'+(d.when>round?'还剩 '+(d.when-round)+' 轮 · 第 '+d.when+' 轮入手':'已到期 · 手牌满，下轮再领')+'</div>').join('')}
@@ -513,10 +514,18 @@ function hugDunbu(){
  app.append(scene)
  setTimeout(()=>scene.remove(),1750)
 }
+const actionNames={5:'熔炼',21:'处决',24:'赋予脆弱',32:'处决',33:'粉碎',34:'恢复',41:'捕猎',69:'回手',90:'吞噬',91:'召唤祭品',92:'踹下深渊',58:'踹下深渊'}
+function cardActions(u){
+ const robot=u.t===5?robotAction(u):''
+ const skills=u.skills.filter(id=>id in costs).map(id=>{
+  const used=u.used.includes(id),fee=cost(m,id)
+  return `<button class=cta onclick="ability(${id})" ${used||m.g<fee?'disabled':''}>${actionNames[id]||names[id]} · ${used?'本轮已用':fee+'费'}</button>`
+ }).join('')
+ return robot+skills
+}
 function robotAction(u){
  if(u.id===110&&!u.happy)return canHug(m,u)?'<button class="cta hugButton" onclick="hugDunbu()">♥ 拥抱墩布 · 0费</button>':''
- return (u.l<5?'<span>'+promotionText(u)+'</span>':'')+
-  (robotReady(u)?'<button class=cta onclick="offerPromotion()"'+(m.g<promotionCost?' disabled':'')+'>晋升 · '+promotionCost+'费</button>':'')
+ return (robotReady(u)?'<button class=cta onclick="offerPromotion()"'+(m.g<promotionCost?' disabled':'')+'>晋升 · '+promotionCost+'费</button>':'')
 }
 function offerPromotion(){
  const u=m.b[sel]

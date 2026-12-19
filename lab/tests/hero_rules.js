@@ -25,7 +25,7 @@ awake();m.free=1;m.credits=['test'];refresh(m)
 assert(rest(m));assert.equal(m.bank,5);assert(!rest(m))
 round++;newTurn(m);assert.equal(m.g,12);assert.equal(m.bank,0)
 for(const pay of [
- p=>refresh(p),p=>up(p),p=>cast(p,p.b[0]),p=>buy(p,p.shop[0]),
+ p=>refresh(p),p=>up(p),p=>buy(p,p.shop[0]),
  p=>activate(p,p.b[0],24,[p.b[1]])
 ]){
  awake();m.b=[unit(24),unit(1)]

@@ -22,9 +22,8 @@ for(const ids of [[20,1],[27,1,2,3],[27,1,2,3,4,5,6],[20,20,27,1,2,3]]){
   assert.equal(has(w,42),w===v)
  }
  attach(m,0,b[0])
- cast(m,v)
  neutralTarget(m,76,v,0)
- for(const w of b)assert.equal(w.a,defs[w.id].a+6+(w===b[0]?14:w===v?13:0))
+ for(const w of b)assert.equal(w.a,defs[w.id].a+5+(w===b[0]?14:w===v?13:0))
 }
 {
  const b=setup([20,1,20,28,1])

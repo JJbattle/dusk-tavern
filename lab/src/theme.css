@@ -626,3 +626,6 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
  .lobby>.poolLabel{letter-spacing:-.3px}
  .lobby .level{gap:3px}
 }
+.recruitTable .formationLine{flex-wrap:wrap}
+.recruitTable .formationLine button{white-space:nowrap}
+.recruitTable .formationLine .cta:disabled{opacity:.62}
