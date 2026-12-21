@@ -193,8 +193,9 @@ function hoverDrop(){
 function follow(){
  if(!drag?.ghost)return
  const target=dropTarget(drag.x,drag.y)
- // A horizontal reorder near either screen edge must not scroll the row away.
- const onTarget=drag.zone==='b'&&(Math.abs(drag.y-drag.y0)<24||target?.closest('.board,.shop,.shopline'))
+ // Keep a valid drop zone under the finger, even in the edge scroll band.
+ const onTarget=drag.zone==='reserve'&&target?.closest('.board')||
+  drag.zone==='b'&&(Math.abs(drag.y-drag.y0)<24||target?.closest('.board,.shop,.shopline'))
  const field=app.querySelector('.playfield')
  if(!field)return
  const {top,bottom,height}=field.getBoundingClientRect()
@@ -205,17 +206,23 @@ function follow(){
 }
 app.addEventListener('dragstart',e=>e.preventDefault())
 app.addEventListener('pointerdown',e=>{
- const el=e.target.closest('[data-index]')
- if(!el||busy||drag||!e.isPrimary||e.button!==0||e.target.closest('.term')||info.open)return
+ if(!e.isPrimary||e.button!==0)return
+ // A browser or embedded viewer can swallow the last pointerup.
+ if(drag)cancelGesture()
+ const el=e.target.closest('.recruitTable [data-index]')
+ if(!el||busy||e.target.closest('.term')||info.open)return
  const zone=el.closest('.shop')?'shop':el.closest('.hand')?'reserve':'b'
  drag={el,zone,u:m[zone][+el.dataset.index],id:e.pointerId,x0:e.clientX,y0:e.clientY}
 })
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return
+ if(!drag.el.isConnected||busy||info.open||e.pointerType==='mouse'&&!e.buttons)return cancelGesture()
  const d=drag;d.x=e.clientX;d.y=e.clientY
  if(!d.ghost){
   if(Math.hypot(d.x-d.x0,d.y-d.y0)<7)return
-  hideTip();d.el.setPointerCapture(e.pointerId)
+  hideTip()
+  // Some mobile webviews provide implicit capture only.
+  try{d.el.setPointerCapture(e.pointerId)}catch{}
   d.ghost=document.createElement('div');d.ghost.className='floating'
   if(d.zone==='shop')showBones(false)
   if(d.u.core)highlightElements()
@@ -236,14 +243,23 @@ function endDrag(e){
  cancelAnimationFrame(scrollFrame);d.ghost.remove();delete app.dataset.drag
  app.querySelectorAll('.coreTarget').forEach(el=>el.classList.remove('coreTarget'))
  d.el.classList.remove('lifting');app.querySelector('.over')?.classList.remove('over')
- if(e.type==='pointerup'&&!busy&&m[d.zone].includes(d.u)){
+ if(e.type==='pointerup'&&!busy&&!info.open&&d.el.isConnected&&m[d.zone].includes(d.u)){
   dropCard(d,target)
   const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
   document.addEventListener('click',stop,{once:true,capture:true})
   setTimeout(()=>document.removeEventListener('click',stop,true),0)
  }else if(!busy)previewStitch(m.b)
 }
-for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,endDrag)
+function cancelGesture(){
+ endDrag({type:'cancel'})
+ releasePreview({})
+}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,endDrag,true)
+window.addEventListener('lostpointercapture',e=>{
+ if(drag?.id===e.pointerId&&(!drag.el.isConnected||e.target===drag.el))cancelGesture()
+},true)
+for(const type of ['blur','pagehide'])window.addEventListener(type,cancelGesture)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture()})
 
 // Shared preview for the shop, hand, board, collection and both sides of a replay.
 let previewTimer,press,swallowUntil=0
@@ -315,7 +331,7 @@ function releasePreview(e){
  if(press.shown){swallowUntil=performance.now()+500;hideTip()}
  press=null
 }
-for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,releasePreview)
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,releasePreview,true)
 window.addEventListener('click',e=>{
  if(performance.now()<swallowUntil){e.stopImmediatePropagation();e.preventDefault();swallowUntil=0}
 },true)
