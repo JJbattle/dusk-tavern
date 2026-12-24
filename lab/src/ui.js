@@ -70,7 +70,7 @@ function entry(u){
 function book(t=0,gold=false){
  const list=defs.filter(d=>printedType(d,t)).map(d=>catalogUnit(d.id,gold))
  if(t===3)list.push(catalogUnit(55,gold,true))
- popup('<h2>随从图鉴</h2><section class=tabs>'+tribes.map((s,j)=>'<button class="'+(t===j?'chosen':'')+'" onclick="book('+j+','+gold+')">'+s+'</button>').join('')+'<button class=gold onclick="book('+t+','+!gold+')">'+(gold?'查看普通':'查看金色')+'</button></section><p>'+paths[t]+'</p><div class=book>'+list.filter(u=>!gold||u.id!==20).map(u=>'<details><summary>'+entry(u)+'</summary>'+keywordRows(related(u))+'</details>').join('')+'</div>',false,true)
+ popup('<h2>随从图鉴</h2><section class=tabs>'+tribes.map((s,j)=>'<button class="'+(t===j?'chosen':'')+'" onclick="book('+j+','+gold+')">'+s+'</button>').join('')+'<button class=gold onclick="book('+t+','+!gold+')">'+(gold?'查看普通':'查看金色')+'</button></section><p>'+paths[t]+(t===5?' 抱过墩布的暮星获得快乐共鸣，同步其他机器人摸鱼成长的攻血和持续时间。':'')+'</p><div class=book>'+list.filter(u=>!gold||u.id!==20).map(u=>'<details><summary>'+entry(u)+'</summary>'+keywordRows(related(u))+'</details>').join('')+'</div>',false,true)
 }
 function inspect(zone,i){
  const u=m[zone]?.[i];if(!u||busy)return

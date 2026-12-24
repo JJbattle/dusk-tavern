@@ -268,10 +268,32 @@ for(const z of [1,2]){
  const star={...unit(110),happy:true,h:200}
  const memory={...unit(99),z}
  const r=fightBots([star,memory],[{...wall(),h:450}])
- const ticks=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===star&&x.label.growth)
+ const ticks=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===star&&x.label.growth&&!x.label.resonance)
  assert(ticks.length>1)
  assert.equal(ticks.filter(x=>x.label.saved).length,z===2?ticks.length:1)
- assert.equal(star.a,defs[110].a+5*(z===2?ticks.length:1))
+ const echoes=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===star&&x.label.resonance)
+ assert(echoes.length>1&&echoes.every(x=>x.label.growth===3&&!x.label.keyword))
+ assert.equal(echoes.filter(x=>x.label.saved).length,z===2?echoes.length:1)
+ assert.equal(star.a,defs[110].a+5*(z===2?ticks.length:1)+3*(z===2?echoes.length:1))
  assert.equal(memory.a,defs[99].a+3*(z===2?r.frames.flatMap(f=>f.signals||[]).filter(x=>x.u===memory&&x.label.growth).length:1))
 }
 for(const z of [1,2])assert(!/发动|拥抱/.test(textFor({...unit(110),z})))
+// Multiple happy stars echo real gains only, with the resolved duration and multiplier.
+{
+ const a={...unit(110),happy:true,z:2,task:3},b={...unit(110),happy:true}
+ const normal=unit(110)
+ const r=fightBots([a,b,normal,94],[{...wall(),h:800}])
+ const signals=r.frames.flatMap(f=>f.signals||[]).filter(x=>x.label.growth)
+ const gains=signals.filter(x=>!x.label.resonance)
+ assert(gains.length>=4&&gains.every(x=>x.label.growth===x.u.l*4))
+ for(const star of [a,b]){
+  assert.deepEqual(signals.filter(x=>x.u===star&&x.label.resonance).map(x=>x.label.growth),
+   gains.filter(x=>x.u!==star).map(x=>x.label.growth))
+  assert.equal(star.a,defs[110].a)
+  assert(textFor(star).includes('快乐共鸣'))
+ }
+ assert(!signals.some(x=>x.u===normal&&x.label.resonance))
+ assert(!textFor(normal).includes('快乐共鸣'))
+ assert(notesOf(r).some(n=>n.includes('快乐共鸣')))
+}
+console.log('happy resonance passed')
