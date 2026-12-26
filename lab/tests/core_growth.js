@@ -24,10 +24,10 @@ assert.deepEqual([m.reserve[0].a,m.reserve[0].h],[36,33])
 setup()
 m.rewards=[900]
 smelt(m,{a:5,h:3},2)
-assert.deepEqual(m.reserve,[{core:true,a:11,h:9}])
+assert.deepEqual(m.reserve,[{core:true,a:8,h:7}])
 core(m,1,1)
 core(m,1,1)
-assert(m.coreOffers[0].every(v=>v.a===35&&v.h===32))
+assert(m.coreOffers[0].every(v=>v.a===30&&v.h===29))
 setup()
 m.b=[unit(8)]
 foe.b=[{...unit(1),a:0,h:15}]

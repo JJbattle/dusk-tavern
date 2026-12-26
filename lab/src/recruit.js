@@ -548,8 +548,8 @@ function attachCore(p,c,v){
 }
 function smelt(p,u,z){
  if(prize(p,600))freeRolls(p,'余温回收',2)
- const a=Math.ceil(u.a/2),h=Math.ceil(u.h/2)
- core(p,a*z,h*z)
+ const retain=x=>Math.ceil(x*(z===2?3:2)/5)
+ core(p,retain(u.a),retain(u.h),false,u.sun)
 }
 // Only core fusion discounts the two battlecries that refund fuel.
 function coreChoices(level){
@@ -562,11 +562,12 @@ function coreChoices(level){
  }
  return out
 }
-function core(p,a,h,inBattle=false){
+function core(p,a,h,inBattle=false,sun=0){
  if(handFull(p)){say(p,'手牌已满，无法获得晶核。');return}
  // Lock in each core's own tavern bonus before attaching or combining it.
  const bonus=p.market+p.heat
  const crystal={core:true,a:a+bonus,h:h+bonus}
+ if(sun)crystal.sun=sun
  p.reserve.push(crystal)
  const trio=p.reserve.filter(c=>c.core)
  if(trio.length!==3||!poolTo(p.l).some(d=>nativeType(d,0)))return crystal
@@ -575,6 +576,8 @@ function core(p,a,h,inBattle=false){
   const v=unit(d.id)
   v.a=v.h=0
   for(const c of trio)buff(v,c.a,c.h)
+  // Sun is a cumulative watermark. Only grant growth since the latest donor.
+  v.sun=Math.max(...trio.map(c=>c.sun||0))
   if(prize(p,900))buff(v,Math.ceil(v.a/2),Math.ceil(v.h/2))
   return v
  })

@@ -118,11 +118,51 @@ function useSkills(p){
   attach(p,0,v)
  }
 }
+// Score enablers from our own board. A big shop offer alone isn't a reason to pivot.
+function engineFit(p,u){
+ const n=t=>allies(p,t).length
+ if(u.id===27)return p.b.length>=4?110:18
+ if(u.id===50)return 70*p.b.filter(v=>v.skills.some(i=>[36,38,45,46,47,48,51,53,63,96,101].includes(i))).length
+ if([38,45,46,51,96,101].includes(u.id)&&p.b.some(v=>has(v,50)))return 60
+ if(u.id===102)return n(0)*17
+ if(u.id===15&&n(0)>=3)return p.b.some(v=>v!==u&&has(v,15))?0:38
+ if(u.id===48)return p.b.some(v=>has(v,50))?85:20
+ if(u.id===14)return 24*n(0)
+ if(u.id===16)return Math.min(140,(p.market+p.heat)*n(0)*2)
+ if(u.id===68||u.id===65)return 14*(n(3)+fish(p).length)
+ if(u.id===70)return 23*fish(p).length
+ if(u.id===110||u.id===99)return 13*n(5)
+ return 0
+}
+function tacticalOrder(p){
+ const b=p.b
+ // Preserve directed attack and hand-summon formations.
+ const head=b.find(v=>has(v,27))
+ if(head&&b.length>=4&&!goldenGiant(head)){
+  const rest=b.filter(v=>v!==head)
+  const take=f=>rest.splice(rest.indexOf(sortBy(rest,f)[0]),1)[0]
+  const cleave=take(v=>v.cleave?0:v.a*(v.wind?2:1)*(v.shield?1.5:1))
+  const wind=take(v=>v.wind?0:v.a*(v.shield?1.5:1))
+  p.b=[head,wind,cleave,...rest]
+ }else if(!head&&!fishPlan(p)&&!b.some(v=>[20,38,45,46,51].includes(v.id))&&round>=9){
+  p.b=sortBy(b,v=>Number(!!v.venom)*3+Number(!!(v.cleave||has(v,52)))*2+Number(!!v.shield))
+ }
+}
 function bot(p){
  if(p.hero===8&&round<3)return
  promoteAI(p)
  for(const u of p.b)embrace(p,u)
  const expert=difficulty!==1
+ // Keep the old valuation for discovery and the relaxed difficulty.
+ const worth=u=>{
+  const base=value(p,u)
+  if(!expert)return base
+  const fit=engineFit(p,u)
+  const premium=(u.wind||u.cleave||u.shield||u.id===52)?Math.min(70,u.a*.6):0
+  const venom=u.venom&&round>=9?Math.min(160,(round-8)*22):0
+  const cry=!p.b.includes(u)&&[1,3,7,12].includes(u.id)&&p.focus===0?Math.min(60,p.market+p.heat+12):0
+  return base+fit+venom+cry+premium
+ }
  const smart=()=>expert||R()>.5
  if(difficulty!==1&&p.hero===8&&round===3){
   // Build around the wake-up discoveries before evaluating the first shop.
@@ -133,37 +173,42 @@ function bot(p){
   const options=activeTribes.map(t=>{
    const committed=allies(p,t).reduce((n,v)=>n+Math.min(30,score(v)),0)
    const offers=p.shop.filter(v=>nativeType(v,t)).reduce((n,v)=>n+score(v),0)
-   return {t,n:committed+offers*.45+(p.focus===t?14:0)+
+   const support=Math.min(3,allies(p,t).length)
+   const pivot=p.shop.some(v=>buildAround[t].includes(v.id)&&engineFit(p,v)>=35)
+   const anchored=p.b.some(v=>buildAround[t].includes(v.id))
+   return {t,n:committed+Math.min(40,offers*.45)+(pivot?15*support:0)+(anchored?20:0)+(p.focus===t?14:0)+
     (p.shop.some(v=>buildAround[t].includes(v.id))?18:0)+(p.b.some(v=>buildAround[t].includes(v.id))?25:0)}
   })
   p.focus=sortBy(options,v=>v.n)[0].t
  }
  if(p.focus===-1)p.focus=p.hero===6?0:pick(p.shop.filter(v=>activeTribes.includes(v.t)))?.t??activeTribes[0]
- if(shouldBank(p)&&rest(p))return
+ if(shouldBank(p)&&!p.shop.some(v=>keyCard(p,v))&&rest(p))return
  // Bank enough for a visible engine or a triple before spending on a level.
- const priority=v=>keyCard(p,v)||copies(p,v).length===2
+ const priority=v=>keyCard(p,v)||copies(p,v).length===2||
+  expert&&engineFit(p,v)>=55&&!p.b.some(w=>has(w,v.id))
+ const threatened=expert&&p.h<=Math.min(15,damageCap(round))+3
  const reserveBuy=expert&&p.shop.some(priority)&&!handFull(p)
  const tempo=expert&&p.h>damageCap(round)+6&&p.b.length>=Math.min(4,round-1)
- const rush=tempo&&p.c<=p.g&&p.l<5&&(!reserveBuy||p.g>=p.c+3)&&
-  (p.l===1&&round>=2||p.l===2&&round>=4||p.l===3&&round>=6||p.l===4&&round>=8)
+ const rush=tempo&&!threatened&&p.c<=p.g&&p.l<5&&(!reserveBuy||p.g>=p.c+3)&&
+  (p.l===1&&round>=2||p.l===2&&round>=4||p.l===3&&round>=6||p.l===4&&(round>=8||round===7&&p.g-p.c>=3))
  if(rush)up(p)
  if(p.hero===4&&p.g>=4&&!handFull(p))markTribe(p,p.focus)
  if(p.hero===3&&p.shop.length>1){
   const food=sortBy(p.shop,v=>v.a+v.h-(copies(p,v).length===2||expert&&keyCard(p,v)?100:0))[0]
   cook(p,difficulty===1?0:p.shop.indexOf(food))
  }
- if(p.hero===2&&p.b.length>=3&&p.g>=5)stars(p)
+ if(p.hero===2&&p.b.length>=(expert?1:3)&&p.g>=(expert&&!reserveBuy?2:5))stars(p)
  if(p.hero===7){
   const list=p.b.filter(u=>(!expert||!keyCard(p,u))&&u.z===1&&(reusableCry(u)||p.l>=3&&!engine(u)&&!u.venom&&!u.shield&&copies(p,u).length===1))
-  const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-value(p,u))[0]
+  const v=sortBy(list,u=>(reusableCry(u)?20:0)+(p.l===5&&u.l===4?16:0)-worth(u))[0]
   if(v)change(p,p.b.indexOf(v),true,p.l===5&&v.l<5)
  }
 
  // Leave enough for a purchase when behind on board or low on health.
  const needBody=p.b.length<Math.min(5,round-1)||p.h<=10||(difficulty!==1&&p.hero===8&&round===3)
- if(!rush&&(!reserveBuy||p.g>=p.c+3)&&p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
+ if(!rush&&(!threatened||p.c===0||p.g-p.c>=3)&&(!reserveBuy||p.g>=p.c+3)&&p.l<5&&p.c<=p.g&&(p.c<=2||p.g>=p.c+2)&&
     (difficulty===1||!needBody||p.g-p.c>=3||p.c===0))up(p)
- const weakest=()=>sortBy(p.b,v=>-value(p,v))[0]
+ const weakest=()=>sortBy(p.b,v=>-worth(v))[0]
  function want(u){
   if(u.id===55)return !u.tripleReward
   if([69,91,92].includes(u.id))return false
@@ -190,7 +235,7 @@ function bot(p){
    if(!p.reserve.includes(u)||u.core||lockedCard(u)||want(u))continue
    if(!canPlay(p,u)){
     let v=weakest()
-    if(value(p,v)>=value(p,u))continue
+    if(worth(v)>=worth(u))continue
     sell(p,p.b.indexOf(v))
    }
    deploy(p,p.reserve.indexOf(u))
@@ -212,45 +257,63 @@ function bot(p){
   for(const u of p.b)embrace(p,u)
   if(difficulty!==1&&p.hero===5&&p.g===2&&p.b.length>=5&&!handFull(p)){
    const sellable=p.b.filter(v=>nativeType(v,p.focus)&&v.z===1&&!engine(v)&&copies(p,v).length===1)
-   const cut=sortBy(sellable,v=>-value(p,v))[0]
-   const replacement=sortBy(p.shop.filter(v=>nativeType(v,p.focus)&&(!p.pure||v.t===p.focus)),v=>value(p,v))[0]
-   if(cut&&replacement&&!saleStorm(p,cut)&&value(p,replacement)>=value(p,cut)&&!want(replacement)){
+   const cut=sortBy(sellable,v=>-worth(v))[0]
+   const replacement=sortBy(p.shop.filter(v=>nativeType(v,p.focus)&&(!p.pure||v.t===p.focus)),v=>worth(v))[0]
+   if(cut&&replacement&&!saleStorm(p,cut)&&worth(replacement)>=worth(cut)&&!want(replacement)){
     sell(p,p.b.indexOf(cut))
     if(buy(p,replacement))deploy(p,p.reserve.indexOf(replacement))
    }
+  }
+  if(expert&&handFull(p)){
+   const receiver=sortBy(p.b.filter(v=>isElement(p,v)),worth)[0]
+   const crystal=p.reserve.find(v=>v.core)
+   if(crystal&&receiver)attachCore(p,crystal,receiver)
+   if(handFull(p))break
+  }
+  if(expert&&p.g<3&&p.free&&!p.shop.some(priority)&&!p.shop.some(v=>price(v)<=p.g)){
+   refresh(p);continue
   }
   if(p.g<2)break
   let pool=p.shop.filter(v=>price(v)<=p.g&&(!p.pure||v.t===p.focus))
   if(expert&&p.g===2&&!pool.length&&p.b.length>=5){
    const prize=p.shop.find(priority),cut=weakest()
-   if(prize&&price(prize)===3&&!saleStorm(p,cut)&&!handFull(p)&&cut.id!==prize.id&&value(p,cut)<value(p,prize)){
+   if(prize&&price(prize)===3&&!saleStorm(p,cut)&&!handFull(p)&&cut.id!==prize.id&&worth(cut)<worth(prize)){
     sell(p,p.b.indexOf(cut))
     continue
    }
   }
   if(p.g===2&&!pool.length)break
-  const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>value(p,v))[0]
-  const core=expert&&sortBy(pool.filter(v=>keyCard(p,v)),v=>value(p,v))[0]
-  let u=triple||core||(smart()?sortBy(pool,v=>value(p,v))[0]:pick(pool))
+  const triple=difficulty!==1&&sortBy(pool.filter(v=>copies(p,v).length===2),v=>worth(v))[0]
+  const core=expert&&sortBy(pool.filter(v=>keyCard(p,v)),v=>worth(v))[0]
+  const pivot=expert&&sortBy(pool.filter(v=>engineFit(p,v)>=55&&!p.b.some(w=>has(w,v.id))),worth)[0]
+  const best=expert&&sortBy(pool,worth)[0]
+  const options=[...new Set([triple,core,pivot].filter(Boolean))]
+  const special=sortBy(options,v=>worth(v)+(v===triple?50:0))[0]
+  const fallback=()=>smart()?sortBy(pool,worth)[0]:pick(pool)
+  const u=special&&(!best||worth(special)+80>=worth(best))?special:best||fallback()
   if(!u){refresh(p);continue}
+  const merging=u===triple
   if(p.reserve.length>=10)break
-  if(expert&&!core&&!triple&&p.l>=3&&p.b.length>=5&&p.h>damageCap(round)&&p.g>=4&&
-     !matches(p,u,p.focus)&&!reusableCry(u)&&!u.venom&&value(p,u)<value(p,weakest())+12){
+  if(expert&&!core&&!triple&&!pivot&&p.l>=3&&p.b.length>=5&&p.h>damageCap(round)&&p.g>=4&&
+     !matches(p,u,p.focus)&&!reusableCry(u)&&!u.venom&&worth(u)<worth(weakest())+12){
    refresh(p);continue
   }
   let hold=want(u)
-  if(!triple&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
+  if(!merging&&!hold&&!canPlay(p,u)&&!(copies(p,u).length===2&&copies(p,u).some(v=>p.b.includes(v)))){
    let v=weakest()
    const invest=difficulty!==1&&p.hero===5&&p.h>10&&nativeType(v,p.focus)&&v.z===1&&
     !engine(v)&&p.invest[p.focus]<6&&score(u)>=score(v)&&nativeType(u,p.focus)
    // At full board, reserve an inexpensive slot for the missing enabler.
-   const setup=core&&p.h>damageCap(round)&&!keyCard(p,v)&&score(v)<score(u)+60
-   if(!invest&&!setup&&value(p,u)<=value(p,v)){refresh(p);continue}
+   const setup=(u===core||u===pivot)&&p.h>damageCap(round)&&!keyCard(p,v)&&score(v)<score(u)+60
+   if(!invest&&!setup&&worth(u)<=worth(v)){
+    if(priority(u)&&!handFull(p)&&p.g===3&&copies(p,u).length===1){buy(p,u);continue}
+    refresh(p);continue
+   }
    sell(p,p.b.indexOf(v))
   }
   if(buy(p,u)&&!hold)deploy(p,p.reserve.indexOf(u))
   if(p.hero===1&&!p.rewound&&p.g>=4&&!handFull(p)&&nativeType(u,p.focus)&&
-     (difficulty===1||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>value(p,v)>=value(p,u))))rewind(p)
+     (difficulty===1||copies(p,u).length===2||p.b.length<7&&!p.shop.some(v=>worth(v)>=worth(u))))rewind(p)
  }
  useSkills(p);deployAI();deliver(p);deployAI()
  for(const token of withSkill(p.b,92))activate(p,token,92,[token])
@@ -259,9 +322,12 @@ function bot(p){
  const saveCores=p.focus===0&&difficulty!==1&&p.h>damageCap(round)&&
   (p.market+p.heat>=3||p.b.some(v=>has(v,8)||has(v,15))||p.reserve.filter(v=>v.core).length===2)
  if(p.h<=10||handFull(p)||p.focus===0&&p.b.length>=4&&!saveCores){
-  const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>value(p,v))[0]
+  const target=sortBy(p.b.filter(v=>isElement(p,v)),v=>worth(v))[0]
   if(target)for(const c of p.reserve.filter(v=>v.core))attachCore(p,c,target)
  }
+ // Search for a freeze with the last coin, but don't throw away a visible triple.
+ if(expert&&p.g===1&&p.l>=3&&!handFull(p)&&!p.shop.some(priority))refresh(p)
+ if(p.hero===2&&expert&&p.g>=2)stars(p)
  if(p.hero===8&&difficulty!==1&&p.g>=2&&p.h>damageCap(round)&&p.b.length>=4)rest(p)
  if(smart())p.b=sortBy(p.b,u=>u.a+([20,27,38,45,47,54,61,70].includes(u.id)?100:0))
  if(fishPlan(p)){
@@ -298,6 +364,7 @@ function bot(p){
  for(const u of p.b)embrace(p,u)
  if(p.focus===5)p.b=sortBy(p.b,u=>[94,93,104,102].includes(u.id)?4:!machine(u)?3:[96,100,101].includes(u.id)?2:1)
  // A golden giant needs all seven slots, ahead of any shorter stitchers.
+ if(expert)tacticalOrder(p)
  const giant=p.b.findIndex(goldenGiant)
  if(giant>0)p.b.unshift(...p.b.splice(giant,1))
  arrange(p.b,true)
