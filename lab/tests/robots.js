@@ -297,3 +297,20 @@ for(const z of [1,2])assert(!/发动|拥抱/.test(textFor({...unit(110),z})))
  assert(notesOf(r).some(n=>n.includes('快乐共鸣')))
 }
 console.log('happy resonance passed')
+
+// A lone hound cannot wake by counterattacking. Every skipped turn grows it.
+for(const z of [0,1,2]){
+ const hound=unit(96)
+ const team=z?[hound,{...unit(99),z}]:[hound]
+ const r=fightBots(team,[wall()])
+ const rests=r.frames.filter(f=>!f.turn&&f.rest===names[96])
+ assert(rests.length>=3)
+ const ticks=rests.map(f=>f.signals.find(x=>x.u===hound&&x.label.growth)?.label)
+ assert(ticks.every(t=>t?.growth===2))
+ assert.equal(ticks.filter(t=>t.keyword).length,1)
+ assert.equal(ticks.filter(t=>t.saved).length,z===2?ticks.length:z)
+ const kept=2*(z===2?ticks.length:z)
+ assert.deepEqual([hound.a,hound.h],[defs[96].a+kept,defs[96].h+kept])
+ if(!z)assert.deepEqual(rests.slice(0,3).map(f=>f[0][0].a),[4,6,8])
+}
+console.log('repeated idle turns, one keyword and normal/gold memory passed')

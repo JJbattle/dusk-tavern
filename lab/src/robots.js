@@ -209,27 +209,25 @@ function workshop(p,live,grow,cooperate,log,flash){
  function begin(w){
   const skip=!!w.idle
   if(skip||aura&&machine(w)){
-   const n=(aura||!w.rested)?(w.l*(aura||1)+(prize(p,912)?1:0))*(expert?2:1):0
+   const n=(w.l*(aura||1)+(prize(p,912)?1:0))*(expert?2:1)
    const saved=machine(w)&&(memory===2||memory===1&&!w.restBonus)
    let keyword=''
-   if(n){
-    if(saved)grow(w,n)
-    else buff(w,n)
-    if(!w.restBonus){
-     w.restBonus=true
-     const pool=['tough','wind','shield','cleave'].filter(k=>!w[k])
-     for(let i=0;i<(expert?2:1)&&pool.length;i++){
-      const k=pick(pool)
-      w[k]=true
-      pool.splice(pool.indexOf(k),1)
-      keyword+=(keyword?'、':'')+keys[k]
-     }
+   if(saved)grow(w,n)
+   else buff(w,n)
+   if(!w.restBonus){
+    w.restBonus=true
+    const pool=['tough','wind','shield','cleave'].filter(k=>!w[k])
+    for(let i=0;i<(expert?2:1)&&pool.length;i++){
+     const k=pick(pool)
+     w[k]=true
+     pool.splice(pool.indexOf(k),1)
+     keyword+=(keyword?'、':'')+keys[k]
     }
-    flash(w,{growth:n,saved,keyword,command:!!aura})
-   }else flash(w,'摸鱼')
-   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?(saved?' · 永久 +':' · 本场 +')+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
+   }
+   flash(w,{growth:n,saved,keyword,command:!!aura})
+   log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(saved?' · 永久 +':' · 本场 +')+n+'/+'+n+(keyword?' · 本场'+keyword:''))
    // Echo the resolved amount and duration, without granting another rest event.
-   if(n&&joy&&machine(w)){
+   if(joy&&machine(w)){
     for(const star of live()){
      if(star.id!==110||!star.happy||star.src===w.src)continue
      if(saved)grow(star,n)
@@ -238,7 +236,7 @@ function workshop(p,live,grow,cooperate,log,flash){
      log('快乐共鸣 · '+cardName(w)+' → '+cardName(star)+(saved?' 永久 +':' 本场 +')+n+'/+'+n)
     }
    }
-   if(skip){w.rested=true;event('rest',w)}
+   if(skip)event('rest',w)
   }
   return skip
  }

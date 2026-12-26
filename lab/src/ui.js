@@ -603,7 +603,7 @@ function jobList(board,mode='shop',command=0){
    mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):''):jobStatus(v)+(masteryGoal(v)?' · '+masteryText(v):'')
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'摸鱼跳过攻击，每战首次本场 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
+ const title={shop:'每次摸鱼跳过攻击，本场 +星级/+星级。每战首次额外获得一个随机本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }
 
