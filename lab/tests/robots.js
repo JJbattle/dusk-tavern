@@ -169,7 +169,7 @@ for(const zone of ['shop','reserve','b']){
 {
  const tower={...unit(108),task:3}
  fightBots([tower],[wall(),wall()])
- assert.equal(tower.a,defs[108].a+2+6)
+ assert.equal(tower.a,defs[108].a+2+6+5)
 }
 {
  const v=unit(110)
@@ -185,7 +185,7 @@ for(const zone of ['shop','reserve','b']){
  }
  const tower={...unit(108),task:3}
  fightBots([tower],[wall()])
- assert.equal(tower.a,defs[108].a+2+3)
+ assert.equal(tower.a,defs[108].a+2+3+5)
 }
 {
  autoSim=true;start(9)
@@ -314,3 +314,11 @@ for(const z of [0,1,2]){
  if(!z)assert.deepEqual(rests.slice(0,3).map(f=>f[0][0].a),[4,6,8])
 }
 console.log('repeated idle turns, one keyword and normal/gold memory passed')
+{
+ const early=unit(99)
+ const r=fightBots([93,early],[wall()])
+ assert.equal(early.a,defs[99].a+early.l)
+ assert.equal(notesOf(r).filter(x=>x.includes('全勤奖励')).length,1)
+ const forced=fightBots([{...unit(110),happy:true},unit(99)],[wall()])
+ assert(!notesOf(forced).some(x=>x.includes('全勤奖励')))
+}

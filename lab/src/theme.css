@@ -711,3 +711,16 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
 }
 .summary .coachRecap{background:#31284b;color:#ffe4ad;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5}
 .arena .team .card.arriving{outline:3px solid #79ffeb;outline-offset:-3px;box-shadow:0 0 14px #43ecdb;z-index:2}
+.arena .team{position:relative}
+.slashArc,.burstFX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible;color:#ff942d;filter:drop-shadow(0 0 4px currentColor)}
+.slashArc{fill:none;stroke-dasharray:1;stroke-linecap:round;opacity:.56}
+.guardArc{color:#66edff}
+.sweepTitle{display:inline-block;font-size:.9em;line-height:1.4;color:#fff5b2;border:1px solid #ffbb51;border-radius:6px;background:linear-gradient(115deg,#962e24,#61223d);padding:1px 6px;margin-right:6px}
+.arena .cleaved{box-shadow:inset 0 0 13px #ff982dac,0 0 9px #ff772c}
+.burstFX{z-index:4;left:50%;top:43%;width:0;height:0}
+.burstFX i{position:absolute;left:-4px;top:-11px;width:8px;height:22px;background:linear-gradient(90deg,currentColor,#fff,currentColor);clip-path:polygon(50% 0,100% 72%,35% 100%,0 75%)}
+.shards{color:#42deff}.shards i{width:13px;height:16px;clip-path:polygon(0 0,100% 25%,40% 100%)}
+.ice{color:#87ebff}.venomMist{color:#96ff56}.venomMist i{height:9px;border-radius:50%;clip-path:none}
+.gust{color:#9bfff8}.gust i{width:39px;height:17px;border-radius:50%;clip-path:none;background:none;border-top:4px solid}
+.arena [data-poisoned] .impact{background:#395617;color:#d9ff86;border-color:#baff6e}
+.arena .card .impact{z-index:10}

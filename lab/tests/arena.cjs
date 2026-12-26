@@ -18,6 +18,8 @@ const src=['data','cards','rewards','recruit','neutral','robots','combat','match
  if(f==='recruit'&&mode==='rates')s=patch(s,'v.sun=Math.max(...trio.map(c=>c.sun||0))','')
  if(f==='recruit'&&mode==='sun')s=patch(s,'Math.ceil(x*(z===2?3:2)/5)','Math.ceil(x/2)*z')
  if(probe&&f==='robots'){
+  // Replay pre-release probes without stacking the shipped reward.
+  s=patch(s,'if(machine(w)&&!w.restBonus&&!forced','if(false&&!w.restBonus&&!forced')
   const retention='machine(w)&&(memory===2||memory===1&&!w.restBonus)'
   s=patch(s,'const saved='+retention,`
    const audit=p.robotAudit

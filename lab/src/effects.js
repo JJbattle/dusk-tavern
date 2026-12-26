@@ -43,9 +43,10 @@ function animateKeywords(el,at){
  }
  if(el.classList.contains('target'))pulseKeyword(el,'guard',100)
  if(el.querySelector('.crack')){
+  burstFX(el,'shards',at,9)
   for(const n of el.querySelectorAll('.aura-shield,.s-shield'))motion(n,[{opacity:1},{opacity:1,transform:'scale(1.09)',filter:'brightness(2)'},{opacity:0,transform:'scale(1.28)'}],265,at)
  }else pulseKeyword(el,'tough',at)
- if(el.dataset.poisoned)spark(el,'#adff76',at,16)
+ if(el.dataset.poisoned)burstFX(el,'venomMist',at,14)
  if(el.dataset.cover)pulseKeyword(el,'cover',at)
  if(el.classList.contains('fallen')){
   pulseKeyword(el,'death',800)
@@ -173,5 +174,72 @@ function starEntrance(sides,happy){
    motion(card,[{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 9px #ffe575)',offset:.35},{filter:'brightness(1)'}],450,delay+335)
    spark(card,'#ffe393',delay+335,7)
   })
+ }
+}
+
+// The aim and the actual recipient can differ (guards and stitched bodies).
+function strikeEffects(f,play){
+ const rows=app.querySelectorAll('.team')
+ const cell=(s,k)=>rows[1-s].querySelector('[data-slot="'+k+'"]')
+ const target=app.querySelector('.target'),attacker=app.querySelector('.strike')
+ function arc(row,from,to,guard){
+  const r=row.getBoundingClientRect()
+  const point=el=>{
+   const b=el.getBoundingClientRect()
+   return [b.left+b.width/2-r.left,b.top+b.height*.46-r.top]
+  }
+  const [x,y]=point(from),[a,b]=point(to)
+  const dir=row===rows[0]?1:-1
+  const tip=a+Math.sign(a-x)*Math.min(16,to.offsetWidth*.3)
+  const lift=Math.min(45,to.offsetHeight*.26)*dir
+  const blade=(bend)=>'M'+x+' '+y+' Q'+((x+tip)/2)+' '+(y+bend*dir)+' '+tip+' '+(b-lift)
+  const d=guard?'M'+x+' '+y+' Q'+(a+x)/2+' '+((y+b)/2+32*dir)+' '+a+' '+b:blade(2)
+  const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  layer.setAttribute('class','slashArc '+(guard?'guardArc':'cleaveArc'))
+  layer.setAttribute('aria-hidden','true')
+  layer.innerHTML=[14,7,2].map((n,i)=>`<path d="${d}" pathLength="1" stroke="${i===2?'white':'currentColor'}" stroke-width="${n}" opacity="${[.26,.9,1][i]}"/>`).join('')
+  if(!guard){
+   const edge=blade(7)+' Q'+((x+tip)/2)+' '+(y-12*dir)+' '+x+' '+y
+   layer.insertAdjacentHTML('beforeend','<path d="'+edge+'" fill="#fff3ad" stroke="none"/>')
+  }
+  row.append(layer)
+  if(!play){layer.style.opacity=.36;return}
+  const start=guard?250:385
+  for(const path of layer.querySelectorAll('[pathLength]'))motion(path,[{strokeDashoffset:1},{strokeDashoffset:0}],160,start)
+  motion(layer,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.52},{opacity:0}],480,start)
+ }
+ if(f.cleave){
+  target.classList.add('cleaved')
+  const tag=document.createElement('span')
+  tag.className='sweepTitle'
+  tag.textContent='顺劈'+(f.hits.length>2?' ×'+(f.hits.length-1):'')
+  app.querySelector('.event b').prepend(tag)
+ }
+ for(const [i,h] of f.hits.entries()){
+  const row=rows[1-h.side],aim=cell(h.side,h.aim),dest=cell(h.side,f[h.side][h.index].slot)
+  if(i>=2){
+   arc(row,target,aim,false)
+   aim.classList.add('cleaved')
+   if(dest!==target)dest.classList.add('swept')
+  }
+  if(h.covered)arc(row,aim,dest,true)
+ }
+ if(!play)return
+ if(attacker.dataset.reason.includes('风怒'))burstFX(attacker,'gust',40,3)
+ if(f.freeze)burstFX(target,'ice',470,8)
+ if(f.cleave)burstFX(target,'flare',395,8)
+}
+function burstFX(el,kind,delay,count){
+ const layer=document.createElement('span')
+ layer.className='burstFX '+kind
+ layer.setAttribute('aria-hidden','true')
+ el.append(layer)
+ for(let i=0;i<count;i++){
+  const shard=document.createElement('i')
+  layer.append(shard)
+  const spin='rotate('+(360*i/count+17)+'deg) '
+  motion(shard,[{opacity:0,transform:spin+'translateY(-5px) scale(.15)'},
+   {opacity:1,offset:.24,transform:spin+'translateY(-19px) scale(1)'},
+   {opacity:0,transform:spin+'translateY(-'+(33+i%3*9)+'px) scale(.45) rotate(25deg)'}],490,delay)
  }
 }

@@ -22,7 +22,7 @@ if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻�
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
 }
-const highlighted=x=>/墩布 · .*号百兽之王| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+const highlighted=x=>/墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
 function payLog(lines){
  return lines.length?'<div class="payLog">'+lines.join('<br>')+'</div>':''
 }
@@ -117,6 +117,7 @@ if(!done){
   }
   showSignals(f.signals||[],f)
   kingGifts(f)
+  if(f.hits.length)strikeEffects(f,playing&&!reduced())
   if(!playing)return
   if(!f.rest&&!f.arrivals)animateAttack()
   timer=setTimeout(()=>show(pos+1,true),(f.arrivals?(pos===total-1?2600:1450):(f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)
@@ -153,7 +154,7 @@ function animateAttack(){
  {transform:`translate(${x*.84}px,${y*.77}px) scale(1.08)`,offset:.56},{transform:'none'}],760)
  for(const el of app.querySelectorAll('.strike,.target,.splash')){
   const img=el.querySelector('img'),label=el.querySelector('.impact'),life=el.querySelector('.hp')
-  const at=el===a?665:425
+  const at=el===a?665:el.classList.contains('swept')?525:425
   if(el!==a)motion(el,shake,310,at)
   const pre=document.createElement('span')
   pre.textContent=life.dataset.before;pre.className='prior';life.append(pre)

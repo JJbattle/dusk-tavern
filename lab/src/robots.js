@@ -132,6 +132,11 @@ function workshop(p,live,grow,cooperate,log,flash){
  }
  function wake(w,source,forced){
   if(!w.idle||!live().includes(w))return
+  if(machine(w)&&!w.restBonus&&!forced&&!aura&&w.id!==110){
+   grow(w,w.l)
+   flash(w,'全勤 +'+w.l+'/+'+w.l)
+   log(cardName(w)+' · 全勤奖励 · 永久 +'+w.l+'/+'+w.l)
+  }
   w.idle=false
   if(w.t===5&&w.l<5)w.src.task=Math.min(robotGoal(w),w.src.task+1)
   if(masteryGoal(w)&&!mastered(w)){

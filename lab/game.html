@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1798293131495"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1798293457462"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -720,6 +720,19 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
 }
 .summary .coachRecap{background:#31284b;color:#ffe4ad;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5}
 .arena .team .card.arriving{outline:3px solid #79ffeb;outline-offset:-3px;box-shadow:0 0 14px #43ecdb;z-index:2}
+.arena .team{position:relative}
+.slashArc,.burstFX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible;color:#ff942d;filter:drop-shadow(0 0 4px currentColor)}
+.slashArc{fill:none;stroke-dasharray:1;stroke-linecap:round;opacity:.56}
+.guardArc{color:#66edff}
+.sweepTitle{display:inline-block;font-size:.9em;line-height:1.4;color:#fff5b2;border:1px solid #ffbb51;border-radius:6px;background:linear-gradient(115deg,#962e24,#61223d);padding:1px 6px;margin-right:6px}
+.arena .cleaved{box-shadow:inset 0 0 13px #ff982dac,0 0 9px #ff772c}
+.burstFX{z-index:4;left:50%;top:43%;width:0;height:0}
+.burstFX i{position:absolute;left:-4px;top:-11px;width:8px;height:22px;background:linear-gradient(90deg,currentColor,#fff,currentColor);clip-path:polygon(50% 0,100% 72%,35% 100%,0 75%)}
+.shards{color:#42deff}.shards i{width:13px;height:16px;clip-path:polygon(0 0,100% 25%,40% 100%)}
+.ice{color:#87ebff}.venomMist{color:#96ff56}.venomMist i{height:9px;border-radius:50%;clip-path:none}
+.gust{color:#9bfff8}.gust i{width:39px;height:17px;border-radius:50%;clip-path:none;background:none;border-top:4px solid}
+.arena [data-poisoned] .impact{background:#395617;color:#d9ff86;border-color:#baff6e}
+.arena .card .impact{z-index:10}
 
 </style>
 <template id="welcome"><style>
@@ -2069,6 +2082,11 @@ function workshop(p,live,grow,cooperate,log,flash){
  }
  function wake(w,source,forced){
   if(!w.idle||!live().includes(w))return
+  if(machine(w)&&!w.restBonus&&!forced&&!aura&&w.id!==110){
+   grow(w,w.l)
+   flash(w,'全勤 +'+w.l+'/+'+w.l)
+   log(cardName(w)+' · 全勤奖励 · 永久 +'+w.l+'/+'+w.l)
+  }
   w.idle=false
   if(w.t===5&&w.l<5)w.src.task=Math.min(robotGoal(w),w.src.task+1)
   if(masteryGoal(w)&&!mastered(w)){
@@ -2708,7 +2726,7 @@ function duel(p,q,ghost=false){
     }
    }
    let hit=poisoned?'烈毒':shield&&dmg>0?'破盾':'−'+actual
-   hits.push({side,poisoned,broken:shield&&dmg>0,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
+   hits.push({side,aim:x.slot,poisoned,broken:shield&&dmg>0,covered:!!guard,index:line.indexOf(dest),before,label:hit,name:name(x),hit:dest===x?hit:chain?'缝合':'援护',text:(dest!==x?name(dest)+'代受 ':'')+hit+' ('+before+'→'+Math.max(0,dest.h)+')'})
    if(hits.length>2)note(side,name(x)+' 顺劈 '+hit)
   }
   // The first hit and retaliation resolve at full strength before the freeze.
@@ -2732,6 +2750,8 @@ function duel(p,q,ghost=false){
   }
   if(record){
    const f=copyTeams()
+   f.cleave=u.cleave||chimera&&!second
+   f.freeze=chimera&&second&&alive(1-s,v)
    f.kings=kingsLog;kingsLog=[];f.turn=s;f.hits=hits;f.notes=notes;f.signals=signals;frames.push(f)
    Object.assign(f[s][a.indexOf(u)],{role:'strike',reason,hit:hits[0].hit})
    Object.assign(f[1-s][j],{role:'target',hit:hits[1].hit})
@@ -3955,9 +3975,10 @@ function animateKeywords(el,at){
  }
  if(el.classList.contains('target'))pulseKeyword(el,'guard',100)
  if(el.querySelector('.crack')){
+  burstFX(el,'shards',at,9)
   for(const n of el.querySelectorAll('.aura-shield,.s-shield'))motion(n,[{opacity:1},{opacity:1,transform:'scale(1.09)',filter:'brightness(2)'},{opacity:0,transform:'scale(1.28)'}],265,at)
  }else pulseKeyword(el,'tough',at)
- if(el.dataset.poisoned)spark(el,'#adff76',at,16)
+ if(el.dataset.poisoned)burstFX(el,'venomMist',at,14)
  if(el.dataset.cover)pulseKeyword(el,'cover',at)
  if(el.classList.contains('fallen')){
   pulseKeyword(el,'death',800)
@@ -4085,6 +4106,73 @@ function starEntrance(sides,happy){
    motion(card,[{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 9px #ffe575)',offset:.35},{filter:'brightness(1)'}],450,delay+335)
    spark(card,'#ffe393',delay+335,7)
   })
+ }
+}
+
+// The aim and the actual recipient can differ (guards and stitched bodies).
+function strikeEffects(f,play){
+ const rows=app.querySelectorAll('.team')
+ const cell=(s,k)=>rows[1-s].querySelector('[data-slot="'+k+'"]')
+ const target=app.querySelector('.target'),attacker=app.querySelector('.strike')
+ function arc(row,from,to,guard){
+  const r=row.getBoundingClientRect()
+  const point=el=>{
+   const b=el.getBoundingClientRect()
+   return [b.left+b.width/2-r.left,b.top+b.height*.46-r.top]
+  }
+  const [x,y]=point(from),[a,b]=point(to)
+  const dir=row===rows[0]?1:-1
+  const tip=a+Math.sign(a-x)*Math.min(16,to.offsetWidth*.3)
+  const lift=Math.min(45,to.offsetHeight*.26)*dir
+  const blade=(bend)=>'M'+x+' '+y+' Q'+((x+tip)/2)+' '+(y+bend*dir)+' '+tip+' '+(b-lift)
+  const d=guard?'M'+x+' '+y+' Q'+(a+x)/2+' '+((y+b)/2+32*dir)+' '+a+' '+b:blade(2)
+  const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  layer.setAttribute('class','slashArc '+(guard?'guardArc':'cleaveArc'))
+  layer.setAttribute('aria-hidden','true')
+  layer.innerHTML=[14,7,2].map((n,i)=>`<path d="${d}" pathLength="1" stroke="${i===2?'white':'currentColor'}" stroke-width="${n}" opacity="${[.26,.9,1][i]}"/>`).join('')
+  if(!guard){
+   const edge=blade(7)+' Q'+((x+tip)/2)+' '+(y-12*dir)+' '+x+' '+y
+   layer.insertAdjacentHTML('beforeend','<path d="'+edge+'" fill="#fff3ad" stroke="none"/>')
+  }
+  row.append(layer)
+  if(!play){layer.style.opacity=.36;return}
+  const start=guard?250:385
+  for(const path of layer.querySelectorAll('[pathLength]'))motion(path,[{strokeDashoffset:1},{strokeDashoffset:0}],160,start)
+  motion(layer,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.52},{opacity:0}],480,start)
+ }
+ if(f.cleave){
+  target.classList.add('cleaved')
+  const tag=document.createElement('span')
+  tag.className='sweepTitle'
+  tag.textContent='顺劈'+(f.hits.length>2?' ×'+(f.hits.length-1):'')
+  app.querySelector('.event b').prepend(tag)
+ }
+ for(const [i,h] of f.hits.entries()){
+  const row=rows[1-h.side],aim=cell(h.side,h.aim),dest=cell(h.side,f[h.side][h.index].slot)
+  if(i>=2){
+   arc(row,target,aim,false)
+   aim.classList.add('cleaved')
+   if(dest!==target)dest.classList.add('swept')
+  }
+  if(h.covered)arc(row,aim,dest,true)
+ }
+ if(!play)return
+ if(attacker.dataset.reason.includes('风怒'))burstFX(attacker,'gust',40,3)
+ if(f.freeze)burstFX(target,'ice',470,8)
+ if(f.cleave)burstFX(target,'flare',395,8)
+}
+function burstFX(el,kind,delay,count){
+ const layer=document.createElement('span')
+ layer.className='burstFX '+kind
+ layer.setAttribute('aria-hidden','true')
+ el.append(layer)
+ for(let i=0;i<count;i++){
+  const shard=document.createElement('i')
+  layer.append(shard)
+  const spin='rotate('+(360*i/count+17)+'deg) '
+  motion(shard,[{opacity:0,transform:spin+'translateY(-5px) scale(.15)'},
+   {opacity:1,offset:.24,transform:spin+'translateY(-19px) scale(1)'},
+   {opacity:0,transform:spin+'translateY(-'+(33+i%3*9)+'px) scale(.45) rotate(25deg)'}],490,delay)
  }
 }
 
@@ -4694,7 +4782,7 @@ function jobList(board,mode='shop',command=0){
    mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):''):jobStatus(v)+(masteryGoal(v)?' · '+masteryText(v):'')
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'每次摸鱼跳过攻击，本场 +星级/+星级。每战首次额外获得一个随机本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
+ const title={shop:'每次摸鱼跳过攻击，本场 +星级/+星级。每战首次额外获得一个随机本场关键词。首次摸鱼前自行开工，永久 +星级/+星级（暮星指挥除外）。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }
 
@@ -5026,7 +5114,7 @@ const gloss={
  "快乐共鸣":"在场时同步队友本次摸鱼的攻血和持续时间。不能复制关键词，不重复触发共鸣。",
  "暮星感到快乐":"拥抱墩布后永久满足，开战或登场立即指挥。",
  "摸鱼":"开战时等待卡面条件。轮到自己仍在等待，跳过主动攻击，每次获得等同星级的攻血，仅本场有效。记忆存储器可将攻血转为永久。每战首次摸鱼成长还从未持有的坚韧、风怒、圣盾、顺劈中随机获得一个，仅本场有效。能反击和协击。",
- "开工":"条件达成立即触发一次，之后正常行动，不补发攻击。复生、回归不重置。",
+ "开工":"条件达成立即触发一次，之后正常行动，不补发攻击。复生、回归不重置。全勤奖励：机器人首次摸鱼前自行开工，永久 +星级/+星级。暮星及其指挥唤醒不计。",
  "晋升":"每战开工一次计1点。达标后选中随从，花1金发现高一星机器人并原位变身。从有效组合中抽三套，机体可重复。晋升教官在场可额外自选一项，金色教官全部继承。继承身材也保留永久种族。换用新机体的条件。",
  "战吼": "从手牌打出时触发。",
  "亡语": "战死时触发，先于复生结算。",
@@ -5394,7 +5482,7 @@ if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻�
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
 }
-const highlighted=x=>/墩布 · .*号百兽之王| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+const highlighted=x=>/墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
 function payLog(lines){
  return lines.length?'<div class="payLog">'+lines.join('<br>')+'</div>':''
 }
@@ -5489,6 +5577,7 @@ if(!done){
   }
   showSignals(f.signals||[],f)
   kingGifts(f)
+  if(f.hits.length)strikeEffects(f,playing&&!reduced())
   if(!playing)return
   if(!f.rest&&!f.arrivals)animateAttack()
   timer=setTimeout(()=>show(pos+1,true),(f.arrivals?(pos===total-1?2600:1450):(f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)
@@ -5525,7 +5614,7 @@ function animateAttack(){
  {transform:`translate(${x*.84}px,${y*.77}px) scale(1.08)`,offset:.56},{transform:'none'}],760)
  for(const el of app.querySelectorAll('.strike,.target,.splash')){
   const img=el.querySelector('img'),label=el.querySelector('.impact'),life=el.querySelector('.hp')
-  const at=el===a?665:425
+  const at=el===a?665:el.classList.contains('swept')?525:425
   if(el!==a)motion(el,shake,310,at)
   const pre=document.createElement('span')
   pre.textContent=life.dataset.before;pre.className='prior';life.append(pre)
