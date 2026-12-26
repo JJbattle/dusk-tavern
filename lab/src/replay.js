@@ -22,7 +22,29 @@ if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻�
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
 }
-const highlighted=x=>/墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+const highlighted=x=>/快乐共鸣 ·|墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+// Keep full rules and event text accessible without filling the battlefield.
+function pauseReading(){
+ if(!playing)return
+ clearTimeout(timer)
+ playing=false
+ app.querySelector('.togglePlay').textContent='继续'
+}
+function stepLog(lines){
+ if(!lines.length)return ''
+ const short=[],work={我:0,敌:0},wake={我:0,敌:0}
+ for(const x of lines){
+  if(x.includes(' 开工 · ')){work[x[0]]++;continue}
+  if(x.includes('协作唤醒')){wake[x[0]]++;continue}
+  short.push(x)
+ }
+ for(const s of ['我','敌']){
+  if(!work[s]&&!wake[s])continue
+  short.unshift(s+'方 · '+[wake[s]?'暮星唤醒 ×'+wake[s]:'',work[s]?'开工效果 ×'+work[s]:''].filter(Boolean).join(' · '))
+ }
+ if(short.length===lines.length&&short.length<=2)return payLog(short)
+ return '<details class=payLog><summary onclick="pauseReading()">'+short.slice(0,2).join('<br>')+'　<b>明细 '+lines.length+'</b></summary>'+lines.join('<br>')+'</details>'
+}
 function payLog(lines){
  return lines.length?'<div class="payLog">'+lines.join('<br>')+'</div>':''
 }
@@ -91,6 +113,10 @@ if(last?.arrivals&&win>=0&&!(ghostMatch&&win===0)){
  if(helpers.length)detail=(win?'敌方':'我方')+'补位存活 · '+helpers.map(a=>a.name+' ★'+a.stars).join('、')+'（计入幸存星数）<br>'+detail
 }
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
+const messages=done?[]:[...(pos===0?replay.intro:[]),...f.notes]
+// Put the reason for redirected damage ahead of opening formations.
+const important=x=>/缝合协同|援护|协防|烈毒消灭/.test(x)
+const visible=messages.filter(x=>!highlighted(x)).sort((a,b)=>important(b)-important(a))
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['胜利','失败'][win]||'平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
 <p>${detail}</p>${coachRecap(win,damage)}${questStrip(m.progress,true)}${battlePanel(replay)}
@@ -98,11 +124,11 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 步　${f.arrivals?'补位 · '+desc(f):f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.arrivals?(pos===total-1?'<br>'+damageLine:''):f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 步　${f.arrivals?'补位 · '+desc(f):f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.arrivals?(pos===total-1?'<br>'+damageLine:''):f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${visible.slice(0,2).join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
-${payLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...f.notes.filter(highlighted)])}
+${stepLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...messages.filter(highlighted),...visible.slice(2)])}
 ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
-<footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
+<footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button class=togglePlay onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · '+departureText(x):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
  const reveal=()=>{

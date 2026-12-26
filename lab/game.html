@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1798293457462"><title>暮星酒馆 · 八人自走棋</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="dusk-build" content="1798310505830"><title>暮星酒馆 · 八人自走棋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151329;color:#fff2df;font:bold 15px system-ui;--gold:#ffda84;--line:#574569}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}main{margin:auto;width:min(1200px,96%);padding:2vh 0}header,footer,section,.row,.rank{display:flex;align-items:center;gap:10px}header{height:76px;text-shadow:0 3px #201536}h1{letter-spacing:4px;font-size:29px;color:var(--gold)}i{flex:1}button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:#332747;border:2px solid #72597e;border-radius:8px;padding:9px 15px;box-shadow:0 4px #140e25,inset 0 2px #ffffff16}button:hover,a:hover{filter:brightness(1.24);transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default;transform:none;filter:none}b,.gold{color:var(--gold)}article{display:grid;grid-template-columns:204px 1fr;gap:16px}aside,.panel,dialog{background:#1b1831f5;border:2px solid #695173;border-radius:14px;padding:16px;box-shadow:0 6px #100e21, inset 0 0 0 4px #2e2646}aside{padding:17px 10px}.rank{border:1px solid transparent;border-bottom-color:#423552;padding:8px 4px;font-size:14px;gap:5px;height:clamp(55px,7.5vh,76px)}.me{background:#24434d;color:#80ffe1}.next{border:1px solid #ffbb69;background:#533342;border-radius:6px}.hp{color:#ff899b}.rank img{width:39px}.panel{min-width:0;background:linear-gradient(#322342ee,#18182ff7)}section,footer{min-height:49px;flex-wrap:wrap}.row{justify-content:center;min-height:clamp(180px,25vh,265px);padding:14px 0;gap:1%}.card,.slot{position:relative;width:13.35%;aspect-ratio:.65;border-radius:9px;padding:0}.shop .card{width:16%;max-width:155px}.card{background:linear-gradient(160deg,var(--t),#27203c 63%);border:2px solid var(--edge);display:flex;align-items:center;flex-direction:column;justify-content:space-around;font-size:clamp(11px,1.15vw,17px);container-type:inline-size}.slot{border:2px dashed #514364;background:#110e224f;display:grid;place-items:center;color:#56486c;font-size:22px}.card img{width:84%;margin-top:5%;filter:drop-shadow(0 4px #110c23aa)}.card small{font-size:10cqw;color:#e4d5ef}.card strong{font-size:13cqw}.stats{display:flex;justify-content:space-between;width:90%;font-size:14cqw;color:#ffdb71}.card b{position:absolute;top:1%;left:5%;font-size:11cqw}.selected,.active{outline:3px solid #ffe188;box-shadow:0 0 20px #ffbd5577}.active{animation:hit .4s}@keyframes hit{50%{transform:translateY(-12px) scale(1.05)}}.pick{background:#573e51;border-color:#f1aa60}.cta{background:#ffc76a;color:#432337;border-color:#ffe7a3;box-shadow:0 5px #a95539;padding:13px 29px;font-size:18px}.ice{background:#24678b}.line{border-top:1px solid var(--line);padding-top:10px}small,p{color:#c3b5d4;font-weight:500}dialog{color:inherit;width:min(490px,94%);line-height:1.8;padding:24px}dialog::backdrop{background:#090721bc}footer{margin-top:8px}#hint{color:#dfcee7;font-size:14px}header img{width:60px}img{image-rendering:pixelated}aside>div:first-child{padding:7px}aside p{text-align:center;font-size:13px}
 @media(max-width:850px){article{display:flex;flex-direction:column-reverse}aside{display:grid;grid-template-columns:1fr 1fr}aside p,aside>div:first-child{grid-column:span 2}header{height:auto;flex-wrap:wrap;margin-bottom:12px}h1{font-size:19px}button,a{padding:6px;font-size:13px}.panel{padding:10px}.row{min-height:130px;flex-wrap:wrap;row-gap:9px}.card,.slot,.shop .card{width:22%}.shop .card{width:29%}header img{width:37px}section,footer{font-size:13px}.cta{font-size:15px;padding:9px}main{padding-top:0}}
@@ -472,12 +472,10 @@ html:has(.power){scroll-padding-top:110px}
 }
 @media(max-width:620px){
  .jobList,.payLog{font-size:11px;padding:4px 5px}
- .arena .panel:has(.team) .jobList{max-height:7em;overflow:auto}
  .card .robotProgress progress{height:3px}
 }
 @media(max-width:620px){
  .arena .panel:has(.team) .combatHand{order:3}
- .arena .panel:has(.team) .jobList{max-height:12em}
  .arena .panel:has(.team) footer{position:sticky;bottom:0;background:#1e1832;z-index:15;padding:6px 0}
 }
 .panel .team .loafing img{filter:saturate(.45);opacity:.82}
@@ -733,6 +731,21 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
 .gust{color:#9bfff8}.gust i{width:39px;height:17px;border-radius:50%;clip-path:none;background:none;border-top:4px solid}
 .arena [data-poisoned] .impact{background:#395617;color:#d9ff86;border-color:#baff6e}
 .arena .card .impact{z-index:10}
+.shift,.detailGrid .traits{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;margin:6px 0}
+.shift{color:#ffd77e;justify-content:center}
+.shift b,.traits span{border:1px solid currentColor;border-radius:6px;background:#1a142c;padding:2px 6px;line-height:1.3}
+.shift b:first-child{color:#c6adff}.shift b+b{color:#89f3c3}
+.traits span{color:var(--ink);font-weight:bold}
+.traits small{margin-left:4px;color:#fff;font-weight:normal}
+.traits.spent span{color:#b2a8bb}
+.passed{margin-top:6px;border-top:1px solid #584564;padding-top:5px;color:#bfe4ff}
+details.payLog summary{cursor:pointer}
+details.payLog[open] summary{border-bottom:1px solid #544967;padding-bottom:5px;margin-bottom:5px}
+
+.arena .working .robotProgress.switchOn{box-shadow:0 0 7px #70ffd3;outline:1px solid #8bf8dc;border-radius:5px}
+@media(min-width:621px){
+ .arena .panel:has(.team) footer{position:sticky;bottom:0;z-index:15;background:#1e1832;padding:6px 0}
+}
 
 </style>
 <template id="welcome"><style>
@@ -1456,6 +1469,7 @@ function gild(p,u,t,place){
   for(let k of ['a','h'])u[k]=Math.max(k==='a'?0:1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
+   if(v.keptKeys)u.keptKeys=[...new Set([...(u.keptKeys||[]),...v.keptKeys])]
    inheritTypes(u,v.extraTypes||[])
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]
@@ -2003,7 +2017,10 @@ function applyInheritance(u,v,keep){
   v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun
   inheritTypes(v,permanentTypes(u))
  }
- if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
+ if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k]){
+  if(!v[k])(v.keptKeys??=[]).push(k)
+  v[k]=true
+ }
  if(keep.includes('技能')){
   v.ranks={}
   for(const i of u.skills)if(i!==v.id){
@@ -2285,10 +2302,15 @@ function duel(p,q,ghost=false){
  const stats=[new Map(),new Map()],loot=[0,0]
  const make=(src,s)=>{
   if(record)stats[s].set(src,{id:src.id,z:src.z,a:src.a,h:src.h,dealt:0,taken:0,kills:0})
-  return {...src,src,counts:{}}
+  return {...src,src,counts:{},...(record?{opening:Object.keys(keys).filter(k=>src[k])}:{})}
  }
  for(let p of seats)arrange(p.b)
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core&&!lockedCard(v)).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
+ // A spent temporary shield may never appear in a pre-hit snapshot.
+ function consume(v,k){
+  v[k]=false
+  if(record)v.spent={...v.spent,[k]:true}
+ }
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
  const tide=new Map(),charges=[]
@@ -2536,7 +2558,7 @@ function duel(p,q,ghost=false){
     note(s,name(u)+' '+(homecoming(u)||'战死')+'，获得残骸')
    }
    if(frame)frame.revive=true
-   u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
+   u.h=1;u.a=defs[u.id].a*u.z;consume(u,'reborn');u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
    flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
@@ -2701,11 +2723,11 @@ function duel(p,q,ghost=false){
    if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
    const actual=shield?0:Math.max(0,Math.min(before,dmg))
    const poisoned=actual>0&&y.venom
-   if(shield&&dmg>0)dest.shield=false
+   if(shield&&dmg>0)consume(dest,'shield')
    if(actual){
     dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
-     y.venom=false;dest.h=0
+     consume(y,'venom');dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(dest.h<=0&&has(y,22)&&!collectedBones.has(y.src)){
@@ -4009,6 +4031,14 @@ function showSignals(events,frame){
    }
   }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
   else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
+  if(frame&&el&&labels.some(x=>x==='开工'||x==='快乐开工')){
+   const meter=el.querySelector('.robotProgress')
+   if(meter){
+    meter.classList.add('switchOn')
+    if(playing&&!reduced())motion(meter,[{filter:'brightness(2.5)',transform:'scale(.9)'},{filter:'brightness(1)',transform:'none'}],640)
+    for(let i=labels.length-1;i>=0;i--)if(['开工','快乐开工'].includes(labels[i]))labels.splice(i,1)
+   }
+  }
   const bonus=labels.find(k=>k?.growth)
   if(el&&bonus){
    const tag=document.createElement('span')
@@ -4776,13 +4806,18 @@ function jobMeter(u){
 function jobList(board,mode='shop',command=0){
  const jobs=board.filter(v=>mode==='shop'?v.t===5:jobSpec(v))
  if(!jobs.length&&!command)return ''
+ if(mode==='battle'){
+  const idle=jobs.filter(v=>v.idle).length
+  return '<div class=shift><b>摸鱼 '+idle+'</b><b>开工 '+(jobs.length-idle)+'</b>'+
+   (command?'✦ 暮星指挥'+(command>1?' · 成长 ×'+command:''):'')+'</div>'
+ }
  const lines=jobs.map(v=>{
   const ready=mode==='shop'?robotReady(v):mode==='report'?v.worked:!v.idle
   const detail=mode==='shop'?'摸鱼至 '+jobSpec(v)[3]+(v.l<5?' · '+promotionText(v):' · '+masteryText(v)):
-   mode==='report'?(v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):''):jobStatus(v)+(masteryGoal(v)?' · '+masteryText(v):'')
+   (v.worked?'已开工':'未开工')+(v.t===5&&v.l<5?' · 晋升 '+v.from+'→'+v.task+'/'+robotGoal(v):masteryGoal(v)?' · 精通 '+v.from+'→'+v.task+'/'+masteryGoal(v)+(mastered(v)?' ◆':''):'')
   return `<div class="${ready?'ready':''}"><b>${v.slot+1} · ${cardName(v)}</b> ${detail}</div>`
  })
- const title={shop:'每次摸鱼跳过攻击，本场 +星级/+星级。每战首次额外获得一个随机本场关键词。首次摸鱼前自行开工，永久 +星级/+星级（暮星指挥除外）。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
+ const title={shop:'每次摸鱼跳过攻击，本场 +星级/+星级。每战首次额外获得一个随机本场关键词。首次摸鱼前自行开工，永久 +星级/+星级（暮星指挥除外）。',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
 }
 
@@ -5181,7 +5216,8 @@ function rich(text){return text.replace(terms,k=>`<span class=term tabindex="0" 
 const shopRules=u=>rich(textFor(u))
 const detailsByHero=['同族独立计数，回手重打也计入。','本轮一次，已购商品也会恢复。','使用后保留累计次数。','每轮一次，三选一。','仅首发。复生后再死再计，援军不计。','分族叠加，限下轮。','进度跨轮保留。','一、二星随机同星，最高五星。不触发战吼。','沉睡时不存钱。苏醒后消费过也可储金。','全员无技能。']
 function related(u){
- const found=new Set(textFor(u).match(terms)||[])
+ const found=new Set(Object.keys(keys).filter(k=>u[k]||u.spent?.[k]).map(k=>keys[k]))
+ for(const word of textFor(u).match(terms)||[])found.add(word)
  if(u.t===5&&u.l<5)found.add('晋升')
  for(const k in keys)if(u[k])found.add(keys[k])
  if(u.frozen)found.add('冻结')
@@ -5192,8 +5228,14 @@ function related(u){
  return [...found]
 }
 function cardDetails(u){
- const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
- if(u.frozen)flags.push('冻结')
+ const active=[],spent=[]
+ for(const [k,name] of Object.entries({...keys,frozen:'冻结'})){
+  const used=!u[k]&&u.spent?.[k]
+  if(!u[k]&&!used)continue
+  const origin=u.opening&&(!u.opening.includes(k)||!used&&u.spent?.[k])?'本场':u.keptKeys?.includes(k)?'继承':''
+  const tag='<span style="--ink:'+sigils[k][1]+'">'+name+(origin?'<small>'+origin+'</small>':'')+'</span>'
+  ;(used?spent:active).push(tag)
+ }
  const progress=[]
  if(masteryGoal(u))progress.push(masteryText(u))
  if(u.idle!==undefined)progress.push(jobStatus(u))
@@ -5203,8 +5245,10 @@ function cardDetails(u){
  if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
  if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
- const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
- return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved||u.happy)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
+ const group=(title,items)=>items.length?'<div class="present traits '+(items===spent?'spent':'')+'">'+title+items.join('')+'</div>':''
+ const status=group('当前',active)+group('已消耗',spent)
+ const body=u.skills.map(id=>id===u.id?rich(skillText(u,id)):'<div class=passed>继承 · '+names[id]+'　'+rich(skillText(u,id))+'</div>').join('')
+ return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved||u.happy)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div>'+status+'<div class=effect>'+body+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
 }
 let tip
 function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
@@ -5428,6 +5472,7 @@ document.addEventListener('pointerdown',e=>{
  press={el,x:e.clientX,y:e.clientY,id:e.pointerId}
  previewTimer=setTimeout(()=>{
   if(!press||!el.isConnected||drag?.ghost)return
+  if(playing&&el.closest(".team,.combatHand"))pauseReading()
   press.shown=true
   showCard(el,e.target.dataset.term)
  },360)
@@ -5454,7 +5499,9 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('.team .card[data-index],.combatHand .held[data-index]')
  if(!el)return
  const u=previewUnit(el)
- if(u)popup(u.core?'<p>晶核 +'+u.a+'/+'+u.h+' · '+gloss.晶核+'</p>':cardDetails(u),false,true)
+ if(!u)return
+ hideTip();pauseReading()
+ popup(u.core?'<p>晶核 +'+u.a+'/+'+u.h+' · '+gloss.晶核+'</p>':cardDetails(u),false,true)
 })
 
 ;
@@ -5482,7 +5529,29 @@ if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻�
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
 }
-const highlighted=x=>/墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+const highlighted=x=>/快乐共鸣 ·|墩布 · .*号百兽之王| 全勤奖励 ·| 开工 ·| 摸鱼 ·|◆ 精通|协作唤醒| 暮星加班/.test(x)
+// Keep full rules and event text accessible without filling the battlefield.
+function pauseReading(){
+ if(!playing)return
+ clearTimeout(timer)
+ playing=false
+ app.querySelector('.togglePlay').textContent='继续'
+}
+function stepLog(lines){
+ if(!lines.length)return ''
+ const short=[],work={我:0,敌:0},wake={我:0,敌:0}
+ for(const x of lines){
+  if(x.includes(' 开工 · ')){work[x[0]]++;continue}
+  if(x.includes('协作唤醒')){wake[x[0]]++;continue}
+  short.push(x)
+ }
+ for(const s of ['我','敌']){
+  if(!work[s]&&!wake[s])continue
+  short.unshift(s+'方 · '+[wake[s]?'暮星唤醒 ×'+wake[s]:'',work[s]?'开工效果 ×'+work[s]:''].filter(Boolean).join(' · '))
+ }
+ if(short.length===lines.length&&short.length<=2)return payLog(short)
+ return '<details class=payLog><summary onclick="pauseReading()">'+short.slice(0,2).join('<br>')+'　<b>明细 '+lines.length+'</b></summary>'+lines.join('<br>')+'</details>'
+}
 function payLog(lines){
  return lines.length?'<div class="payLog">'+lines.join('<br>')+'</div>':''
 }
@@ -5551,6 +5620,10 @@ if(last?.arrivals&&win>=0&&!(ghostMatch&&win===0)){
  if(helpers.length)detail=(win?'敌方':'我方')+'补位存活 · '+helpers.map(a=>a.name+' ★'+a.stars).join('、')+'（计入幸存星数）<br>'+detail
 }
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
+const messages=done?[]:[...(pos===0?replay.intro:[]),...f.notes]
+// Put the reason for redirected damage ahead of opening formations.
+const important=x=>/缝合协同|援护|协防|烈毒消灭/.test(x)
+const visible=messages.filter(x=>!highlighted(x)).sort((a,b)=>important(b)-important(a))
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['胜利','失败'][win]||'平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
 <p>${detail}</p>${coachRecap(win,damage)}${questStrip(m.progress,true)}${battlePanel(replay)}
@@ -5558,11 +5631,11 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 步　${f.arrivals?'补位 · '+desc(f):f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.arrivals?(pos===total-1?'<br>'+damageLine:''):f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 步　${f.arrivals?'补位 · '+desc(f):f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.arrivals?(pos===total-1?'<br>'+damageLine:''):f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${visible.slice(0,2).join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
-${payLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...f.notes.filter(highlighted)])}
+${stepLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...messages.filter(highlighted),...visible.slice(2)])}
 ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
-<footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
+<footer class=line><button onclick="show(pos-1)" ${!pos?'disabled':''}>上一步</button><button class=togglePlay onclick="toggle()">${playing?'暂停':'继续'}</button><button onclick="show(pos+1)">下一步</button><button onclick="speed=speed===2?.5:speed*2;show(pos,playing)">${speed}×</button><i></i><button onclick="show(${total})">直接结算</button></footer>`}
 ${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · '+departureText(x):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
  const reveal=()=>{

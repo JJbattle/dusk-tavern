@@ -84,10 +84,15 @@ function duel(p,q,ghost=false){
  const stats=[new Map(),new Map()],loot=[0,0]
  const make=(src,s)=>{
   if(record)stats[s].set(src,{id:src.id,z:src.z,a:src.a,h:src.h,dealt:0,taken:0,kills:0})
-  return {...src,src,counts:{}}
+  return {...src,src,counts:{},...(record?{opening:Object.keys(keys).filter(k=>src[k])}:{})}
  }
  for(let p of seats)arrange(p.b)
  const teams=seats.map((p,s)=>p.b.map(v=>make(v,s))),hands=seats.map((p,s)=>p.reserve.filter(v=>!v.core&&!lockedCard(v)).sort((a,b)=>(a.handSlot??99)-(b.handSlot??99)).map(v=>make(v,s)))
+ // A spent temporary shield may never appear in a pre-hit snapshot.
+ function consume(v,k){
+  v[k]=false
+  if(record)v.spent={...v.spent,[k]:true}
+ }
  const starters=new Set(teams.flat())
  const cursor=[0,0],queue=[[],[]],actions=[]
  const tide=new Map(),charges=[]
@@ -335,7 +340,7 @@ function duel(p,q,ghost=false){
     note(s,name(u)+' '+(homecoming(u)||'战死')+'，获得残骸')
    }
    if(frame)frame.revive=true
-   u.h=1;u.a=defs[u.id].a*u.z;u.reborn=false;u.frozen=false
+   u.h=1;u.a=defs[u.id].a*u.z;consume(u,'reborn');u.frozen=false
    u.slot=vacancy(teams[s],u.slot);teams[s].push(u);arrange(teams[s])
    flash(u,'复生');note(s,name(u)+' 复生');enter(s,u)
   }else if(u.fragile){
@@ -500,11 +505,11 @@ function duel(p,q,ghost=false){
    if(dest.tough&&dmg>0)dmg=Math.max(1,dmg-2)
    const actual=shield?0:Math.max(0,Math.min(before,dmg))
    const poisoned=actual>0&&y.venom
-   if(shield&&dmg>0)dest.shield=false
+   if(shield&&dmg>0)consume(dest,'shield')
    if(actual){
     dest.h-=dmg;hurt.push([dest,y,side])
     if(poisoned){
-     y.venom=false;dest.h=0
+     consume(y,'venom');dest.h=0
      flash(y,'烈毒');note(1-side,name(y)+' 烈毒消灭'+name(dest))
     }
     if(dest.h<=0&&has(y,22)&&!collectedBones.has(y.src)){

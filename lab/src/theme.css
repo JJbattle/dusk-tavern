@@ -463,12 +463,10 @@ html:has(.power){scroll-padding-top:110px}
 }
 @media(max-width:620px){
  .jobList,.payLog{font-size:11px;padding:4px 5px}
- .arena .panel:has(.team) .jobList{max-height:7em;overflow:auto}
  .card .robotProgress progress{height:3px}
 }
 @media(max-width:620px){
  .arena .panel:has(.team) .combatHand{order:3}
- .arena .panel:has(.team) .jobList{max-height:12em}
  .arena .panel:has(.team) footer{position:sticky;bottom:0;background:#1e1832;z-index:15;padding:6px 0}
 }
 .panel .team .loafing img{filter:saturate(.45);opacity:.82}
@@ -724,3 +722,18 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
 .gust{color:#9bfff8}.gust i{width:39px;height:17px;border-radius:50%;clip-path:none;background:none;border-top:4px solid}
 .arena [data-poisoned] .impact{background:#395617;color:#d9ff86;border-color:#baff6e}
 .arena .card .impact{z-index:10}
+.shift,.detailGrid .traits{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;margin:6px 0}
+.shift{color:#ffd77e;justify-content:center}
+.shift b,.traits span{border:1px solid currentColor;border-radius:6px;background:#1a142c;padding:2px 6px;line-height:1.3}
+.shift b:first-child{color:#c6adff}.shift b+b{color:#89f3c3}
+.traits span{color:var(--ink);font-weight:bold}
+.traits small{margin-left:4px;color:#fff;font-weight:normal}
+.traits.spent span{color:#b2a8bb}
+.passed{margin-top:6px;border-top:1px solid #584564;padding-top:5px;color:#bfe4ff}
+details.payLog summary{cursor:pointer}
+details.payLog[open] summary{border-bottom:1px solid #544967;padding-bottom:5px;margin-bottom:5px}
+
+.arena .working .robotProgress.switchOn{box-shadow:0 0 7px #70ffd3;outline:1px solid #8bf8dc;border-radius:5px}
+@media(min-width:621px){
+ .arena .panel:has(.team) footer{position:sticky;bottom:0;z-index:15;background:#1e1832;padding:6px 0}
+}

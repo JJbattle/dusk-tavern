@@ -370,6 +370,7 @@ function gild(p,u,t,place){
   for(let k of ['a','h'])u[k]=Math.max(k==='a'?0:1,t[0][k]+t[1][k]+u[k]-defs[u.id][k])
   for(let v of t){
    for(let k of [...Object.keys(keys),'undead'])if(v[k])u[k]=true
+   if(v.keptKeys)u.keptKeys=[...new Set([...(u.keptKeys||[]),...v.keptKeys])]
    inheritTypes(u,v.extraTypes||[])
    u.skills=[...new Set([...u.skills,...v.skills])];u.used.push(...v.used)
    for(let k in v.counts)u.counts[k]=(u.counts[k]||0)+v.counts[k]

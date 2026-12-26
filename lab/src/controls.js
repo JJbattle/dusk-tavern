@@ -70,7 +70,8 @@ function rich(text){return text.replace(terms,k=>`<span class=term tabindex="0" 
 const shopRules=u=>rich(textFor(u))
 const detailsByHero=['同族独立计数，回手重打也计入。','本轮一次，已购商品也会恢复。','使用后保留累计次数。','每轮一次，三选一。','仅首发。复生后再死再计，援军不计。','分族叠加，限下轮。','进度跨轮保留。','一、二星随机同星，最高五星。不触发战吼。','沉睡时不存钱。苏醒后消费过也可储金。','全员无技能。']
 function related(u){
- const found=new Set(textFor(u).match(terms)||[])
+ const found=new Set(Object.keys(keys).filter(k=>u[k]||u.spent?.[k]).map(k=>keys[k]))
+ for(const word of textFor(u).match(terms)||[])found.add(word)
  if(u.t===5&&u.l<5)found.add('晋升')
  for(const k in keys)if(u[k])found.add(keys[k])
  if(u.frozen)found.add('冻结')
@@ -81,8 +82,14 @@ function related(u){
  return [...found]
 }
 function cardDetails(u){
- const flags=Object.keys(keys).filter(k=>u[k]).map(k=>keys[k])
- if(u.frozen)flags.push('冻结')
+ const active=[],spent=[]
+ for(const [k,name] of Object.entries({...keys,frozen:'冻结'})){
+  const used=!u[k]&&u.spent?.[k]
+  if(!u[k]&&!used)continue
+  const origin=u.opening&&(!u.opening.includes(k)||!used&&u.spent?.[k])?'本场':u.keptKeys?.includes(k)?'继承':''
+  const tag='<span style="--ink:'+sigils[k][1]+'">'+name+(origin?'<small>'+origin+'</small>':'')+'</span>'
+  ;(used?spent:active).push(tag)
+ }
  const progress=[]
  if(masteryGoal(u))progress.push(masteryText(u))
  if(u.idle!==undefined)progress.push(jobStatus(u))
@@ -92,8 +99,10 @@ function cardDetails(u){
  if(lockedCard(u))progress.push((u.unlockRound-round)+'轮后解锁')
  if(u.tripleReward)progress.push('首次打出 · 三连发现 ×'+(1+(u.extraDiscoveries||0)))
  const rules=related(u)
- const status=flags.length?'<div class=present>当前 · '+flags.join('、')+'</div>':''
- return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved||u.happy)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div><div class=effect>'+shopRules(u)+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+status+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
+ const group=(title,items)=>items.length?'<div class="present traits '+(items===spent?'spent':'')+'">'+title+items.join('')+'</div>':''
+ const status=group('当前',active)+group('已消耗',spent)
+ const body=u.skills.map(id=>id===u.id?rich(skillText(u,id)):'<div class=passed>继承 · '+names[id]+'　'+rich(skillText(u,id))+'</div>').join('')
+ return '<div class="detailGrid'+(rules.length?'':' solo')+'"><div><div class=sheetTitle>'+cardArt(u.id,u.evolved||u.happy)+'<div><small>'+('★'.repeat(u.l))+' · '+tribeLabel(u)+'</small><div>'+(u.z===2?'金色 · ':'')+cardName(u)+'</div></div><strong>⚔ '+u.a+'<br><span class=hp>♥ '+u.h+'</span></strong></div>'+status+'<div class=effect>'+body+'</div>'+progress.map(s=>'<div class=upgrade>'+s+'</div>').join('')+'</div>'+(rules.length?'<div class=keywordSide>'+keywordRows(rules)+'</div>':'')+'</div>'
 }
 let tip
 function hideTip(){clearTimeout(previewTimer);tip?.remove();tip=null}
@@ -317,6 +326,7 @@ document.addEventListener('pointerdown',e=>{
  press={el,x:e.clientX,y:e.clientY,id:e.pointerId}
  previewTimer=setTimeout(()=>{
   if(!press||!el.isConnected||drag?.ghost)return
+  if(playing&&el.closest(".team,.combatHand"))pauseReading()
   press.shown=true
   showCard(el,e.target.dataset.term)
  },360)
@@ -343,5 +353,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('.team .card[data-index],.combatHand .held[data-index]')
  if(!el)return
  const u=previewUnit(el)
- if(u)popup(u.core?'<p>晶核 +'+u.a+'/+'+u.h+' · '+gloss.晶核+'</p>':cardDetails(u),false,true)
+ if(!u)return
+ hideTip();pauseReading()
+ popup(u.core?'<p>晶核 +'+u.a+'/+'+u.h+' · '+gloss.晶核+'</p>':cardDetails(u),false,true)
 })

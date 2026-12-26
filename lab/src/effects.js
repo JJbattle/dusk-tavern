@@ -77,6 +77,14 @@ function showSignals(events,frame){
    }
   }else if(m.b.includes(u))el=app.querySelector('.board [data-slot="'+u.slot+'"]')
   else if(m.reserve.includes(u))el=app.querySelector('.hand [data-index="'+m.reserve.indexOf(u)+'"]')
+  if(frame&&el&&labels.some(x=>x==='开工'||x==='快乐开工')){
+   const meter=el.querySelector('.robotProgress')
+   if(meter){
+    meter.classList.add('switchOn')
+    if(playing&&!reduced())motion(meter,[{filter:'brightness(2.5)',transform:'scale(.9)'},{filter:'brightness(1)',transform:'none'}],640)
+    for(let i=labels.length-1;i>=0;i--)if(['开工','快乐开工'].includes(labels[i]))labels.splice(i,1)
+   }
+  }
   const bonus=labels.find(k=>k?.growth)
   if(el&&bonus){
    const tag=document.createElement('span')

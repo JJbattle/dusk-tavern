@@ -53,7 +53,10 @@ function applyInheritance(u,v,keep){
   v.a+=u.a;v.h+=u.h;v.levels=u.levels?.slice();v.sun=u.sun
   inheritTypes(v,permanentTypes(u))
  }
- if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k])v[k]=true
+ if(keep.includes('关键词'))for(const k of Object.keys(keys))if(u[k]){
+  if(!v[k])(v.keptKeys??=[]).push(k)
+  v[k]=true
+ }
  if(keep.includes('技能')){
   v.ranks={}
   for(const i of u.skills)if(i!==v.id){
