@@ -59,7 +59,7 @@ duelCase([unit(68)],[giant(1,50)],[{...unit(55),evolved:true},unit(60)])
 assert.equal(m.reserve[1].a,5)
 R=()=>0
 duelCase([unit(56),unit(65)],[giant(1,1,3)],[unit(60),unit(69)])
-assert.equal(m.b[1].a,4)
+assert.equal(m.b[1].a,defs[65].a)
 assert.equal(m.reserve[0].a,4+2)
 assert.equal(m.reserve[1].a,8)
 console.log('growth checks ok')

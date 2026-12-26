@@ -15,7 +15,7 @@ with sync_playwright() as w:
         }""")
         assert page.locator('dialog[open] .entry .cta').count()==3
         page.locator('dialog[open] .entry .cta').first.click()
-        assert page.evaluate('m.reserve.length===2 && m.reserve.every(v=>v.t===0)')
+        assert page.evaluate('m.reserve.length===2 && m.reserve.every(v=>nativeType(v,0))')
         page.evaluate("""()=>{
           m.b=[25,50,45,53,49,51,47].map(unit);foe.b=[unit(1)];foe.hero=9;draw()
           const before=players.map(p=>p.h)

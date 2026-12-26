@@ -642,8 +642,63 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
 @media(max-width:440px){.lesson .sample{flex-direction:column;text-align:center}.lesson p{margin:9px 0}}
 
 .tribeIntro{background:#261d40;border:1px solid #af8557;border-radius:12px;color:#fff2df;font-size:14px;line-height:1.5;padding:10px 12px;box-shadow:0 4px 16px #100b28aa}
-#app>.tribeIntro{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:min(94vw,470px);z-index:61;max-height:45dvh;overflow:auto}
-#app>.tribeIntro{pointer-events:none}
-#app>.tribeIntro button,#app>.longIntro{pointer-events:auto}
 .tribeIntro button{float:right;font-size:20px;padding:3px 10px;margin-left:6px}
 .tribeIntro div+div{margin-top:6px}
+dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;border-radius:18px;background:linear-gradient(155deg,#342651,#19162d 68%);box-shadow:0 14px 54px #09031ccc}
+.lessonHead,.lessonActions,.tradeState span{display:flex;align-items:center;gap:8px}
+.lessonHead{padding-right:36px}
+.lessonHead img{width:52px;height:52px}
+.lessonHead small{color:#c7b8ea}
+.lessonHead h3{margin:2px 0;line-height:1.35}
+.lesson progress{display:block;width:100%;height:5px;appearance:none;margin:10px 0 14px;border:0;background:#514364}
+.lesson progress::-webkit-progress-bar{background:#514364}
+.lesson progress::-webkit-progress-value{background:linear-gradient(90deg,#ed9166,#ffe58c)}
+.lessonActions{flex-wrap:wrap;margin-top:12px}
+.lessonActions .cta{flex:1;order:1}
+.lessonActions button{padding:8px 10px;min-height:42px;font-size:14px}
+.lessonActions .previous{font-size:13px;color:#c4b6dc;background:transparent;box-shadow:none}
+.lesson .practiceRow{min-height:48px}
+.lesson .pick{touch-action:none;user-select:none;cursor:grab}
+.lesson .pick img{pointer-events:none}
+.lesson [data-land]{flex:1;border:1px dashed #83d8e7;background:#223047;color:#9deeff;border-radius:8px;padding:9px;text-align:center}
+.lesson .aim{outline:2px solid #81ffd4;background:#266553}
+.lesson .practiceGhost{position:fixed;pointer-events:none;transform:translate(-50%,-65%);width:54px;height:54px;filter:drop-shadow(0 0 6px #ffcf84);z-index:4}
+.tradeState span{font-size:13px;gap:3px}
+.tradeState img{width:32px;height:32px}
+.manual{padding:9px 0;border-bottom:1px solid var(--line)}
+.playfield>.tribeIntro{font-size:13px;margin:5px 0;padding:7px 9px;overflow:auto}
+@media(max-width:440px),(max-height:620px){
+ dialog:has(.lesson){padding:12px;max-height:96dvh}
+ .lesson{font-size:14px;line-height:1.4}
+ .lesson .sample{flex-direction:row;text-align:left;font-size:12px}
+ .lesson .practiceRow{padding:5px;gap:5px;margin:5px 0}
+ .lesson .pick{padding:4px}
+ .lesson .sample img{width:31px;height:31px}
+ .lessonHead img{width:38px;height:38px}
+ .lessonActions button{font-size:13px;padding:6px}
+ .lesson progress{margin:7px 0 10px}
+ .lesson .tribeIntro{font-size:12px;padding:6px}
+ .tradeState span{flex-direction:column;font-size:12px}
+}
+.lessonHead{padding-right:0}
+.lessonActions:has(.cta img){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lessonActions:has(.cta img) .previous{order:2}
+.lessonActions .cta:has(img){padding:5px 0;font-size:12px}
+.lessonActions .cta img{margin:auto}
+.lesson .lessonBody p{margin:8px 0}
+@media(max-width:440px){
+ .lessonHead small{font-size:12px}
+ .lessonActions{gap:5px}
+ .lessonActions button{font-size:12px;padding:5px}
+ header:has([onclick="lesson()"]){gap:4px}
+ header:has([onclick="lesson()"]) .cta{font-size:12px;padding:7px}
+ header:has([onclick="lesson()"]) .brand h1{font-size:15px}
+ header:has([onclick="lesson()"]) a{font-size:11px;padding:4px}
+}
+.lessonActions .cta{flex-basis:auto;white-space:nowrap}
+.coach .readIntro{font-size:12px;flex:none;color:var(--gold);padding:6px 4px;border-color:#bf954d}
+.coach:has(.readIntro) img{display:none}
+@media(max-width:850px){
+ .arena .summary>section:last-child{position:sticky;bottom:0;background:#211b35;padding-block:7px;z-index:3}
+ .arena .summary>section:last-child button{padding:7px 6px}
+}

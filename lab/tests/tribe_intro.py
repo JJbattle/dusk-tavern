@@ -14,12 +14,15 @@ with sync_playwright() as w:
         p.locator('.door').tap()
         f = p.frames[-1]
         f.evaluate('()=>{start(9);m.shop=[unit(96)];draw()}')
-        note = f.locator('.tribeIntro')
+        note = f.locator('#app .tribeIntro')
         assert not note.count()
         f.evaluate("act('buy',0)")
         if first:
             assert '初识野兽' in note.inner_text() and '初识机器人' in note.inner_text()
-            note.locator('button').tap()
+            f.locator(".readIntro").tap()
+            assert "初识野兽" in f.locator("#info").inner_text()
+            f.locator("#info .cta").tap()
+            assert not f.locator(".readIntro").count()
             f.evaluate("()=>{give(m,unit(96));draw()}")
             assert not note.count()
             p.wait_for_function("localStorage.getItem('dusk-tribes-v1')==='36'")
