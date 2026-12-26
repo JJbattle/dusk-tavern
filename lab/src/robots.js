@@ -29,7 +29,7 @@ function initRobot(u){
 }
 function robotText(u,id){
  const text=defs[id][skillRank(u,id)===2?'gold':'normal']
- if(id===110&&u.happy)return '摸鱼至：暮星感到快乐（永久满足）。协作·'+text.slice(text.indexOf('开工：'))
+ if(id===110&&u.happy)return '摸鱼至：暮星感到快乐（永久满足）。快乐共鸣：其他友方机器人摸鱼成长时，自身获得等量攻血。协作·'+text.slice(text.indexOf('开工：'))
  if(id===jobId(u))return text
  const passive=id===99||id===105?text.split('摸鱼至')[0]:[101,108].includes(id)?rows[id][6][4]:''
  return (skillRank(u,id)===2?'金色 · ':'')+passive+'开工：'+text.split('开工：').at(-1)
@@ -228,6 +228,16 @@ function workshop(p,live,grow,cooperate,log,flash){
     flash(w,{growth:n,saved,keyword,command:!!aura})
    }else flash(w,'摸鱼')
    log(cardName(w)+(skip?' 摸鱼 · 跳过攻击':' 暮星加班')+(n?(saved?' · 永久 +':' · 本场 +')+n+'/+'+n:'')+(keyword?' · 本场'+keyword:''))
+   // Echo the resolved amount and duration, without granting another rest event.
+   if(n&&joy&&machine(w)){
+    for(const star of live()){
+     if(star.id!==110||!star.happy||star.src===w.src)continue
+     if(saved)grow(star,n)
+     else buff(star,n)
+     flash(star,{growth:n,saved,resonance:true})
+     log('快乐共鸣 · '+cardName(w)+' → '+cardName(star)+(saved?' 永久 +':' 本场 +')+n+'/+'+n)
+    }
+   }
    if(skip){w.rested=true;event('rest',w)}
   }
   return skip

@@ -74,6 +74,9 @@ with sync_playwright() as w:
           replay={...duel(m,foe),before:players.map(v=>v.h),out:[]};show(0)}""")
         assert p.locator('.team .working').count()==7
         assert '暮星' in p.locator('.payLog').inner_text()
+        p.evaluate("show(replay.frames.findIndex(f=>f.signals?.some(s=>s.label.resonance)))")
+        assert p.locator(".restGrowth").filter(has_text="共鸣").count()>0
+        p.evaluate("show(0)")
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.evaluate("show(0,true)")
         assert not p.locator(".starScene").count()
