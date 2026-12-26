@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 base=Path(__file__).resolve().parent
 def read(name):
     return (base/name).read_text(encoding='utf-8')
-modules=['data','cards','rewards','recruit','neutral','robots','combat','match','art','effects','ui','lesson','controls','replay']
+modules=['data','cards','rewards','recruit','neutral','robots','combat','match','art','effects','ui','lesson','coach','controls','replay']
 js='\n;\n'.join(read('src/'+m+'.js') for m in modules)
 js=js.replace('__STAR_PORTRAIT__',base64.b64encode((base/'src/dusk-star.webp').read_bytes()).decode('ascii'))
 js=js.replace('__STAR_YAWN__',base64.b64encode((base/'src/dusk-yawn.webp').read_bytes()).decode('ascii'))

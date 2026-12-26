@@ -702,3 +702,11 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
  .arena .summary>section:last-child{position:sticky;bottom:0;background:#211b35;padding-block:7px;z-index:3}
  .arena .summary>section:last-child button{padding:7px 6px}
 }
+.coach .askCoach{flex:none;margin-left:auto;min-height:32px;color:#ffde91;background:#372a51;border:1px solid #b38c69;border-radius:7px;font-size:12px;white-space:nowrap;padding:4px 6px;box-shadow:none}
+.coachFocus{outline:3px solid #ffd879!important;outline-offset:-3px;filter:brightness(1.18)}
+@media(max-width:850px){
+ .coach:has(.askCoach) img{display:none}
+ .recruitTable .coach:has(.askCoach){gap:3px;padding:2px}
+ .coach .askCoach{padding-inline:3px}
+}
+.summary .coachRecap{background:#31284b;color:#ffe4ad;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5}

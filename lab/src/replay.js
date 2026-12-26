@@ -75,7 +75,7 @@ if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['胜利','失败'][win]||'平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
-<p>${detail}</p>${questStrip(m.progress,true)}${battlePanel(replay)}
+<p>${detail}</p>${coachRecap(win,damage)}${questStrip(m.progress,true)}${battlePanel(replay)}
 <p>本轮淘汰　${out.join('、')||'无'}　·　还剩 ${players.filter(p=>p.h>0).length} 人</p>
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>

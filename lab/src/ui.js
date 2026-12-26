@@ -58,7 +58,7 @@ function renderLobby(){
 function help(){
  const sections=['开局与金币','购买、上阵与出售','刷新、冻结与三连','战斗顺序与扣血','奖励与战报']
  const starts=[0,3,8,13,21,guide.length]
- popup('<h2>酒馆指南</h2><p>点商品购买，点手牌上阵。拖到空格可指定位置，拖回酒馆可出售。</p>'+
+ popup('<h2>酒馆指南</h2>'+coachControl()+'<p>点商品购买，点手牌上阵。拖到空格可指定位置，拖回酒馆可出售。</p>'+
  sections.map((name,i)=>'<details class=manual '+(i===1?'open':'')+'><summary>'+name+'</summary>'+guide.slice(starts[i],starts[i+1]).map(([k,v])=>'<div class=meaning><b>'+k+'</b>'+v+'</div>').join('')+'</details>').join('')+
  '<details class=manual><summary>五族入门</summary>'+tribeIds.map(t=>'<div class=meaning><b>'+tribes[t]+'</b>'+tribeNotes[t]+'</div>').join('')+'</details>'+'<details><summary>关键词</summary>'+keywordRows(Object.keys(gloss))+'</details><button class=cta onclick="book()">随从图鉴</button>')
 }
@@ -221,6 +221,7 @@ function toggleShopText(){
 const compactRecruit=matchMedia('(max-width:850px)')
 let coachTimer
 function nextMove(tray=false){
+ if(coachOn&&!tray&&!hint)return advice()[0]
  if(tray)return m.b.some(v=>canAttach(m,v))?'点一份残骸，再选贴给谁。':'暂时没人能贴，先切回手牌吧。'
  if(hint)return hint
  const selected=m.b[sel]
@@ -320,7 +321,7 @@ function draw(){
  <button aria-pressed=true onclick="showBones(false)">手牌 <b>${m.reserve.length}/10</b></button>
  <button aria-pressed=false onclick="showBones(true)">残骸 <b>${m.bones.length}</b></button></div>
  <div class=boneTray hidden></div>`:''}<section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
- <footer><div class="coach${hint?' warn':''}">${cardArt(110)}<span id=hint role=status>${nextMove()}</span></div><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
+ <footer><div class="coach${hint?' warn':''}">${cardArt(110)}<span id=hint role=status>${nextMove()}</span>${coachOn?'<button class=askCoach onclick="askCoach()" aria-label="问暮星，为什么这样做">问暮星</button>':''}</div><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
  if(intro)app.querySelector(".boardActions").before(intro)
  introduceTribes([...m.reserve,...m.b])

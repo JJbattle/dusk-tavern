@@ -11,6 +11,9 @@ window.addEventListener('message',e=>{
  if(e.data?.type==='dusk-tribes-v1'&&Number.isInteger(e.data.mask)){
   try{localStorage.setItem('dusk-tribes-v1',(Number(localStorage.getItem('dusk-tribes-v1'))|e.data.mask)&47)}catch{}
  }
+ if(e.data==='dusk-coach-v1'){
+  try{localStorage.setItem('dusk-coach-v1','1')}catch{}
+ }
  if(e.data==='dusk-match-v1')inLobby=false
  if(e.data==='dusk-lobby-v1')inLobby=true
 })
@@ -103,6 +106,7 @@ function mount(pkg,replace){
     for(const child of [...$('stage').children])if(child!==frame&&child!==$('wait'))child.remove()
     activeFrame=frame;inLobby=lobby
     try{frame.contentWindow.postMessage({type:"dusk-tribes-v1",mask:Number(localStorage.getItem("dusk-tribes-v1"))&47},"*")}catch{}
+    try{if(localStorage.getItem('dusk-coach-v1')==='1')frame.contentWindow.postMessage('dusk-coach-v1','*')}catch{}
     frame.hidden=false;frame.inert=!!$('wait');current=pkg
    }else frame.remove()
    resolve()

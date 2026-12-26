@@ -304,6 +304,7 @@ function bot(p){
  if(expert&&p.g<3&&!handFull(p)&&p.shop.some(priority))p.keepOffer=true
 }
 function start(hero,pool=tribeIds){
+ if(!autoSim)startCoach()
  activeTribes=pool
  if(!autoSim&&parent!==window)parent.postMessage('dusk-match-v1','*')
  if(!autoSim)window.scrollTo(0,0);clearTimeout(timer);pending=[];pendingGold=null;handMode=false;hint=''
