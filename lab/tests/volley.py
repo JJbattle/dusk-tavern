@@ -11,8 +11,11 @@ with sync_playwright() as w:
         page.evaluate("""()=>{
           start(9);m.b=[unit(70)];m.reserve=[unit(69)]
           foe.b=[{...unit(1),a:99,h:14}];R=()=>0
-          busy=true;rank=5;begin(duel(m,foe),players.map(p=>p.h));show(1,true)
+          busy=true;rank=5;begin(duel(m,foe),players.map(p=>p.h));show(1)
         }""")
+        assert '深海巨兽 从手牌登场' in page.locator('.event').inner_text()
+        assert '深海巨兽' in page.locator('.team .arriving').inner_text()
+        page.evaluate('show(2,true)')
         assert '反击' in page.locator('.event').inner_text()
         assert '深海巨兽' in page.locator('.team .strike').inner_text()
         assert '万潮召集者' in page.locator('.team .strike').get_attribute('data-reason')

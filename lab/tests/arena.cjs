@@ -1,4 +1,5 @@
 // node tests/arena.cjs baseline|rates|sun|rules|mixed|new 120 [seed]
+// Robot probe: node tests/arena.cjs new 480 7301 observe|permanent|double|early
 const fs=require('node:fs'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process')
 const mode=process.argv[2]||'mixed',N=+(process.argv[3]||120),seed0=+(process.argv[4]||7301)
 assert(['baseline','rates','sun','rules','mixed','new'].includes(mode))
@@ -8,11 +9,32 @@ function patch(source,from,to){
  assert(source.includes(from),'Outdated arena variant: '+from)
  return source.replace(from,to)
 }
+// Optional T9+ robot probe. Only the evaluated simulator is instrumented.
+const probe=process.argv[5]
+if(probe)assert(mode==='new'&&['observe','permanent','double','early'].includes(probe))
 const src=['data','cards','rewards','recruit','neutral','robots','combat','match'].map(f=>{
  if(mode==='baseline')return legacy(f)
  let s=fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8')
  if(f==='recruit'&&mode==='rates')s=patch(s,'v.sun=Math.max(...trio.map(c=>c.sun||0))','')
  if(f==='recruit'&&mode==='sun')s=patch(s,'Math.ceil(x*(z===2?3:2)/5)','Math.ceil(x/2)*z')
+ if(probe&&f==='robots'){
+  const retention='machine(w)&&(memory===2||memory===1&&!w.restBonus)'
+  s=patch(s,'const saved='+retention,`
+   const audit=p.robotAudit
+   const saved=audit&&probe==='permanent'||${retention}
+   if(audit){audit.ticks++;audit.raw+=n;if(saved)audit.saved+=n}`)
+  s=patch(s,'const n=(w.l*',`const n=(p.robotAudit&&probe==='double'?2:1)*(w.l*`)
+  s=patch(s,'w.idle=false',`
+   if(p.robotAudit){
+    p.robotAudit.wake++
+    if(!w.restBonus&&!forced&&!aura&&w.id!==110){
+     p.robotAudit.early++
+     if(probe==='early')grow(w,w.l)
+    }
+   }
+   w.idle=false`)
+  s=patch(s,'\n applyInheritance(u,v,keep)','\n if(p.robotAudit){p.robotAudit.up++;if(!keep.includes("身材"))p.robotAudit.loss+=u.a+u.h}\n applyInheritance(u,v,keep)')
+ }
  return s
 }).join('\n;\n')
 eval(src+'\n;const oldBot=(()=>{'+oldAI+'\nreturn bot})();('+run.toString()+')()')
@@ -55,6 +77,15 @@ function run(){
     r.roll+=p.rolls;r.unused+=p.g
     r.t=p.focus;r.round=round
     if(round===9){r.t9=p.focus;r.online=!!engines.length;r.level=p.l}
+    if(probe&&round===9){
+     r.size=p.b.reduce((s,u)=>s+u.a+u.h,0)
+     if(p.focus===5){
+      r.machines=p.b.filter(machine).length
+      r.memory=p.b.some(v=>skillRank(v,99))
+      r.star=p.b.some(v=>v.id===110)
+      r.audit=p.robotAudit={ticks:0,raw:0,saved:0,wake:0,early:0,up:0,loss:0}
+     }
+    }
     if(round===12){r.t12=p.focus;r.power=p.b.reduce((s,u)=>s+u.a+u.h,0)}
    }
    duel(m,foe,ghostMatch)

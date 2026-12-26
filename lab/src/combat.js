@@ -563,12 +563,31 @@ function duel(p,q,ghost=false){
    }
    f.lost=f.flatMap((line,k)=>line.filter(w=>w.h===0).map(w=>(k?'敌方':'我方')+name(w)))
   }
+  // Keep strike indices stable. Replay alone expands post-death arrivals.
+  const prior=record&&{hand:handFrame(0),notes:notes.length,signals:signals.length}
   for(let side of [s,1-s]){
    for(let w of teams[side].slice())if(w.h<=0)die(side,w,record&&frames.at(-1)[side].find(x=>x.slot===w.slot))
    if(side===s&&has(u,56)&&alive(s,u))swap(s,u,56)
    fill(side)
   }
-  if(record){flushKings(frames.at(-1));snapshotTasks(frames.at(-1));frames.at(-1).hand=handFrame(0);frames.at(-1).progress={...p.progress};notes=[];signals=[]}
+  if(record){
+   const f=frames.at(-1)
+   flushKings(f);snapshotTasks(f);f.hand=handFrame(0);f.progress={...p.progress}
+   const arrivals=[]
+   for(const side of [0,1])for(const v of live(side)){
+    const old=f[side].find(w=>w.src===v.src)
+    if(old?.h>0)continue
+    const kind=old?.revive?'复生':signals.slice(prior.signals).some(e=>e.u===v.src&&e.label==='回归')?'回归':'从手牌登场'
+    arrivals.push({side,slot:v.slot,kind,name:name(v),stars:v.l})
+   }
+   if(arrivals.length){
+    f.prior=prior
+    f.after=Object.assign(copyTeams(),{arrivals,turn:s,hits:[],lost:[],hand:f.hand,progress:f.progress,
+     notes:notes.slice(prior.notes),signals:signals.slice(prior.signals).filter(e=>e.label!=='亡语')})
+    snapshotTasks(f.after)
+   }
+   notes=[];signals=[]
+  }
   resolveFreezes()
  }
  // The processor vacates its own slot only for this fight. Keep at least

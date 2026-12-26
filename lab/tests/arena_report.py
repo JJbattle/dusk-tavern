@@ -21,3 +21,8 @@ for path in sys.argv[1:]:
                 for t in (0,1,2,3,5):
                     print('  ',t,end=' ')
                     report([x for x in group if x.get('t9')==t])
+    cohort=[x for x in data if x['d']==2 and 'audit' in x]
+    if cohort:
+        totals={k:sum(x['audit'][k] for x in cohort) for k in cohort[0]['audit']}
+        print('T9 robot challenge cohort:',len(cohort),'zero ticks:',sum(not x['audit']['ticks'] for x in cohort),
+              'median ticks:',st.median(x['audit']['ticks'] for x in cohort),totals)

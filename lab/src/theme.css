@@ -710,3 +710,4 @@ dialog:has(.lesson){width:min(94vw,500px);padding:18px;border:1px solid #9980bb;
  .coach .askCoach{padding-inline:3px}
 }
 .summary .coachRecap{background:#31284b;color:#ffe4ad;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5}
+.arena .team .card.arriving{outline:3px solid #79ffeb;outline-offset:-3px;box-shadow:0 0 14px #43ecdb;z-index:2}

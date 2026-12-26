@@ -5,7 +5,19 @@ replay={...result,before,out:players.filter(p=>before[p.i]>0&&p.h<=0).map(p=>p.n
 window.scrollTo(0,0)
 show(0,true)
 }
+function expandReplay(result){
+ if(result.expanded)return
+ result.frames=result.frames.flatMap(f=>{
+  if(!f.after)return [f]
+  const {prior,after}=f
+  const impact=Object.assign(f.slice(),f,{hand:prior.hand,notes:f.notes.slice(0,prior.notes),signals:f.signals.filter((e,i)=>i<prior.signals||e.label==='亡语')})
+  after.notes=f.notes.slice(prior.notes)
+  return [impact,after]
+ })
+ result.expanded=true
+}
 function desc(f){
+if(f.arrivals)return f.arrivals.map(a=>(a.side?'敌方':'我方')+'第'+(a.slot+1)+'格 · '+a.name+' '+a.kind+' ★'+a.stars).join('　/　')
 if(f.rest)return (f.turn?'敌方':'我方')+' '+f.rest+' · 摸鱼，跳过攻击'
 let [a,b]=f.hits
 return (f.turn?'敌方':'我方')+' '+a.name+' → '+b.name+'　'+b.text+'　·　'+('反击 '+a.text)
@@ -62,6 +74,7 @@ function departureText(frame){
 function show(n,auto=false){
 hideTip()
 clearTimeout(timer)
+expandReplay(replay)
 let {frames,before,win,damage,out}=replay,total=frames.length-1
 pos=Math.max(0,Math.min(total,n))
 let finale=pos===total&&auto&&(win>=0||round>18),done=pos===total&&!finale,f=frames[pos],end=m.h<=0||rank===1
@@ -72,6 +85,11 @@ let row=k=>`<div class="row team">${cards(f[k])}</div>`
 let survivors=frames[total][win],winner=[m,foe][win]
 let detail=win<0?(round>18?(ghostMatch?'疲劳平局，你扣 5 点生命':'疲劳平局，双方各扣 5 点生命'):'双方不扣血'):`酒馆 ${winner.l} 星 ＋ 幸存随从 ${survivors.reduce((s,x)=>s+x.l,0)} 星 → ${damage} 点伤害${winner.l+survivors.reduce((s,x)=>s+x.l,0)>replay.cap?'（本轮上限 '+replay.cap+'）':''}`
 if(ghostMatch&&win===0)detail='击败镜像，镜像不扣血'
+const last=frames[total-1],damageLine=detail
+if(last?.arrivals&&win>=0&&!(ghostMatch&&win===0)){
+ const helpers=last.arrivals.filter(a=>a.side===win&&survivors.some(v=>v.slot===a.slot))
+ if(helpers.length)detail=(win?'敌方':'我方')+'补位存活 · '+helpers.map(a=>a.name+' ★'+a.stars).join('、')+'（计入幸存星数）<br>'+detail
+}
 if(finale){window.scrollTo(0,0);heroHit(detail);return}
 let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}">${['胜利','失败'][win]||'平局'}${end?'　·　最终第 '+rank+' 名':''}</h1>
 <section>${[m,foe].map(p=>`<div>${p.n}${p===foe&&ghostMatch?"的镜像":""}　<span class=hp>♥ ${before[p.i]} → ${hp(p)}</span></div>`).join('')}</section>
@@ -80,7 +98,7 @@ let summary=`<div class=summary><h1 style="color:${win===1?'#ff909d':'#ffdc83'}"
 <section>${total||win>=0||round>18?'<button onclick="show(0,true)">↻ 重看战斗</button>':''}${total&&(win>=0||round>18)?'<button onclick="show('+total+',true)">重看英雄结算</button>':''}<button class=cta onclick="finish()">${end?'再来一局':'下一回合 ▶'}</button></section></div>`
 app.innerHTML=`<div class=arena><header>${brand}<i></i>第 ${round} 回合 · ${done?'战斗结算':'战斗回放'}</header>
 <div class=panel>${done?summary:`${side(foe,1)}${row(1)}
-<div class=event><b>第 ${pos+1} / ${total} 步　${f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
+<div class=event><b>第 ${pos+1} / ${total} 步　${f.arrivals?'补位 · '+desc(f):f.rest?desc(f):`${f.turn?'敌方 ▼':'我方 ▲'} ${f.hits[0].name} → ${f.hits[1].name}`}</b>${f.arrivals?(pos===total-1?'<br>'+damageLine:''):f.rest?'':`<br>目标 ${f.hits[1].text}　·　反击 ${f.hits[0].text}`}${f.lost.length?'<div class=deathText>'+departureText(f)+'</div>':''}<small class="triggers">${[...(pos===0?replay.intro:[]),...f.notes.filter(x=>!highlighted(x))].join("　/　")}</small></div>
 ${row(0)}${side(m,0)}
 ${payLog([...(pos===0?(replay.endEffects||[]).map(x=>'回合结束 · '+x):[]),...f.notes.filter(highlighted)])}
 ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combatHand"><b>我的手牌 · ${f.hand?.length||0}/10</b><div>${handSlots(f.hand||[],true)}</div></div>${questStrip(f.progress||{},true)}
@@ -88,11 +106,20 @@ ${jobList(f[0].filter(v=>v.h>0),'battle',f.command?.[0])}<div class="hand combat
 ${done?'<h3>逐步战报</h3><small>'+replay.intro.join('　/　')+'</small>'+ (frames.slice(0,-1).map((x,i)=>'<button class=entry onclick="show('+i+')">'+(i+1)+'　'+desc(x)+(x.lost.length?' · '+departureText(x):'')+'<small class=triggers>'+x.notes.join('　/　')+'</small></button>').join('')||'<p>有一方未上阵，无交手记录。</p>'):''}</div></div>`
 if(!done){
  const reveal=()=>{
+  if(f.arrivals){
+   const rows=app.querySelectorAll('.team')
+   for(const a of f.arrivals){
+    const card=rows[1-a.side].querySelector('[data-slot="'+a.slot+'"]')
+    if(!card)continue
+    card.classList.add('arriving')
+    if(!reduced()&&playing)motion(card,[{opacity:.25,transform:'translateY(12px) scale(.85)'},{opacity:1,transform:'none'}],400)
+   }
+  }
   showSignals(f.signals||[],f)
   kingGifts(f)
   if(!playing)return
-  if(!f.rest)animateAttack()
-  timer=setTimeout(()=>show(pos+1,true),((f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)
+  if(!f.rest&&!f.arrivals)animateAttack()
+  timer=setTimeout(()=>show(pos+1,true),(f.arrivals?(pos===total-1?2600:1450):(f.notes.length?1950:1450)+(f.lost.length?200:0))/speed)
  }
  const captains=[0,1].filter(s=>f.command?.[s]&&(!pos||frames[pos-1].command?.[s]!==f.command[s]))
  if(captains.length&&playing&&!reduced()){

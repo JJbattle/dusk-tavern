@@ -26,6 +26,9 @@ with sync_playwright() as w:
         assert '复生' in page.locator('.graveMark').inner_text()
         assert "亡语" in page.locator(".target .skillFlash").inner_text()
         page.evaluate('()=>{show(1,true); clearTimeout(timer)}')
+        assert '复生' in page.locator('.event').inner_text()
+        assert page.locator('.team .arriving').count() == 1
+        page.evaluate('()=>{show(2,true); clearTimeout(timer)}')
         assert page.locator('.attackReason').inner_text() == '风怒'
         assert page.locator('.s-reborn,.s-shield').count() == 0
         page.emulate_media(reduced_motion='reduce')
