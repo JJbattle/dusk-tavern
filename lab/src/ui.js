@@ -48,7 +48,7 @@ function choose(){
 function renderLobby(){
  const pool=modePool(difficulty,tribeOrder)
  heroChoices=heroOrder.filter(i=>i!==6||pool.includes(0)).slice(0,3)
- app.innerHTML=`<header>${brand}<i></i>${extras()}</header>
+ app.innerHTML=`<header>${brand}<i></i><button class=cta onclick="lesson()">新手教学</button>${extras()}</header>
  <div class=lobby><section><div><small class=over>暮星酒馆　/　五族试验场</small><h2>选择英雄<span> · 三选一</span></h2></div><i></i>
  <div class=level><small>7 名 AI</small>${levels.map((s,i)=>`<button class="${difficulty===i?'chosen':''}" aria-pressed="${difficulty===i}" onclick="difficulty=${i};renderLobby()">${s}</button>`).join('')}</div></section>
  <p class=poolLabel>本局开放 ${pool.length} 族　${poolLabel(pool)}<span>　· 中立常驻</span></p>
@@ -287,6 +287,7 @@ function draw(){
  const previous=app.querySelector('.playfield')
  const oldTray=previous?.dataset.round===String(round)?previous.querySelector('.showBones .boneTray'):null
  const trayOffset=oldTray?.scrollTop||0
+ const intro=app.querySelector(".tribeIntro")
  const shopOffset=previous?.querySelector('.shop')?.scrollLeft||0
  const offset=previous?.dataset.round===String(round)?previous.scrollTop:0
  const rankOffset=app.querySelector('aside')?.scrollTop||0
@@ -317,6 +318,8 @@ function draw(){
  <div class=boneTray hidden></div>`:''}<section class=hand><b>手牌 <small>${m.reserve.length}/10</small></b><div>${handSlots()}</div></section></div>
  <footer><div class="coach${hint?' warn':''}">${cardArt(110)}<span id=hint role=status>${nextMove()}</span></div><button class=cta onclick="fight()">开战 ▶</button></footer></div></article>`
  positionHand()
+ if(intro)app.prepend(intro)
+ introduceTribes([...m.reserve,...m.b])
  // Let action feedback finish before suggesting the next move.
  clearTimeout(coachTimer)
  if(hint){
@@ -593,4 +596,124 @@ function jobList(board,mode='shop',command=0){
  })
  const title={shop:'摸鱼跳过攻击，每战首次本场 +星级/+星级，随机获得一个本场关键词。开工后正常攻击。',battle:command?'✦ 暮星指挥中 · 每次行动前获'+(command===4?'四倍':command===2?'双倍':'')+'摸鱼成长':'我方机器人 · 本场状态',report:'开工与晋升 · 精通'}[mode]
  return '<div class="jobList"><b>'+title+'</b><div>'+lines.join('')+'</div></div>'
+}
+
+// Fixed examples kept outside match state so leaving preserves the hero draw.
+function lesson(turn=1,step='goal'){
+ const second=turn===2
+ const card=(id,h=defs[id].h)=>`<span class="sample ${h?'':'out'}">${cardArt(id)}<span>★ ${names[id]}<br>⚔ ${defs[id].a}　♥ ${h||'阵亡'}</span></span>`
+ const row=(title,body)=>`<div class=practiceRow><b>${title}</b>${body||'空'}</div>`
+ const go=(label,next,t=turn)=>`<button class=cta onclick="lesson(${t},'${next}')">${label}</button>`
+ let title,body,action=''
+ if(step==='goal'){
+  title='八位英雄，活到最后就赢'
+  body=`<p>你和另外 7 位英雄各有 40 点生命。每回合，你会遇到一位对手。输掉战斗，英雄会掉血。生命降到 0 就出局。</p>
+  ${row('招募','花金币买随从，把他们放进阵容。')}
+  ${row('战斗','随从自动交手，你只管看。')}
+  ${row('结算','看谁掉血，再回酒馆补强阵容。')}
+  <p>先练两回合。只看攻击和生命，暂时不算技能。</p>`
+  action=go('去酒馆招募','shop')
+ }else if(['shop','buy','hand','deploy','ready'].includes(step)){
+  const shop=step==='shop'||step==='buy',ready=step==='ready'
+  const recruit=card(second?1:37)
+  const pick=(next)=>`<button class=pick onclick="lesson(${turn},'${next}')">${recruit}</button>`
+  title=shop?'点酒馆里的随从':ready?'阵容准备好了':'点手牌里的随从'
+  body=`<p>${second?'你的英雄还剩 38 血，松果鼠已满血归队。再招一位帮手。':'第一回合有 3 金币，正好够买松果鼠。'} </p>
+  ${row('酒馆',shop?pick('buy'):'本次购买完成')}
+  ${row('阵容',(second?card(37):'')+(ready?recruit:''))}
+  ${row('手牌',!shop&&!ready?pick('deploy'):'')}
+  <p>金币 · ${(second?4:3)-(shop?0:3)}　${shop?'买到的随从先进入手牌。':ready?'只有阵容里的随从会参战。':'手牌不会参战，记得上阵。'}</p>`
+  if(step==='buy')action=go('购买 · 3费','hand')
+  if(step==='hand')body+=introduceTribes([defs[second?1:37]],true)
+  if(step==='deploy')action=go('上阵','place')
+  if(ready)action=go('开战 ▶','battle')
+ }else if(step==='place'){
+  title='选一个空位上阵'
+  body='<p>阵容有 7 个位置。正式对局可以直接把手牌拖到空位。这里点高亮空位。'+(second?'松果鼠还在第 2 格。':'只有一名随从时，放哪格都一样。')+'</p>'+
+   row('阵容',go(second?'第 1 格':'第 2 格',second?'swap':'ready')+(second?card(37):''))+row('手牌',card(second?1:37))
+ }else if(step==='swap'||step==='target'){
+  title='让松果鼠先出手'
+  const selected=step==='target'
+  body='<p>我方从左向右出手。先点松果鼠，再点微风精灵，交换两者的位置。正式对局也可以直接拖动换位。</p>'+
+   row('阵容',selected?'<button class=pick onclick="lesson(2,&quot;ready&quot;)">'+card(1)+'</button>'+card(37):card(1)+'<button class=pick onclick="lesson(2,&quot;target&quot;)">'+card(37)+'</button>')
+ }else if(step==='battle'||step==='hit'){
+  const hit=step==='hit'
+  title=hit?'双方同时受到伤害':'战斗自动进行'
+  body=row(second?'小栗':'松露',card(19,hit?2:4))+row('你',card(37,hit?0:2)+(second?card(1):''))+
+   '<p>'+(hit?'双方攻击都是 2，各扣 2 点生命。松果鼠生命归零，守墓人还剩 2 血。'+(second?'接下来守墓人攻击微风精灵，也会受到反击。':'你的阵容空了，这一场输了。'):
+   second?'你有两名随从，比对方多，所以你先攻。双方交替攻击，各自从左往右出手，松果鼠先上。':'⚔ 是攻击，♥ 是随从生命。双方人数相同，随机决定谁先攻。这里放慢给你看，不用自己选目标。')+'</p>'
+  action=hit?go(second?'看第二次交手':'看英雄结算','result'):go('看第一次交手','hit')
+ }else{
+  title=second?'你赢了！小栗掉 2 血':'你输了这一场，还能继续'
+  body=row(second?'小栗':'松露',card(19,second?0:2))+row('你',card(37,0)+(second?card(1,1):''))+
+   (second?'<p>微风精灵打出 3 点伤害，自己受到 2 点伤害，剩 1 血。对方没有随从了。</p>':'')+
+   `<p>赢家的酒馆 1 星 ＋ 存活的${second?'微风精灵':'守墓人'} 1 星 ＝ <b>2 点英雄伤害</b>。前 3 回合最多扣 4 点。</p>
+   ${row(second?'小栗':'你','♥ 40 → 38')}
+   <p>${second?'你仍有 38 血。赢一场还没结束，继续招募、上阵、开战，直到只剩你。正式开局会重新从 40 血开始。':'随从阵亡只影响这场战斗。下回合你会保留阵容，拿到 4 金币。'}</p>`
+  action=second?'<button onclick="practiceTrade()">加练酒馆操作</button> <button class=cta onclick="info.close()">去选英雄</button> '+go('再练一次','goal',1):go('进入第 2 回合','shop',2)
+ }
+ popup(`<div class=lesson><small>新手教学　·　${step==='goal'?'游戏目标':'第 '+turn+' / 2 回合'}</small><h3>${title}</h3>${body}${action}</div>`)
+}
+
+// Only permanent tribes count. The sandboxed offline game delegates storage to its launcher.
+const tribeNotes={
+ 0:'元素能强化酒馆里的商品。把手牌中的晶核拖给场上元素，永久提高攻击和生命。',
+ 1:'有些亡灵战死会留下残骸。打开残骸栏，选一份残骸，再选场上的亡灵贴附。',
+ 2:'野兽讲究站位。协击能跟着队友进攻，援护能替队友挡伤害，留意左右邻居。',
+ 3:'有些鱼人留在手牌里也会成长，还能被召上场支援。献祭也能让鱼人变强。',
+ 5:'机器人摸鱼时跳过攻击并成长，满足条件就开工。累计开工达标后可以晋升。'
+}
+const tribeMask=tribeIds.reduce((mask,t)=>mask|(1<<t),0)
+const tribeKey='dusk-tribes-v1'
+let metTribes=0
+try{metTribes=Number(localStorage.getItem(tribeKey))&tribeMask}catch{}
+window.addEventListener('message',event=>{
+ if(event.source===parent&&event.data?.type===tribeKey&&Number.isInteger(event.data.mask))
+  metTribes|=event.data.mask&tribeMask
+})
+function introduceTribes(units,practice=false){
+ const owned=new Set(units.filter(u=>!u.core).flatMap(permanentTypes))
+ const fresh=tribeIds.filter(t=>owned.has(t)&&!(metTribes&(1<<t)))
+ if(!fresh.length)return ''
+ for(const t of fresh)metTribes|=1<<t
+ try{localStorage.setItem(tribeKey,metTribes)}catch{}
+ if(parent!==window)parent.postMessage({type:tribeKey,mask:metTribes},'*')
+ const text=fresh.map(t=>`<div><b style="color:${accents[t]}">初识${tribes[t]}</b>　${tribeNotes[t]}</div>`).join('')
+ if(practice)return '<div class="tribeIntro">'+text+'</div>'
+ let note=app.querySelector('.tribeIntro')
+ if(!note){
+  note=document.createElement('div')
+  note.className='tribeIntro'
+  note.setAttribute('role','status')
+  note.innerHTML='<button aria-label="收起种族提示" onclick="this.parentNode.remove()">×</button>'
+  app.prepend(note)
+ }
+ note.insertAdjacentHTML('beforeend',text)
+ note.classList.toggle("longIntro",note.scrollHeight>note.clientHeight)
+ clearTimeout(note.expiry)
+ note.expiry=setTimeout(()=>note.remove(),9000+note.querySelectorAll("b").length*3000)
+}
+
+// Short, independent situations using normal prices and no hero bonuses.
+function practiceTrade(i=0,choice=''){
+ const steps=[
+  ['刷新','第 2 回合，买完微风精灵还剩 1 金币。想换一批商品，通常可以花 1 金币刷新。','刷新 · 1 金币'],
+  ['冻结','刷新后剩 0 金币。新货里有松果鼠！冻结可以把剩下的商品保留到下回合。','冻结'],
+  ['升星','第 3 回合拿到 5 金币，松果鼠还在。升星费用每回合降低 1，现在花 3 金币就能升到二星，之后有机会刷到二星随从。','升至二星 · 3 金币'],
+  ['出售','还剩 2 金币，买松果鼠差 1 金币。把场上的微风精灵拖回酒馆，通常能卖 1 金币。','出售微风精灵'],
+  ['买第二只','现在有 3 金币。你场上有一只松果鼠，买下第二只放在手牌。','购买松果鼠 · 3 金币'],
+  ['凑齐三只','第 4 回合有 6 金币，酒馆又来了一只松果鼠。手牌和阵容里的同名普通随从一起计数。','购买第三只 · 3 金币'],
+  ['三连成功','三只松果鼠自动合成一只金色松果鼠。打出金色随从，领取三连奖励。','上阵并发现'],
+  ['三选一','你的酒馆是二星，所以这次能从三名三星随从里免费选一名加入手牌。'],
+  ['晶核贴附',choice+'已加入手牌。接下来单独练习贴附。假设你手里有一枚 +2/+1 晶核，场上有 3/3 的微风精灵。','选中晶核 +2/+1'],
+  ['选择元素','晶核可以拖到场上的元素身上，也可以点选目标。','贴给微风精灵 · 3/3'],
+  ['残骸贴附','微风精灵永久变成了 5/4。现在换一组练习，场上有一名守墓人，打开残骸栏，选一份残骸。','选择属性残骸 +1/+2'],
+  ['选择亡灵','查看残骸保留的内容，再选择接收它的随从。这次只练习增加属性。','贴给守墓人 · 2/4'],
+  ['练习完成','守墓人变成了 3/6。正式对局中，先看手上的金币和阵容，再决定招募、刷新还是升星。']
+ ]
+ const [title,body,label]=steps[i]
+ const next=name=>`<button class=cta onclick="practiceTrade(${i+1},'${name}')">${name}</button>`
+ const actions=i===7?defs.filter(d=>d.l===3&&d.t===0).slice(0,3).map(d=>next(d.name)).join(' '):
+  label?next(label):'<button class=cta onclick="info.close()">去选英雄</button>'
+ popup(`<div class=lesson><small>酒馆操作 · ${i+1} / ${steps.length}</small><h3>${title}</h3><p>${body}</p>${i===10?introduceTribes([defs[19]],true):''}${actions}</div>`)
 }

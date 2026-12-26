@@ -629,3 +629,21 @@ dialog .entry:disabled:has(.skillRow){opacity:1;cursor:default}
 .recruitTable .formationLine{flex-wrap:wrap}
 .recruitTable .formationLine button{white-space:nowrap}
 .recruitTable .formationLine .cta:disabled{opacity:.62}
+
+.lesson{font-size:15px;line-height:1.55}
+.lesson>small,.lesson b{color:var(--gold)}
+.lesson h3{margin:6px 0 14px}
+.practiceRow{display:flex;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#151129;flex-wrap:wrap}
+.practiceRow>b{min-width:2em}
+.lesson .sample{display:flex;align-items:center;gap:4px;font-size:13px;text-align:left;color:#ffedd0}
+.lesson img{width:42px;height:42px;image-rendering:pixelated}
+.lesson .out{filter:grayscale(1);opacity:.7}
+.lesson .pick{border:2px solid var(--gold);padding:5px 12px;background:#54385a}
+@media(max-width:440px){.lesson .sample{flex-direction:column;text-align:center}.lesson p{margin:9px 0}}
+
+.tribeIntro{background:#261d40;border:1px solid #af8557;border-radius:12px;color:#fff2df;font-size:14px;line-height:1.5;padding:10px 12px;box-shadow:0 4px 16px #100b28aa}
+#app>.tribeIntro{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:min(94vw,470px);z-index:61;max-height:45dvh;overflow:auto}
+#app>.tribeIntro{pointer-events:none}
+#app>.tribeIntro button,#app>.longIntro{pointer-events:auto}
+.tribeIntro button{float:right;font-size:20px;padding:3px 10px;margin-left:6px}
+.tribeIntro div+div{margin-top:6px}

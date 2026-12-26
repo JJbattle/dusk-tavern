@@ -8,6 +8,9 @@ let current,latest,working=false,flight,booting=true,aborted=false
 let activeFrame,inLobby=false,confirmSha=null
 window.addEventListener('message',e=>{
  if(!activeFrame||e.source!==activeFrame.contentWindow)return
+ if(e.data?.type==='dusk-tribes-v1'&&Number.isInteger(e.data.mask)){
+  try{localStorage.setItem('dusk-tribes-v1',(Number(localStorage.getItem('dusk-tribes-v1'))|e.data.mask)&47)}catch{}
+ }
  if(e.data==='dusk-match-v1')inLobby=false
  if(e.data==='dusk-lobby-v1')inLobby=true
 })
@@ -99,6 +102,7 @@ function mount(pkg,replace){
     // Keep the validated iframe connected. Reinserting it restarts srcdoc.
     for(const child of [...$('stage').children])if(child!==frame&&child!==$('wait'))child.remove()
     activeFrame=frame;inLobby=lobby
+    try{frame.contentWindow.postMessage({type:"dusk-tribes-v1",mask:Number(localStorage.getItem("dusk-tribes-v1"))&47},"*")}catch{}
     frame.hidden=false;frame.inert=!!$('wait');current=pkg
    }else frame.remove()
    resolve()
