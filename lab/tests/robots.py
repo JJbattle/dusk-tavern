@@ -32,6 +32,10 @@ with sync_playwright() as w:
         assert p.evaluate("document.querySelectorAll('dialog [data-book]')[0].dataset.book===document.querySelectorAll('dialog [data-book]')[1].dataset.book")
         p.locator('dialog .entry').nth(1).click()
         assert p.evaluate("()=>!info.open&&m.g===1&&m.b[0].l===2&&has(m.b[0],93)&&m.b[0].task===0")
+        assert p.evaluate("sel===null") and not p.locator('.board .selected').count()
+        layout=p.evaluate("m.b.map(v=>[v.id,v.slot])")
+        p.locator('.board [data-slot="1"]').click()
+        assert p.evaluate("sel===1") and p.evaluate("m.b.map(v=>[v.id,v.slot])")==layout
         p.evaluate("""()=>{m.b=[unit(98)];m.b[0].task=4;arrange(m.b);sel=0;draw();offerPromotion()}""")
         plan=p.locator('dialog .upgradePlan').filter(has_text='身材与种族').first
         assert '鱼人' in plan.locator('small').first.inner_text()
@@ -57,6 +61,7 @@ with sync_playwright() as w:
             assert p.evaluate("info.scrollWidth<=info.clientWidth")
             preview.click()
             assert p.evaluate("m.g===0&&has(m.b[0],94)&&m.b[0].l===2")
+            assert p.evaluate("sel===null") and not p.locator('.board .selected').count()
             assert p.evaluate("!!m.b[0].shield")==(rank==2)
         p.evaluate("R=Math.random;void 0")
         p.evaluate("""()=>{m.b=[96,94,99].map(unit);foe.b=[{...unit(1),h:70,a:0}];

@@ -555,7 +555,7 @@ function offerPromotion(){
    return
   }
   if(!promoteRobot(m,u,plan.v,plan.keep))return
-  sel=m.b.includes(plan.v)?m.b.indexOf(plan.v):null
+  sel=null
   info.close();draw()
  }
  function renderPlan({v,keep},j){
